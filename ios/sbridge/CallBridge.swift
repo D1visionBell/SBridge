@@ -74,6 +74,11 @@ final class CallBridge: NSObject {
 
     func reportIncoming(_ id: UUID, address: String, name: String, hold: Bool = false,
                         fallback: @escaping @MainActor () -> Void) {
+        reportIncoming(id, address: address, name: name, hold: hold, retriesLeft: 1, fallback: fallback)
+    }
+
+    private func reportIncoming(_ id: UUID, address: String, name: String, hold: Bool,
+                                retriesLeft: Int, fallback: @escaping @MainActor () -> Void) {
         let details = update(address: address, name: name, hold: hold, dtmf: relay?.enhancedCalls == true)
         if let entry = entries[id] {
             provider.reportCall(with: id, updated: details)
@@ -87,9 +92,29 @@ final class CallBridge: NSObject {
                 if error == nil {
                     self.entries[id]?.incomingPresented = true
                     self.relay?.ringPresented(id)
-                } else {
+                } else if let error {
+                    // Never swallow this: a refused report is the difference
+                    // between the CallKit answer screen and a plain
+                    // notification, and the code says why (already exists,
+                    // call-group limit, Do Not Disturb filtering, …).
+                    let nsError = error as NSError
+                    self.logger.error("CallKit refused incoming call report domain=\(nsError.domain, privacy: .public) code=\(nsError.code, privacy: .public) retriesLeft=\(retriesLeft, privacy: .public)")
                     self.entries[id] = nil
-                    fallback()
+                    if retriesLeft > 0, self.relay?.isStillRinging(id) == true {
+                        try? await Task.sleep(for: .milliseconds(800))
+                        // A duplicate ringing packet may have re-presented the
+                        // call meanwhile; only fall back to a notification
+                        // when no CallKit entry exists for it.
+                        if self.entries[id] != nil { return }
+                        guard self.relay?.isStillRinging(id) == true else {
+                            fallback()
+                            return
+                        }
+                        self.reportIncoming(id, address: address, name: name, hold: hold,
+                                            retriesLeft: retriesLeft - 1, fallback: fallback)
+                    } else {
+                        fallback()
+                    }
                 }
             }
         }
@@ -113,7 +138,12 @@ final class CallBridge: NSObject {
         guard var entry = entries[id], !entry.connected else { return }
         let connectedAt = Date()
         if isAnswering(id) {
-            entry.answered = finishAnswer(id, connectedAt: connectedAt)
+            // The person answered here even if fulfilling the action fails
+            // (its deadline passed while Android was going off-hook): never
+            // misreport that as answered-elsewhere and tear down the entry
+            // the audio offer is about to need.
+            _ = finishAnswer(id, connectedAt: connectedAt)
+            entry.answered = true
         }
         if entry.outgoing || entry.answered {
             entry.connected = true

@@ -29,6 +29,8 @@ internal class ReceiverLink(val id: String, val supportsPingReply: Boolean = fal
     var lanAudioDialPrepare = false
     var lanAudioKeep = false
     var canForget = false
+    // Receiver waits out the LAN promotion grace and understands lan_promote.
+    var supportsLanPromote = false
 
     fun audioStateType(retrying: Boolean): String? =
         if (!retrying) "audio_stop" else "audio_retry".takeIf { supportsAudioRetry }

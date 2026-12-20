@@ -101,9 +101,8 @@ struct CallBackMissedCallIntent: AppIntent {
             return .result(dialog: "Confirm the phone number in SBridge.")
         }
         _ = try await connectedSiriRelay()
-        guard relay.canDial else {
-            return .result(dialog: "Allow call control in SBridge on Android.")
-        }
+        // canDial is advisory: dial() attempts through CallKit and Android
+        // accepts or replies call_error, shown in the app.
         guard relay.activeCall == nil, relay.phoneCall == nil else {
             return .result(dialog: "Finish your current call first.")
         }
@@ -233,9 +232,8 @@ struct CallThroughAndroidIntent: AppIntent {
             return .result(dialog: "Choose a phone number to call.")
         }
         let relay = try await connectedSiriRelay()
-        guard relay.canDial else {
-            return .result(dialog: "Allow call control in SBridge on Android.")
-        }
+        // canDial is advisory: dial() attempts through CallKit and Android
+        // accepts or replies call_error, shown in the app.
         guard relay.activeCall == nil, relay.phoneCall == nil else {
             return .result(dialog: "Finish your current call first.")
         }

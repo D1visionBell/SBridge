@@ -428,6 +428,7 @@ final class RelayController: NSObject, ObservableObject {
         let call_decline_sms: Bool?
         let sms_status: Bool?
         let sms_message_id: Bool?
+        let lan_promote_v1: Bool?
     }
 
     private struct AudioPreparation: Decodable {
@@ -836,6 +837,13 @@ final class RelayController: NSObject, ObservableObject {
     private var restoredPeripheral: CBPeripheral?
     private var resettingSubscriptions = Set<CBUUID>()
     private var cancellingConnection = false
+    /// A BLE connection attempt (connect/discover/subscribe/handshake) is in
+    /// flight. This is deliberately not the published connecting status: while LAN is
+    /// the active transport, `status` stays `.connected`, and gating discovery
+    /// callbacks on it meant a reconnecting BLE link never discovered services,
+    /// never subscribed, and died on Android's handshake timeout
+    /// (subscribed=false, hello=false) for as long as Wi-Fi carried control.
+    private var bleConnecting = false
     private static let diagnosticEventsKey = "sbridge.receiverDiagnosticEvents"
 
     private enum DiagnosticEvent: String {
@@ -905,6 +913,15 @@ final class RelayController: NSObject, ObservableObject {
     private var smsLAN: LanSmsSync?
     private var lanControl: LanControl?
     private var lanGeneration = 0
+    /// Android advertises that it also waits out the promotion grace and
+    /// understands `lan_promote`. Without it, LAN promotes the instant BLE
+    /// drops, matching an older sender.
+    private var supportsLanPromote = false
+    /// Promotion grace after an unexpected BLE drop: LAN is authenticated but
+    /// stays muted standby until this fires, BLE recovers, a call makes waiting
+    /// unsafe, or Android sends `lan_promote`. Same duration as Android's.
+    private var lanPromotionTimer: Timer?
+    private var lanPromotionPending: Bool { lanPromotionTimer != nil }
     private var smsLANProgress: SmsLanProgress?
     private var smsImportStartedAt: Double?
     private var needsSync = false
@@ -998,7 +1015,7 @@ final class RelayController: NSObject, ObservableObject {
     private var smsRequest: String?
     private var smsDeadline: Timer?
     private var smsCompletion: ((Bool, String) -> Void)?
-    private(set) var receivedCapabilities = false
+    @Published private(set) var receivedCapabilities = false
     private var sharing: (texts: Bool, contacts: Bool)?
     private var sharesCallHistory = false
     private var callHistoryPurgePending = false
@@ -1359,8 +1376,11 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     /// Siri/App Intents run without a become-active cycle; give the LAN path the
-    /// same prompt retry the app gets when it comes to the foreground.
+    /// same prompt retry the app gets when it comes to the foreground. Every
+    /// caller is an explicit user action, so it also ends the promotion grace
+    /// instead of letting the intent time out inside it.
     func refreshLanControl() {
+        promoteLanForUserAction()
         updateLanControl(nudge: true)
     }
 
@@ -1832,7 +1852,7 @@ final class RelayController: NSObject, ObservableObject {
 
     private var callTrafficHasPriority: Bool {
         phoneCall != nil || audioCallID != nil || callReconnecting ||
-            (activeCall?.state == .ringing && activeCall?.call_control != false && callControl)
+            (activeCall?.state == .ringing && activeCall?.call_control != false)
     }
 
     var canSync: Bool {
@@ -1929,9 +1949,12 @@ final class RelayController: NSObject, ObservableObject {
             report("Use Carrier code (USSD) in Keypad to send this code.")
             return
         }
-        guard status == .connected, canDial else {
-            report(status == .connected ? "Turn on Call control in SBridge on Android to call from iPhone."
-                : "Connect to your Android to make calls.")
+        promoteLanForUserAction()
+        // canDial is advisory: attempt the dial through CallKit and let
+        // Android accept it or reply call_error ("Allow call control…"),
+        // instead of refusing locally on a possibly stale/raced capability.
+        guard status == .connected, controlAuthenticated else {
+            report("Connect to your Android to make calls.")
             return
         }
         guard !awaitingSIMStatus else { report("Waiting for your Android to connect"); return }
@@ -1965,7 +1988,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func submitDial(_ trimmed: String, sim: Int?, prefersSystemUI: Bool, sceneID: String?) {
-        guard phoneCall == nil, !requestingOutgoingMicrophone, canDial, status == .connected else { return }
+        guard phoneCall == nil, !requestingOutgoingMicrophone, status == .connected else { return }
         if let routes = senderStatus?.sim_routes {
             let valid = sim.map { id in routes.available(calls: true).contains { $0.id == id } } ?? routes.canUseCallDefault
             guard valid else { report("SIM unavailable"); return }
@@ -1983,14 +2006,12 @@ final class RelayController: NSObject, ObservableObject {
             requestMicrophone { [weak self] in
                 guard let self else { return }
                 self.requestingOutgoingMicrophone = false
-                if self.microphone == .granted {
-                    self.submitDial(trimmed, sim: sim, prefersSystemUI: prefersSystemUI, sceneID: sceneID)
-                }
-                else { self.report(Self.outgoingMicrophoneRequired) }
+                // Place the call either way; without the microphone the audio
+                // stays on Android and outgoingAudioProblem is shown instead.
+                self.submitDial(trimmed, sim: sim, prefersSystemUI: prefersSystemUI, sceneID: sceneID)
             }
             return
         }
-        if let message = outgoingAudioProblem { report(message); return }
         let id = UUID()
         outgoingCallIDs.insert(id)
         if prefersSystemUI { systemCallUIIDs.insert(id) }
@@ -2011,11 +2032,12 @@ final class RelayController: NSObject, ObservableObject {
 
     private func requestOutgoingCall(_ id: UUID, number: String) {
         guard outgoingDial?.id == id else { return }
-        guard controlAuthenticated, canDial else {
+        guard controlAuthenticated else {
             failOutgoingDial(id, message: "Connect to your Android to make calls.")
             return
         }
-        if let message = outgoingAudioProblem { failOutgoingDial(id, message: message); return }
+        // CXStartCallAction is always requested; its delegate sends call_dial
+        // over the active transport and Android accepts or replies call_error.
         let action = CXStartCallAction(call: id, handle: CXHandle(type: .phoneNumber, value: number))
         dialDeadlines[id] = after(25) { relay in
             relay.failOutgoingDial(id, message: "iPhone couldn’t start the call.")
@@ -2066,6 +2088,7 @@ final class RelayController: NSObject, ObservableObject {
 
     @discardableResult
     func declineWithSMS(_ id: String, body: String) -> Bool {
+        promoteLanForUserAction()
         guard let call = callAvailableToDeclineWithSMS, call.id == id else {
             report(sbText("This call is no longer available to decline with an SMS."))
             return false
@@ -2088,6 +2111,7 @@ final class RelayController: NSObject, ObservableObject {
     func sendSMS(to address: String, body: String, sim: Int? = nil, decliningCall: String? = nil,
                  reactionTargetID: String? = nil,
                  completion: ((Bool, String) -> Void)? = nil) -> String? {
+        promoteLanForUserAction()
         guard status == .connected, canSendSMS, smsRequest == nil,
               let destination = smsDestination(address),
               data.smsLocal?.isBlocked(destination) != true,
@@ -2479,12 +2503,28 @@ final class RelayController: NSObject, ObservableObject {
 
     // MARK: CallKit actions
 
+    /// Whether this call is still ringing here; CallBridge uses it before
+    /// retrying a refused incoming-call report so a finished call is never
+    /// resurrected in CallKit.
+    func isStillRinging(_ id: UUID) -> Bool {
+        let call = managedCalls[id] ?? activeCall
+        return call?.state == .ringing && call?.call_control != false &&
+            call.flatMap { UUID(uuidString: $0.id) } == id && !silencedRings.contains(id)
+    }
+
     func callAnswer(_ id: UUID) -> Bool {
+        promoteLanForUserAction()
+        // No callControl / microphone / audio-route gate: the person tapped
+        // Answer in CallKit, so send call_answer over the active transport
+        // (BLE or LAN) and let Android accept or reply call_error. Audio is
+        // established after the answer; if the microphone or uplink is
+        // unavailable, startAudio shows the fallback message instead of the
+        // answer being refused before Android ever hears about it.
         guard let call = managedCalls[id] ?? activeCall, call.state == .ringing, call.call_control != false, UUID(uuidString: call.id) == id,
               call.managed == true || outgoingDial == nil,
-              (controlAuthenticated && callControl) || callReconnecting else { return false }
-        guard canAnswerWithAudio(call) else {
-            report("Allow the microphone for SBridge in iPhone Settings to talk on calls.")
+              controlAuthenticated || callReconnecting else {
+            logger.error("Answer not sent: call not ringing here or no active transport")
+            report("Couldn’t answer on iPhone. Answer on Android if it’s still ringing.")
             return false
         }
         callMuted(false)
@@ -2493,19 +2533,27 @@ final class RelayController: NSObject, ObservableObject {
         guard controlAuthenticated || callReconnecting else { return false }
         feedback = nil
         phoneCall = PhoneCall(id: id, address: call.address)
+        if !canAnswerWithAudio(call) {
+            feedback = "Allow the microphone for SBridge in iPhone Settings to talk on calls."
+        }
         return true
     }
 
     private func sendQueuedAnswer(_ id: UUID) {
         guard queuedAnswer == id, calls.isAnswering(id), controlAuthenticated else { return }
-        if let call = managedCalls[id] ?? activeCall, !canAnswerWithAudio(call) {
-            queuedAnswer = nil
-            calls.ended(id, reason: .failed)
-            report("Allow the microphone for SBridge in iPhone Settings to talk on calls.")
-            return
-        }
+        // Only resend while the call is still ringing here; once Android
+        // reports it active/ended the queued answer is cleared there.
+        let call = managedCalls[id] ?? activeCall
+        guard call?.state == .ringing, call.flatMap({ UUID(uuidString: $0.id) }) == id else { return }
+        // Answer first, establish audio after: a missing microphone grant or
+        // unconfirmed uplink must not cancel an answer the person already
+        // gave in CallKit. startAudio reports the audio fallback.
+        // queuedAnswer deliberately survives a successful queue: a frame
+        // queued on BLE/LAN can still be lost when that transport drops
+        // before delivery, and reconcileTransports resends it on the next
+        // active transport. Android treats a duplicate answer from the
+        // owning receiver as a no-op, so the resend cannot error the call.
         if send(type: "call_answer", id: id.uuidString.lowercased()) {
-            queuedAnswer = nil
             logger.info("Sent answer request to Android")
         }
     }
@@ -2515,18 +2563,26 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func ringPresented(_ id: UUID) {
-        guard controlAuthenticated, supportsRingPresentation, callControl,
+        // Presentation already happened in CallKit; tell Android regardless
+        // of the advisory call-control capability or microphone state.
+        guard controlAuthenticated, supportsRingPresentation,
               let call = managedCalls[id] ?? activeCall, call.id == id.uuidString.lowercased(),
-              call.state == .ringing, call.call_control != false, canAnswerWithAudio(call) else { return }
+              call.state == .ringing, call.call_control != false else { return }
         send(type: "ring_presented", id: call.id)
     }
 
     func canEndRelayCall(_ id: UUID) -> Bool {
-        relayEndAllowed(senderCanEndCall) ||
+        // Decline/end is always attempted over the active transport when one
+        // is up: senderCanEndCall is advisory and may be stale or raced, and
+        // Android replies call_error if it truly cannot end the call. Only a
+        // missing transport (and no queued recovery/outgoing/takeover path)
+        // makes the iPhone presentation end on its own.
+        controlAuthenticated || callReconnecting ||
             (outgoingDial?.id == id && outgoingDial?.sent == false) || takeoverID == id
     }
 
     func callHangUp(_ id: UUID, keepPresentation: Bool = false) {
+        promoteLanForUserAction()
         guard canEndRelayCall(id) else { return }
         guard hangUpConfirmations[id] == nil else { return }
         if outgoingDial?.id == id && outgoingDial?.sent == false {
@@ -2562,16 +2618,14 @@ final class RelayController: NSObject, ObservableObject {
         }
         if !keepPresentation { clearCallPresentation(id) }
         guard controlAuthenticated else { return }
-        logger.notice("Sending SIM hangup over Bluetooth")
+        logger.notice("Sending SIM hangup over the active transport")
         sendHangUp(id)
     }
 
     private func sendHangUp(_ id: UUID) {
-        guard relayEndAllowed(senderCanEndCall) else {
-            hangUpConfirmations.removeValue(forKey: id)?.invalidate()
-            report("End this call on Android.")
-            return
-        }
+        // Always attempt call_end on the active transport (BLE or LAN);
+        // Android is the authority and replies call_error when it cannot
+        // end the call, instead of iOS silently keeping it ringing there.
         let sent = send(type: "call_end", id: id.uuidString.lowercased())
         // Android can cancel a dial before it has a final Telecom call to report.
         guard sent, sentOutgoingCall?.id == id, phoneCall?.connectedAt == nil else { return }
@@ -2615,10 +2669,11 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func callDial(_ id: UUID, number: String) -> Bool {
+        promoteLanForUserAction()
         if outgoingDial?.id != id {
             // Phone Recents can submit a new start action. A cancelled app action may also arrive late.
             guard outgoingCallIDs.insert(id).inserted, outgoingDial == nil, phoneCall == nil,
-                  controlAuthenticated, canDial else { return false }
+                  controlAuthenticated else { return false }
             guard !CarrierEntry.isCode(number) else {
                 report("Use Carrier code (USSD) in Keypad to send this code.")
                 return false
@@ -2637,19 +2692,24 @@ final class RelayController: NSObject, ObservableObject {
                 }
                 return false
             }
-            if let message = outgoingAudioProblem { report(message); return false }
             systemCallUIIDs.insert(id)
             prepareOutgoingDial(id, number: number)
         }
         guard outgoingDial?.id == id, outgoingDial?.sent == false, phoneCall?.id == id else { return false }
-        guard controlAuthenticated, canDial else {
+        guard controlAuthenticated else {
             failOutgoingDial(id, message: "Connect to your Android to make calls.")
             return false
         }
-        if let message = outgoingAudioProblem { failOutgoingDial(id, message: message); return false }
         guard send(OutgoingRequest(type: "call_dial", id: id.uuidString.lowercased(),
-                                   address: number, sim: outgoingDial?.sim)) else { return false }
+                                   address: number, sim: outgoingDial?.sim)) else {
+            // The dial never reached Android; fail now instead of leaving a
+            // stuck in-call screen until the dial deadline (a Recents-originated
+            // start action has no deadline at all).
+            failOutgoingDial(id, message: "Connect to your Android to make calls.")
+            return false
+        }
         outgoingDial?.sent = true
+        if let message = outgoingAudioProblem { feedback = message }
         logger.info("Sent outgoing dial to Android: \(id.uuidString, privacy: .public)")
         dialDeadlines.removeValue(forKey: id)?.invalidate()
         dialDeadlines[id] = after(25) { relay in
@@ -2676,6 +2736,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func endPhoneCall(_ id: UUID) {
+        promoteLanForUserAction()
         guard let call = phoneCall, call.id == id, canEndRelayCall(id) else { return }
         phoneCall?.endFailed = false
         if calls.has(id), !call.endFailed {
@@ -3116,11 +3177,16 @@ final class RelayController: NSObject, ObservableObject {
             guard let self, self.lanGeneration == generation else { return }
             self.lanControlClosed()
         }
+        control.onPromote = { [weak self] in
+            guard let self, self.lanGeneration == generation else { return }
+            self.lanPromoteRequested()
+        }
         lanControl = control
         control.start()
     }
 
     private func stopLanControl(reconnectBluetooth: Bool = true) {
+        cancelLanPromotion()
         guard let control = lanControl else {
             lanAuthenticated = false
             return
@@ -3146,11 +3212,20 @@ final class RelayController: NSObject, ObservableObject {
             feedback = nil
             needsSync = true
         }
-        reconcileTransports()
+        // A standby re-authenticating inside the grace stays standby, unless a
+        // call made waiting unsafe while it was down.
+        if lanPromotionPending, lanPromotionUrgent {
+            promoteLanNow()
+        } else {
+            reconcileTransports()
+        }
         logger.info("LAN control \(self.activeTransport == .wifi ? "active" : "standby", privacy: .public)")
     }
 
     private func lanControlClosed() {
+        // The standby is gone, so the grace it was holding is over: shared state
+        // clears below if BLE has not recovered either.
+        cancelLanPromotion()
         lanAuthenticated = false
         recordDiagnostic(.lanDisconnected)
         reconcileTransports()
@@ -3168,14 +3243,78 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
+    /// A call that must not wait out the grace: ringing/active/dialing/held, a
+    /// queued answer or hangup, or call recovery already in flight. Waiting
+    /// could lose the ring or the action that ends the call; an idle drop can
+    /// wait for BLE to come back.
+    private var lanPromotionUrgent: Bool {
+        if callReconnecting || queuedAnswer != nil || pendingHangUp != nil || outgoingDial != nil {
+            return true
+        }
+        if let activeCall, activeCall.state != .ended { return true }
+        return managedCalls.values.contains { $0.state == .ringing || ($0.owned && $0.state != .ended) }
+    }
+
+    /// Starts the grace on an unexpected BLE drop with a LAN standby behind it.
+    /// Returns false when LAN should promote immediately instead: a call is
+    /// urgent, or Android does not advertise grace support and promotes at once
+    /// on its side.
+    private func beginLanPromotionGrace() -> Bool {
+        guard lanAuthenticated, supportsLanPromote, !lanPromotionUrgent, !lanPromotionPending else {
+            return false
+        }
+        logger.info("BLE dropped; holding LAN standby for promotion grace")
+        lanPromotionTimer = after(20) { relay in
+            relay.lanPromotionTimer = nil
+            relay.promoteLanNow()
+        }
+        return true
+    }
+
+    private func cancelLanPromotion() {
+        lanPromotionTimer?.invalidate()
+        lanPromotionTimer = nil
+    }
+
+    /// Ends the grace and makes LAN the active transport. Reconcile signals
+    /// Android on the transition, pulling it out of its grace before any
+    /// promotion side effect follows on the same socket.
+    private func promoteLanNow() {
+        cancelLanPromotion()
+        reconcileTransports()
+    }
+
+    /// An explicit user action (dial, answer, hangup, SMS, Siri/widget control)
+    /// must not wait out the promotion grace or fail for lack of an active
+    /// transport while an authenticated LAN standby is ready: waiting is only
+    /// for an idle drop BLE may recover from unnoticed. Reconcile signals
+    /// Android with `lan_promote` before the action follows on the same socket.
+    private func promoteLanForUserAction() {
+        guard lanPromotionPending, lanAuthenticated else { return }
+        logger.info("User action during promotion grace; promoting LAN now")
+        promoteLanNow()
+    }
+
+    /// Android ended its grace first; converge on LAN now.
+    private func lanPromoteRequested() {
+        guard lanAuthenticated, handshake != .authenticated else { return }
+        promoteLanNow()
+    }
+
     /// Single active transport, Bluetooth preferred. Recomputes `activeTransport`
     /// and `status` from the two sessions. Stale LAN callbacks are dropped by the
-    /// generation token captured when the LanControl was created.
+    /// generation token captured when the LanControl was created. During the
+    /// promotion grace LAN stays standby: no active transport, shared state kept.
     private func reconcileTransports() {
         let previous = activeTransport
         if handshake == .authenticated {
+            // BLE recovered: switch back at once and drop any pending promotion.
+            // Queued LAN frames are muted from here and Android republishes
+            // current state on BLE; ringing/SMS dedupe by call/message ID, so
+            // the switch-back never rings or alerts twice.
+            cancelLanPromotion()
             activeTransport = .bluetooth
-        } else if lanAuthenticated {
+        } else if lanAuthenticated && !lanPromotionPending {
             activeTransport = .wifi
         } else {
             activeTransport = nil
@@ -3196,15 +3335,35 @@ final class RelayController: NSObject, ObservableObject {
             finishSync(nil)
         }
         if activeTransport == .wifi && previous != .wifi {
-            if let queuedAnswer { sendQueuedAnswer(queuedAnswer) }
+            // Pull Android out of its promotion grace before anything else on
+            // this socket, so the answer/hangup/sync below is not dropped by
+            // its standby gate. An older sender ignores the unknown type; it
+            // promoted immediately anyway. Android's own signal arriving first
+            // makes this a no-op echo, never a loop.
+            send(["type": "lan_promote", "id": UUID().uuidString.lowercased()], via: .wifi)
+        }
+        // A queued answer/hangup goes out on whichever transport just became
+        // active — Bluetooth recovery included, not only LAN promotion.
+        // Android may not resend the ringing packet after a reconnect, so
+        // waiting for it could strand an answer the person already gave.
+        if let queuedAnswer { sendQueuedAnswer(queuedAnswer) }
+        if let pendingHangUp {
+            self.pendingHangUp = nil
+            if ContinuousClock.now < pendingHangUp.deadline { sendHangUp(pendingHangUp.id) }
+        }
+        // A hangup queued on the old transport can be lost with it before
+        // Android confirms; resend every still-unconfirmed one here.
+        // Android's end path is idempotent for an already-ended call
+        // (end receipt / canceled-dial checks), so a duplicate cannot
+        // error a call that already ended.
+        for id in hangUpConfirmations.keys where id != pendingHangUp?.id {
+            sendHangUp(id)
+        }
+        if activeTransport == .wifi && previous != .wifi {
             // Promotion: capabilities and call state were muted on standby, so ask
             // for a sync now instead of waiting for a capabilities packet that may
             // not be resent. Android is also expected to resend its snapshot.
             needsSync = true
-            if let pendingHangUp {
-                self.pendingHangUp = nil
-                if ContinuousClock.now < pendingHangUp.deadline { sendHangUp(pendingHangUp.id) }
-            }
             if callReconnecting { requestCallRecovery() }
             if UIApplication.shared.applicationState == .active { checkForUpdates() }
         }
@@ -3281,6 +3440,7 @@ final class RelayController: NSObject, ObservableObject {
         manager.stopScan()
         peripheral = candidate
         candidate.delegate = self
+        bleConnecting = true
         setBluetoothStatus(.connecting)
         recordConnectionTest(.gatt)
         if candidate.state == .connected {
@@ -3304,6 +3464,7 @@ final class RelayController: NSObject, ObservableObject {
     private func beginDiscovery(_ candidate: CBPeripheral) {
         guard !discoveringRelay else { return }
         recordConnectionTest(.services)
+        bleConnecting = true
         discoveringRelay = true
         discoveryRetries = 0
         manager?.stopScan()
@@ -3320,7 +3481,7 @@ final class RelayController: NSObject, ObservableObject {
         let deadline = handshakeDeadline
         _ = after(first ? 0.4 : 1) { relay in
             guard relay.handshakeDeadline === deadline, relay.peripheral === candidate, !relay.cancellingConnection,
-                  candidate.state == .connected, relay.status == .connecting else { return }
+                  candidate.state == .connected, relay.bleConnecting else { return }
             if let service, relay.discoveredRelayService === service, relay.controlOutput == nil {
                 candidate.discoverCharacteristics([relay.rx, relay.tx, relay.audioRx, relay.audioTx, relay.receiverKeys], for: service)
             } else if service == nil, relay.discoveredRelayService == nil {
@@ -3380,12 +3541,22 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     /// Bluetooth session teardown. If an authenticated LAN session remains it
-    /// promotes and the shared call/SMS/capability state survives untouched;
-    /// shared state is cleared only when no transport remains.
+    /// promotes (after the grace, for an unexpected idle drop) and the shared
+    /// call/SMS/capability state survives untouched; shared state is cleared
+    /// only when no authenticated transport remains at all.
     private func clearSession(allowCallRecovery: Bool = true, allowWiFiContinuation: Bool = true) {
+        // Grace only for an unexpected loss of an authenticated BLE link.
+        // Intentional teardown (pause, Bluetooth off, unpair) passes
+        // allowWiFiContinuation=false and promotes LAN immediately, as before.
+        if allowWiFiContinuation, handshake == .authenticated, activeTransport == .bluetooth {
+            _ = beginLanPromotionGrace()
+        } else if !allowWiFiContinuation {
+            cancelLanPromotion()
+        }
         handshakeDeadline?.invalidate()
         handshakeDeadline = nil
         handshake = .idle
+        bleConnecting = false
         clientKey = nil
         usesReceiverKeys = false
         controlSubscribed = false
@@ -3411,7 +3582,11 @@ final class RelayController: NSObject, ObservableObject {
         writes.removeAll()
         writing = false
         reconcileTransports()
-        if activeTransport == nil {
+        // A muted LAN standby (including inside the promotion grace) still owns
+        // the shared state: clearing it here would end calls and drop
+        // capabilities for a drop BLE may recover from seconds later. It clears
+        // when the LAN session itself closes with no BLE route back.
+        if activeTransport == nil && !lanAuthenticated {
             clearSharedSession(allowCallRecovery: allowCallRecovery,
                                allowWiFiContinuation: allowWiFiContinuation)
         }
@@ -3484,6 +3659,8 @@ final class RelayController: NSObject, ObservableObject {
         receivedCapabilities = false
         supportsEndStatus = false
         supportsSmsLAN = false
+        supportsLanPromote = false
+        cancelLanPromotion()
         smsLANRetryAfter = ContinuousClock.now
         sharesCallHistory = false
         smsMessageIDSupported = false
@@ -3519,7 +3696,11 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func beginCallRecovery(allowWiFiContinuation: Bool) -> Bool {
-        guard canResumeCall || callReconnecting else { return false }
+        // No canResumeCall/callControl gate: those advisory flags may not
+        // have arrived yet (a ring can beat the capabilities packet) or may
+        // be stale, and refusing recovery here ends the CallKit presentation
+        // outright. Preserving it for the recovery window is harmless when
+        // Android cannot resume — the deadline expires it instead.
         if let recoveryDeadline {
             if !allowWiFiContinuation { pauseWiFiAudioDuringRecovery() }
             return recoveringPersistentCall || ContinuousClock.now < recoveryDeadline
@@ -3532,7 +3713,7 @@ final class RelayController: NSObject, ObservableObject {
         } else if let call = candidate, let callID = UUID(uuidString: call.id), calls.has(callID),
                   call.state == .active || call.state == .dialing ||
                     (call.state == .held && supportsPersistentCall && call.owned) ||
-                    (call.state == .ringing && (callControl || callReconnecting)) {
+                    call.state == .ringing {
             (id, address) = (callID, call.address)
         } else {
             return false
@@ -3831,6 +4012,9 @@ final class RelayController: NSObject, ObservableObject {
             throw SenderControlError(localizedStringResource: "Link your Android to SBridge first.")
         }
         tryConnect()
+        // Widget/Siri control is an explicit user action: do not spend the
+        // 8 s deadline waiting out a 20 s promotion grace.
+        promoteLanForUserAction()
         updateLanControl(nudge: true)
         let deadline = ContinuousClock.now + .seconds(8)
         while status.inProgress || (status == .connected && waitingForStatus()) ||
@@ -3970,11 +4154,16 @@ final class RelayController: NSObject, ObservableObject {
     private func send(_ envelope: some Encodable, pongID: String? = nil,
                       via transport: ControlTransport? = nil) -> Bool {
         let route = transport ?? activeTransport
+        // No active transport (promotion grace, or nothing authenticated) is a
+        // clean failure, never a Bluetooth send: falling through to the BLE
+        // seal with no link called dropPeer, which cancelled the reconnect
+        // attempt in flight and could reject the saved peer for 8 s.
+        guard let route else { return false }
         let payload: Data
         do {
             payload = try JSONEncoder().encode(envelope)
         } catch {
-            if route != .wifi { dropPeer("The secure link was interrupted.") }
+            if route == .bluetooth, link != nil { dropPeer("The secure link was interrupted.") }
             return false
         }
         if route == .wifi {
@@ -3988,6 +4177,9 @@ final class RelayController: NSObject, ObservableObject {
             if !sent { lanControl.dropConnection() }
             return sent
         }
+        // A Bluetooth-pinned send before the handshake has a link (or after it
+        // dropped) must not tear down the attempt that is replacing it.
+        guard link != nil else { return false }
         do {
             guard let body = try link?.seal(payload) else { throw WireError.malformed }
             try enqueue(body, pongID: pongID)
@@ -4080,6 +4272,7 @@ final class RelayController: NSObject, ObservableObject {
         handshakeDeadline?.invalidate()
         handshakeDeadline = nil
         handshake = .authenticated
+        bleConnecting = false
         savedPeerRecovery = SavedPeerRecovery()
         reconcileTransports()
         monitorLink = true
@@ -4187,6 +4380,9 @@ final class RelayController: NSObject, ObservableObject {
             }
             // Older Senders can still offer a simulated test call. It is no longer supported, so it is ignored.
             if call.simulated == true { return }
+            // The answer landed (or the call moved on without it): stop
+            // resending it on transport switches.
+            if call.state != .ringing, queuedAnswer == UUID(uuidString: call.id) { queuedAnswer = nil }
             defer { applyIncomingAudioOffer(for: call) }
             if preparedLanAudio?.call.uuidString.lowercased() == call.id.lowercased(),
                call.state == .ended || call.state == .held ||
@@ -4287,7 +4483,13 @@ final class RelayController: NSObject, ObservableObject {
                     if callReconnecting, outgoing.connectedAt != nil, UUID(uuidString: currentID) != outgoing.id {
                         expireCallRecovery()
                     }
-                } else if let activeCall, activeCall.id != currentID {
+                } else if let activeCall, activeCall.id != currentID,
+                          // A capabilities packet never ends a ringing or
+                          // being-answered call: active_call_id can be empty
+                          // or stale on a duplicate/late packet, and Android's
+                          // own call packet is the authority on the ring.
+                          activeCall.state != .ringing,
+                          UUID(uuidString: activeCall.id).map({ !calls.isAnswering($0) }) ?? true {
                     if callReconnecting { expireCallRecovery() }
                     else {
                         self.activeCall = nil
@@ -4297,7 +4499,7 @@ final class RelayController: NSObject, ObservableObject {
                         }
                     }
                 }
-                if data.endCalls(except: currentID) { persistLiveCalls() }
+                if activeCall?.state != .ringing, data.endCalls(except: currentID) { persistLiveCalls() }
             }
             if callReconnecting { requestCallRecovery() }
             if firstCapabilities, capabilities.audio_retry == true {
@@ -4309,6 +4511,7 @@ final class RelayController: NSObject, ObservableObject {
             canDeclineWithSMS = capabilities.call_decline_sms == true
             incrementalSync = capabilities.incremental_sync == true
             supportsSmsLAN = capabilities.sms_lan_v1 == true
+            supportsLanPromote = capabilities.lan_promote_v1 == true
             smsWorkflow = capabilities.sms_workflow == 1
             let scheduleWasAllowed = canScheduleSMS
             canScheduleSMS = smsWorkflow && capabilities.send_sms == true && capabilities.sms_schedule == true
@@ -4378,6 +4581,10 @@ final class RelayController: NSObject, ObservableObject {
             if restartSync { finishSync(nil) }
             else { flushSMSRead() }
             if firstCapabilities, let id = smsRequest, !smsChecking { checkSMS(id) }
+            // A ringing call can arrive before this packet (reconnect during a
+            // ring, LAN promotion); make sure it is in CallKit now that the
+            // transport state is settled, not only a notification.
+            presentRingingCallsIfNeeded()
             if needsSync, UIApplication.shared.applicationState == .active { checkForUpdates() }
         case "sms_result":
             let result = try decoder.decode(SMSResult.self, from: payload)
@@ -4517,6 +4724,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func controlManagedCall(_ id: UUID, action: String) -> Bool {
+        promoteLanForUserAction()
         guard enhancedCalls, callControl, controlAuthenticated, let call = managedCalls[id] else { return false }
         switch action {
         case "hold": guard call.owned, call.hold == true, call.state == .active else { return false }
@@ -4642,6 +4850,22 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
+    /// Re-presents any still-ringing call that has no CallKit entry (its first
+    /// report was refused, or it arrived before capabilities/transport
+    /// settled). route() is idempotent for calls already in CallKit.
+    private func presentRingingCallsIfNeeded() {
+        var ringing = managedCalls.values.filter { $0.state == .ringing }
+        if let activeCall, activeCall.state == .ringing,
+           !ringing.contains(where: { $0.id == activeCall.id }) {
+            ringing.append(activeCall)
+        }
+        for call in ringing {
+            guard let id = UUID(uuidString: call.id), !calls.has(id),
+                  !silencedRings.contains(id), sentOutgoingCall?.id != id else { continue }
+            route(call, isNew: false)
+        }
+    }
+
     private func route(_ call: RelayCall, isNew: Bool) {
         let id = UUID(uuidString: call.id)
         switch call.state {
@@ -4651,14 +4875,24 @@ final class RelayController: NSObject, ObservableObject {
             if let id, silencedRings.contains(id) { return }
             if isNew { logger.info("Authenticated ringing event received") }
             if callTrafficHasPriority { armSyncDeadline() }
-            if isNew && callControl && audioMode == .twoWay {
+            if isNew && audioMode == .twoWay {
                 requestMicrophone()
             }
-            if callControl, let id {
+            // Always present a ringing SIM call in CallKit with answer/decline,
+            // even when the capabilities packet has not arrived yet, says call
+            // control is off, or the audio route/uplink is unconfirmed. The
+            // capability flags are advisory (they can be stale, raced, or a
+            // false negative); Android is the authority and answers a
+            // call_answer/call_end it cannot honour with call_error, which is
+            // shown as the fallback message. Audio is established after the
+            // answer, and startAudio reports if it cannot be. A plain
+            // notification is only the fallback when CallKit itself refuses
+            // the report (see CallBridge.reportIncoming).
+            if let id, call.call_control != false {
                 let alertID = notificationID("call", call.id)
                 calls.reportIncoming(id, address: call.address, name: name(for: call.address),
                                      hold: call.hold == true) { [weak self] in
-                    guard let self, activeCall?.id == call.id, activeCall?.state == .ringing,
+                    guard let self, !calls.has(id), activeCall?.id == call.id, activeCall?.state == .ringing,
                           activeCall?.call_control != false else { return }
                     if callAvailableToDeclineWithSMS?.id == call.id {
                         callReplyNotifications.insert(call.id)
@@ -5842,7 +6076,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
               rejected[candidate.identifier, default: .distantPast] <= Date(),
               candidate.state == .disconnected || candidate.state == .connected else { return }
         if let pending = peripheral {
-            guard !cancellingConnection, status == .connecting, handshakeDeadline == nil,
+            guard !cancellingConnection, bleConnecting, handshakeDeadline == nil,
                   pending.state == .connecting || pending.state == .disconnecting,
                   pending.identifier != candidate.identifier else { return }
             peripheral = nil
@@ -5856,7 +6090,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
             central.cancelPeripheralConnection(candidate)
             return
         }
-        if !cancellingConnection, status == .connecting {
+        if !cancellingConnection, bleConnecting {
             beginDiscovery(candidate)
         }
     }
@@ -5900,6 +6134,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
         if testing { recordConnectionTest(connectionTestStage, issue: .linkLost, error: error) }
         clearSession()
         if isReconnecting && shouldConnect && candidate.state != .disconnected {
+            bleConnecting = true
             setBluetoothStatus(.connecting)
             if candidate.state == .connected {
                 beginDiscovery(candidate)
@@ -5921,7 +6156,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
 
     func peripheral(_ candidate: CBPeripheral, didDiscoverServices error: Error?) {
         guard candidate === peripheral, !cancellingConnection, candidate.state == .connected,
-              status == .connecting, discoveringRelay, discoveredRelayService == nil else { return }
+              bleConnecting, discoveringRelay, discoveredRelayService == nil else { return }
         guard error == nil, let match = candidate.services?.first(where: { $0.uuid == service }) else {
             recordConnectionTest(.services, issue: .servicesFailed, error: error)
             if retryDiscovery(candidate) { return }
@@ -5935,7 +6170,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
 
     func peripheral(_ candidate: CBPeripheral, didDiscoverCharacteristicsFor found: CBService, error: Error?) {
         guard candidate === peripheral, found === discoveredRelayService,
-              status == .connecting, controlOutput == nil else { return }
+              bleConnecting, controlOutput == nil else { return }
         guard error == nil,
               let input = found.characteristics?.first(where: { $0.uuid == rx && $0.properties.contains(.write) }),
               let output = found.characteristics?.first(where: { $0.uuid == tx && $0.properties.contains(.indicate) })

@@ -28,7 +28,7 @@
         android:name="app.sbridge.android.SBridgeApplication"
         android:supportsRtl="true"
         android:localeConfig="@xml/sbridge_locales" android:allowBackup="false" android:dataExtractionRules="@xml/receiver_backup_rules"
-        android:icon="@mipmap/ic_launcher" android:label="@string/r_receiver_name" android:theme="@style/Theme.sbridge.Receiver">
+        android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="@string/r_receiver_name" android:theme="@style/Theme.sbridge.Receiver">
         <activity android:name=".ReceiverActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

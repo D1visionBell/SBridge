@@ -23,6 +23,14 @@ class UplinkCheckTest {
         assertNull(UplinkHealth.preferredAutomaticRoute(null, null))
     }
 
+    @Test fun rememberedRouteRecordsArePerReceiver() {
+        // The diagnostic report once read the bare key while writers used the
+        // per-receiver key, so remembered_route was always null.
+        assertEquals("last_automatic_route_receiver-a", UplinkHealth.lastRouteKey("receiver-a"))
+        assertEquals("failed_automatic_route_receiver-a", UplinkHealth.failedRouteKey("receiver-a"))
+        assertTrue(UplinkHealth.lastRouteKey("receiver-a") != UplinkHealth.lastRouteKey("receiver-b"))
+    }
+
     private val frameMs = 20L
 
     /** RMS per 20 ms frame of speech bursts and pauses, like the receiver's microphone stream. */

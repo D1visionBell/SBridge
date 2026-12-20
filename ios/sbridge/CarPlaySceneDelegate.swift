@@ -71,6 +71,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let contacts = intent.contacts?.isEmpty == false ? intent.contacts : intent.callRecordToCallBack?.participants
         guard contacts?.count == 1, let handle = contacts?.first?.personHandle, handle.type == .phoneNumber,
               let raw = handle.value, let number = DialLink.number(from: raw) else { return }
+        // Explicit user intent: end any LAN promotion grace instead of
+        // spending the wait below inside it.
+        relay.refreshLanControl()
         voiceCall?.cancel()
         voiceCall = Task { @MainActor [weak self] in
             let deadline = ContinuousClock.now + .seconds(12)
@@ -91,7 +94,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private var callIssue: String? {
         if relay.status != .connected { return "Connect to your Android to make calls." }
         if !relay.receivedCapabilities { return "Waiting for your Android to connect" }
-        if !relay.canDial { return "Turn on Call control in SBridge on Android to call from iPhone." }
+        // No canDial gate: it is advisory, dial() attempts through CallKit
+        // and Android accepts or replies call_error.
         if relay.phoneCall != nil || relay.activeCall != nil || relay.hasPendingDial { return "Finish your current call first." }
         if relay.awaitingSIMStatus { return "Waiting for your Android to connect" }
         if relay.audioMode != .twoWay { return "Enable Two-way Call Audio in SBridge on the Android phone to make calls." }

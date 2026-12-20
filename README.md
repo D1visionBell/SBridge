@@ -137,17 +137,23 @@ file, plus `SHA256SUMS`, for sideload re-signing with your Apple ID
 Apple ID means 7-day provisioning).
 
 **Entitlements are decided at re-sign/sideload time, not by CI.** The IPA
-is unsigned, so it embeds no entitlements at all. Which entitlements the
-installed app actually gets (CarPlay Communication, default
-calling/messaging, Siri, AutoFill, App Group) depends on the provisioning
-profile your sideload tool creates and your Apple ID tier — a restricted
-entitlement can be dropped there even though it is in the source. The
-workflow's `entitlements` input (default `carplay`, i.e.
-`SBridgeCarPlay.entitlements`; `default-calling` / `minimal` only when
-explicitly picked on a manual run, never the default) merely selects which
-`.entitlements` file is recorded in the job summary and copied into the
-artifact for tools that accept one; it does not change what is embedded in
-the unsigned IPA.
+is ad-hoc signed with the requested entitlements embedded (app, AutoFill
+extension, and widget) so your sideload tool can discover which
+capabilities to provision — keep app extensions enabled when re-signing.
+What the installed app actually gets is still decided by the provisioning
+profile the tool creates: a free Apple ID can provision the App Group
+(widgets/Live Activity), but Apple only grants the AutoFill
+credential-provider entitlement — required on both the app and its
+extension for SMS-code AutoFill — to paid Developer Program accounts.
+With a free ID that entitlement is stripped at re-sign, SBridge never
+appears in Settings → General → AutoFill & Passwords, and the in-app
+"SMS Code AutoFill" switch cannot turn on; use **Copy Code** on the
+message instead. CarPlay and the default calling/messaging roles
+additionally require Apple approval and are dropped by any personal
+re-sign. When building from source in Xcode, select the same signing team
+for the app, `sbridgeWidgets`, and `sbridgeAutoFill` targets and register
+the App Group `group.app.sbridge.ios`. Basic CallKit answer/decline needs
+none of these restricted entitlements.
 
 The workflow runs on the `macos-15` GitHub-hosted runner and selects the
 newest Xcode installed on the image. If a future Xcode/SDK is required,

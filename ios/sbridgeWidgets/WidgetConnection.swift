@@ -133,18 +133,25 @@ enum WidgetConnection {
         }
     }
 
-    static func groupIdentifiers(bundleID: String?, configured: String?) -> [String] {
-        // iLoader derives the shared group from the re-signed app ID.
+    static func groupIdentifiers(bundleID: String?, configured: String?,
+                                 altGroups: [String] = []) -> [String] {
+        // AltStore/SideStore record the group they provisioned in ALTAppGroups
+        // at re-sign time; that is authoritative when present. Otherwise
+        // iLoader-style re-signing derives the shared group from the re-signed
+        // app ID, and a paid-account install keeps the configured group.
         let appID = bundleID.map { $0.hasSuffix(".widgets") ? String($0.dropLast(".widgets".count)) : $0 }
         let derived = appID.map { "group.\($0)" }
-        return [derived, configured == derived ? nil : configured].compactMap { $0 }
+        var seen = Set<String>()
+        return (altGroups + [derived, configured].compactMap { $0 })
+            .filter { seen.insert($0).inserted }
     }
 
 #if os(iOS)
     private static let container: URL? = {
         let bundle = Bundle.main
         let candidates = groupIdentifiers(bundleID: bundle.bundleIdentifier,
-                                          configured: bundle.object(forInfoDictionaryKey: "SBridgeWidgetGroup") as? String)
+                                          configured: bundle.object(forInfoDictionaryKey: "SBridgeWidgetGroup") as? String,
+                                          altGroups: bundle.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? [])
         return candidates.lazy.compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }.first
     }()
     private static let snapshotFile = container?.appendingPathComponent("relay-status.json")

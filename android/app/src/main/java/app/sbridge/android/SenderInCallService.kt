@@ -17,7 +17,6 @@ import android.os.Handler
 import android.os.Looper
 import android.telecom.Call
 import android.telecom.InCallService
-import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
@@ -65,6 +64,8 @@ internal class SenderInCallService : InCallService() {
     }
 
     override fun onDestroy() {
+        silencedRingingCalls.clear()
+        RingSilencer.restore(this)
         handler.removeCallbacks(stopTone)
         stopTone.run()
         live.keys.forEach { it.unregisterCallback(callback) }
@@ -87,15 +88,33 @@ internal class SenderInCallService : InCallService() {
         listeners.toList().forEach { it() }
     }
 
-    private var silencedRingingCall: Call? = null
+    // Every ringing call a Receiver confirmed presenting. A set, not one call: with
+    // dual SIM a second presented call can ring while the first is still ringing, and
+    // the first ending must not un-silence the second.
+    private val silencedRingingCalls = mutableSetOf<Call>()
 
     fun receiverPresentedRing(id: String) {
-        if (!roleHeld(this) || !notificationOnlyWhenLinked(this)) return
-        val ringing = calls().entries.singleOrNull { it.key.stateCompat == Call.STATE_RINGING } ?: return
-        if (ringing.value != id || ringing.key === silencedRingingCall ||
+        if (!notificationOnlyWhenLinked(this)) return
+        // Match the presented call by id, not "the only ringing call": with dual SIM a
+        // second call can be ringing (call waiting) while another is active.
+        val ringing = calls().entries.firstOrNull {
+            it.value == id && it.key.stateCompat == Call.STATE_RINGING
+        } ?: return
+        if (ringing.key in silencedRingingCalls ||
             emergency(this, ringing.key.details.handle?.schemeSpecificPart.orEmpty())) return
-        if (runCatching { getSystemService(TelecomManager::class.java).silenceRinger() }.isSuccess) {
-            silencedRingingCall = ringing.key
+        // silenceRinger() alone does not stop Samsung's ringtone; RingSilencer layers
+        // Telecom, Do Not Disturb (when already granted) and stream volumes, and
+        // restores them when ringing ends.
+        if (RingSilencer.silence(this) {
+                // An emergency call ringing on the other SIM must stay audible, so it
+                // does not count as a reason to keep the ringer silenced.
+                calls().keys.any {
+                    it.stateCompat == Call.STATE_RINGING &&
+                        !emergency(this, it.details.handle?.schemeSpecificPart.orEmpty())
+                }
+            }
+        ) {
+            silencedRingingCalls.add(ringing.key)
             refreshNotices()
         }
     }
@@ -104,14 +123,16 @@ internal class SenderInCallService : InCallService() {
         val notifications = getSystemService(NotificationManager::class.java)
         val calls = calls().keys
         val ringing = calls.firstOrNull { it.stateCompat == Call.STATE_RINGING }
-        if (silencedRingingCall?.stateCompat != Call.STATE_RINGING) silencedRingingCall = null
+        val wasSilenced = silencedRingingCalls.isNotEmpty()
+        silencedRingingCalls.retainAll { it.stateCompat == Call.STATE_RINGING }
+        if (wasSilenced && silencedRingingCalls.isEmpty()) RingSilencer.restore(this)
         val call = ringing ?: calls.firstOrNull { it.stateCompat != Call.STATE_DISCONNECTED }
         if (call == null) {
             notifications.cancel(INCOMING_NOTICE)
             notifications.cancel(ONGOING_NOTICE)
             return
         }
-        val fullScreen = ringing != null && ringing !== silencedRingingCall
+        val fullScreen = ringing != null && ringing !in silencedRingingCalls
         val (channel, importance) = when {
             fullScreen -> "sender_incoming" to NotificationManager.IMPORTANCE_HIGH
             ringing != null -> "sender_incoming_linked" to NotificationManager.IMPORTANCE_DEFAULT
@@ -182,6 +203,7 @@ internal class SenderInCallService : InCallService() {
         fun setNotificationOnlyWhenLinked(context: Context, enabled: Boolean) {
             context.getSharedPreferences("sharing", Context.MODE_PRIVATE).edit()
                 .putBoolean("linked_call_notification_only", enabled).apply()
+            if (!enabled) RingSilencer.restore(context)
             current?.refreshNotices()
         }
 

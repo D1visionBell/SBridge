@@ -37,9 +37,11 @@ These rules replace the upstream EZcall instructions, which no longer apply
   secrets, a committed `android/sbridge.jks`, or an ephemeral CI keystore
   (warns in the job summary; breaks in-place updates). Never commit keystore
   passwords or other secrets.
-- iOS: CI (`.github/workflows/ios-ipa.yml`) builds an unsigned IPA on
-  `macos-15` with the newest installed Xcode selected; sideload re-signing
-  happens at install time. No signing certificates in CI.
+- iOS: CI (`.github/workflows/ios-ipa.yml`) builds an IPA on `macos-15`
+  with the newest installed Xcode selected, ad-hoc signed at packaging with
+  the requested entitlements embedded (app + AutoFill + widget) so sideload
+  tools can discover capabilities; actual entitlements are decided by the
+  provisioning profile at sideload re-signing. No signing certificates in CI.
 - Keep `versionCode` / `CURRENT_PROJECT_VERSION` monotonic so updates install.
 - Pin GitHub Actions by full SHA (with the version in a comment), as upstream did.
 

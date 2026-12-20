@@ -58,6 +58,27 @@ class LanControlTest {
         assertEquals(pong, Wire.decode(receiverSession.open(senderSession.seal(pong.toByteArray()))))
     }
 
+    @Test fun lanPromotionWaitsOutGraceUnlessACallIsUrgent() {
+        // Idle BLE drop: LAN standby stays muted so a prompt BLE reconnect never
+        // flaps control to Wi-Fi. Ringing/active call: promote at once.
+        assertEquals(LAN_PROMOTE_GRACE_MS, lanPromotionDelayMs(callUrgent = false))
+        assertTrue(LAN_PROMOTE_GRACE_MS > 0)
+        assertEquals(0L, lanPromotionDelayMs(callUrgent = true))
+    }
+
+    @Test fun duplicateAnswerFromOwningReceiverIsNoOp() {
+        // Resent after a BLE<->LAN switch: the first answer may have landed.
+        for (state in listOf("active", "dialing", "held")) {
+            assertTrue(state, duplicateAnswerIsNoOp(ownsCall = true, state = state))
+        }
+        // Still ringing is the real answer path; another receiver or an ended
+        // call keeps the existing call_error behaviour.
+        assertFalse(duplicateAnswerIsNoOp(ownsCall = true, state = "ringing"))
+        assertFalse(duplicateAnswerIsNoOp(ownsCall = true, state = "ended"))
+        assertFalse(duplicateAnswerIsNoOp(ownsCall = true, state = null))
+        assertFalse(duplicateAnswerIsNoOp(ownsCall = false, state = "active"))
+    }
+
     @Test fun readyRequiresExplicitLanControlCapability() {
         assertTrue(lanReadyAccepted("ready", "1"))
         assertFalse(lanReadyAccepted("ready", ""))

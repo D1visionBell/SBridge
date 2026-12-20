@@ -75,7 +75,8 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
     private static func text(_ key: String) -> String {
         let candidates = RelayPasscodeStore.groupIdentifiers(
             bundleID: Bundle.main.bundleIdentifier,
-            configured: Bundle.main.object(forInfoDictionaryKey: "SBridgeWidgetGroup") as? String)
+            configured: Bundle.main.object(forInfoDictionaryKey: "SBridgeWidgetGroup") as? String,
+            altGroups: Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? [])
         var language: String?
         for group in candidates
         where FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) != nil {

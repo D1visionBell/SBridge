@@ -51,7 +51,7 @@
         android:localeConfig="@xml/sbridge_locales"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@mipmap/ic_sender_launcher"
+        android:icon="@mipmap/ic_sender_launcher" android:roundIcon="@mipmap/ic_sender_launcher"
         android:label="@string/s_sender_name"
         android:theme="@style/Theme.sbridge.Sender">
         <activity android:name=".MainActivity" android:exported="true">

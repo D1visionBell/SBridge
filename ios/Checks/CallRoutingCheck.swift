@@ -190,7 +190,53 @@ expectOrder(persistentRecovery, "guard recoveringPersistentCall else", "expireCa
 expect(method(relay, "private func resumeCall(_ result:"), "recoveryCallID == result.id")
 let presentation = method(relay, "func ringPresented(")
 expectOrder(presentation, "controlAuthenticated", #"send(type: "ring_presented""#)
-expectOrder(method(bridge, "func reportIncoming("), "if error == nil", "entries[id]?.incomingPresented = true")
+precondition(!presentation.contains("callControl") && !presentation.contains("canAnswerWithAudio"))
+let reportIncoming = method(bridge, "private func reportIncoming(")
+expectOrder(reportIncoming, "if error == nil", "entries[id]?.incomingPresented = true")
+expect(reportIncoming, "CallKit refused incoming call report")
+expect(reportIncoming, "isStillRinging(id)")
+// A ringing call always reaches CallKit: no advisory capability, microphone,
+// or audio-route gate may demote it to a plain notification, and answer /
+// decline / dial are attempted over the active transport for Android to
+// accept or reject with call_error.
+let ringingRoute = method(relay, "private func route(")
+expect(ringingRoute, "if let id, call.call_control != false {")
+precondition(!ringingRoute.contains("if callControl"))
+let answer = method(relay, "func callAnswer(")
+precondition(!answer.contains("&& callControl"))
+expect(answer, #"report("Couldn’t answer on iPhone."#)
+let queuedAnswer = method(relay, "private func sendQueuedAnswer(")
+expect(queuedAnswer, #"send(type: "call_answer""#)
+precondition(!queuedAnswer.contains("canAnswerWithAudio"))
+let endAllowed = method(relay, "func canEndRelayCall(")
+expect(endAllowed, "controlAuthenticated || callReconnecting")
+precondition(!endAllowed.contains("relayEndAllowed(senderCanEndCall)"))
+precondition(!method(relay, "private func sendHangUp(").contains("relayEndAllowed"))
+precondition(!method(relay, "func dial(_ number: String,").contains(", canDial"))
+precondition(!method(relay, "func callDial(").contains(", canDial"))
+expect(method(relay, "private func presentRingingCallsIfNeeded("), "!calls.has(id)")
+// Sibling dial paths must not reintroduce the advisory canDial gate; the
+// Recents redial waits for capabilities/SIM routes instead.
+precondition(!siri.contains("guard relay.canDial"))
+precondition(!method(try read("CarPlaySceneDelegate"), "private var callIssue:").contains("relay.canDial"))
+expect(method(app, "func dialRecentIfReady()"), "relay.receivedCapabilities")
+precondition(!method(app, "func dialRecentIfReady()").contains("relay.canDial"))
+// Recovery preserves the CallKit presentation without advisory-flag gates,
+// and a queued answer/hangup is sent on whichever transport recovers.
+let recovery = method(relay, "private func beginCallRecovery(")
+precondition(!recovery.contains("guard canResumeCall") && !recovery.contains("(callControl ||"))
+let reconcile = method(relay, "private func reconcileTransports()")
+expectOrder(reconcile, "lan_promote", "sendQueuedAnswer(queuedAnswer)")
+expect(reconcile, "if ContinuousClock.now < pendingHangUp.deadline { sendHangUp(pendingHangUp.id) }")
+// Answering here is never misreported as answered-elsewhere, a refused
+// report never duplicates a re-presented ring with a notification, and a
+// capabilities packet never ends a ringing call.
+expect(method(bridge, "func connected("), "entry.answered = true")
+expect(reportIncoming, "if self.entries[id] != nil { return }")
+expect(ringingRoute, "guard let self, !calls.has(id)")
+let capabilitiesBranch = method(relay, "func handle(_ header:")
+expect(capabilitiesBranch, "activeCall.state != .ringing,")
+expect(capabilitiesBranch, "if activeCall?.state != .ringing, data.endCalls(except: currentID)")
 let events = method(relay, "func handle(_ header:")
 expect(events, "if matchesOutgoing, callReconnecting, call.state == .active")
 expect(events, "!outgoingCallIDs.contains(id) || sentOutgoingCall?.id == id")
@@ -553,6 +599,34 @@ precondition(!lanControl.contains("savePairing"))
 expect(relay, "self.activeTransport == .wifi else { return }")
 expect(method(relay, "private func reconcileTransports()"), "if handshake == .authenticated")
 expect(method(relay, "private func clearSession("), "if activeTransport == nil")
+// Promotion grace: LAN standby stays muted after an idle BLE drop, and BLE
+// discovery must not gate on the UI status LAN keeps at .connected.
+expect(lanControl, #""lan_promote""#)
+expect(method(relay, "private func reconcileTransports()"), "lanAuthenticated && !lanPromotionPending")
+expect(method(relay, "private func clearSession("), "beginLanPromotionGrace()")
+precondition(!relay.contains("status == .connecting"))
+// No active transport (grace) or no BLE link yet is a clean send failure,
+// never a dropPeer that cancels the BLE reconnect in flight.
+let sendEnvelope = method(relay, "private func send(_ envelope:")
+expect(sendEnvelope, "guard let route else { return false }")
+expect(sendEnvelope, "guard link != nil else { return false }")
+precondition(!sendEnvelope.contains("route != .wifi"))
+// Explicit user actions end the grace instead of failing inside it.
+precondition(relay.components(separatedBy: "promoteLanForUserAction()").count > 8)
+expect(method(relay, "func dial(_ number:"), "promoteLanForUserAction()")
+expect(method(relay, "func callAnswer("), "promoteLanForUserAction()")
+expect(method(relay, "func callHangUp("), "promoteLanForUserAction()")
+expect(method(relay, "func callDial("), "promoteLanForUserAction()")
+expect(method(relay, "func sendSMS(to"), "promoteLanForUserAction()")
+// A queued answer survives queueing so a transport switch can resend it;
+// it clears when the call leaves ringing, and unconfirmed hangups resend too.
+precondition(!method(relay, "private func sendQueuedAnswer(").contains("queuedAnswer = nil"))
+expect(relay, "if call.state != .ringing, queuedAnswer == UUID(uuidString: call.id) { queuedAnswer = nil }")
+expect(method(relay, "private func reconcileTransports()"), "for id in hangUpConfirmations.keys")
+// A LAN nudge proves liveness without masking a half-open socket.
+let lanNudge = method(lanControl, "func nudge()")
+expect(lanNudge, "min(lastReceivedAt, ContinuousClock.now.advanced(by: .seconds(-30)))")
+precondition(!lanNudge.contains("lastReceivedAt = .now"))
 precondition((appInfo["NSBonjourServices"] as? [String]) == ["_sbridge._tcp"])
 
 print("Call routing checks passed.")

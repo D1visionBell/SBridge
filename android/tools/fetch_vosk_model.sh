@@ -5,12 +5,16 @@
 # web upload rejects files over 25 MB. CI runs this script automatically;
 # for a local build, run it once before Gradle:
 #   bash android/tools/fetch_vosk_model.sh
-# The file is downloaded from the pinned upstream EZcall commit and its
+# The file is downloaded first from this repo's own GitHub Release
+# (assets-v1), falling back to the pinned upstream EZcall commit, and its
 # SHA-256 is verified; a mismatch aborts loudly and leaves no bad file.
 set -eu
 
 MODEL_NAME="vosk-fa-digits-0.42-v1.zip"
-MODEL_URL="https://raw.githubusercontent.com/ehsatn/EZcall/f638d59192403a720fb11c8abbd45ff243d1cb0a/android/app/src/main/assets/vosk-fa-digits-0.42-v1.zip"
+MODEL_URLS=(
+  "https://github.com/D1visionBell/SBridge/releases/download/assets-v1/vosk-fa-digits-0.42-v1.zip"
+  "https://raw.githubusercontent.com/ehsatn/EZcall/f638d59192403a720fb11c8abbd45ff243d1cb0a/android/app/src/main/assets/vosk-fa-digits-0.42-v1.zip"
+)
 MODEL_SHA256="ee738296a864ad93f231782f94927b71a280024542d6d040f038fac1c52adac9"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,8 +37,13 @@ fi
 mkdir -p "$DEST_DIR"
 tmp="$DEST.download"
 trap 'rm -f "$tmp"' EXIT
-echo "Downloading Vosk model from pinned upstream EZcall commit..."
-curl -fL --retry 3 --retry-delay 2 -o "$tmp" "$MODEL_URL"
+downloaded=0
+for url in "${MODEL_URLS[@]}"; do
+  echo "Downloading Vosk model from $url ..."
+  if curl -fL --retry 2 --retry-delay 2 -o "$tmp" "$url"; then downloaded=1; break; fi
+  echo "Download failed from $url; trying next source." >&2
+done
+if [ "$downloaded" != 1 ]; then echo "::error::Vosk model download failed from all sources." >&2; exit 1; fi
 
 actual="$(sha256_of "$tmp")"
 if [ "$actual" != "$MODEL_SHA256" ]; then

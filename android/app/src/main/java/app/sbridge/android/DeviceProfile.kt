@@ -217,8 +217,8 @@ internal object DeviceProfile {
         val intercept = interceptable(component)
         val xiaomi = XiaomiBackground.applies()
         val normalModeOnly = runCatching { CallAudio.Setup.normalCallMode(context) }.getOrNull()
-        val rememberedRoute = UplinkHealth.lastAutomaticRouteIsNormal(context)
         val peer = runCatching { PairedReceivers(context).records().singleOrNull { !it.paused }?.id }.getOrNull()
+        val rememberedRoute = UplinkHealth.lastAutomaticRouteIsNormal(context, peer)
         val manual = peer?.let { UplinkHealth.overrides(context, it).mode }
         val next = CallAudioRoute.initial("report",
             !supportsHandsetAudioIsolation() || (normalModeOnly == true && manual == null),

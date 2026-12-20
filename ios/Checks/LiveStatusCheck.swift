@@ -190,5 +190,15 @@ enum LiveStatusCheck {
             precondition(WidgetConnection.groupIdentifiers(bundleID: bundleID, configured: normal) ==
                          ["group.app.sbridge.ios.TEAM", normal])
         }
+        // ALTAppGroups (AltStore/SideStore re-sign) outranks derived/configured
+        // and is de-duplicated against them.
+        precondition(WidgetConnection.groupIdentifiers(
+            bundleID: "app.sbridge.ios.TEAM.widgets", configured: normal,
+            altGroups: ["group.app.sbridge.ios.TEAM"]) ==
+            ["group.app.sbridge.ios.TEAM", normal])
+        precondition(WidgetConnection.groupIdentifiers(
+            bundleID: "custom.id.widgets", configured: normal,
+            altGroups: ["group.custom.id.TEAM", normal]) ==
+            ["group.custom.id.TEAM", normal, "group.custom.id"])
     }
 }

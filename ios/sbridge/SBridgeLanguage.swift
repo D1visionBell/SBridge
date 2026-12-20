@@ -24,7 +24,13 @@ enum SBridgeLanguage: String, CaseIterable {
         }
         let derived = appID.map { "group.\($0)" }
         let configured = bundle.object(forInfoDictionaryKey: "SBridgeWidgetGroup") as? String
-        let candidates = [derived, configured == derived ? nil : configured].compactMap { $0 }
+        // ALTAppGroups (written by AltStore/SideStore at re-sign time) names
+        // the group actually provisioned; it outranks the derived/configured
+        // guesses, and the container check below still verifies usability.
+        let altGroups = bundle.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        var seen = Set<String>()
+        let candidates = (altGroups + [derived, configured].compactMap { $0 })
+            .filter { seen.insert($0).inserted }
         guard let group = candidates.first(where: {
                   FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
               }),

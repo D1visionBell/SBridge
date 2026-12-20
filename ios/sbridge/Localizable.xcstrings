@@ -732,6 +732,16 @@
         }
       }
     },
+    "If SBridge does not appear in Settings → General → AutoFill & Passwords, this install was signed without the AutoFill entitlement. Apple only grants it to paid Developer Program accounts, so sideloading with a free Apple ID cannot enable SMS Code AutoFill. Copy Code on each message still works.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اگر SBridge در Settings ← General ← AutoFill & Passwords دیده نمی‌شود، این نصب بدون entitlement مربوط به AutoFill امضا شده است. اپل آن را فقط به حساب‌های پولی Developer Program می‌دهد، پس سایدلود با Apple ID رایگان نمی‌تواند «پر کردن خودکار کد پیامک» را فعال کند. دکمهٔ «کپی کد» روی هر پیام همچنان کار می‌کند."
+          }
+        }
+      }
+    },
     "SMS Verification Codes": {
       "localizations": {
         "fa": {

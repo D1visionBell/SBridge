@@ -156,6 +156,27 @@ class GuidedNumberTest {
         assertFalse(GuidedCall().introduced)
     }
 
+    @Test fun guidedPassOnNormalRouteConfirmsForPersistence() {
+        // Samsung profile: candidates never include redirect, and a Pezhvak pass must
+        // reach confirm() so RelayService can persist calibration + uplink confirmation.
+        val c = CallAudioCalibration()
+        c.arm("receiver", guidedNumber = true)
+        val routes = CallAudioCalibration.candidates(listOf(CallMedia.COC), true, redirect = false)
+        assertTrue(routes.all { it.normal })
+        c.bind("call", routes)
+        assertEquals(true, c.route?.normal)
+        val probe = GuidedNumber(bank, 0, 35)
+        repeat(320) { probe.outgoing(900L + it * 20L) }
+        c.active("call", 0, probe)
+        assertEquals(GuidedNumber.Answer.FIRST, c.answerNumber("call", probe, '3', 8_900))
+        assertEquals(GuidedNumber.Answer.PENDING, c.answerNumber("call", probe, '5', 9_500))
+        assertEquals(GuidedNumber.Answer.PENDING, c.spokenNumber("call", probe, 35, true, 13_000))
+        assertTrue(c.played("call", 13_100))
+        assertTrue(c.directionsVerified)
+        assertEquals(routes.first(), c.confirm())
+        assertEquals(CallAudioCalibration.Phase.PASSED, c.phase)
+    }
+
     @Test fun feedbackDoesNotLeakIntoNormalAudio() {
         val feedback = GuidedFeedback(ByteArray(1920) { 5 }, 0)
         val frame = ByteArray(1920)

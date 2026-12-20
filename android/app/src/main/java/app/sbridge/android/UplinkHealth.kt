@@ -98,7 +98,13 @@ internal object UplinkHealth {
         prefs(context).getString(confirmedBuildKey(redirect), null) == Build.FINGERPRINT ||
             load(context)?.let { it.result == Result.REACHED && it.redirect == redirect } == true
 
-    fun lastAutomaticRouteIsNormal(context: Context) = readRoute(context, LAST_ROUTE)
+    // Route records are per receiver (see rememberAutomaticRoute); reading the bare
+    // key here made the diagnostic report's remembered_route always null.
+    fun lastAutomaticRouteIsNormal(context: Context, receiver: String?) =
+        receiver?.let { readRoute(context, lastRouteKey(it)) }
+
+    internal fun lastRouteKey(receiver: String) = "${LAST_ROUTE}_$receiver"
+    internal fun failedRouteKey(receiver: String) = "${FAILED_ROUTE}_$receiver"
 
     fun calibration(context: Context, receiver: String): CallAudioCalibration.Route? {
         val key = "${Build.FINGERPRINT}|"
@@ -127,7 +133,8 @@ internal object UplinkHealth {
             .remove("gatt_build_$receiver").remove("gatt_at_$receiver").remove("gatt_prefer_$receiver")
         if (backup == null) edit.remove("audio_backup_$receiver")
         else edit.putString("audio_backup_$receiver", "$saved#${backup.encode()}")
-        edit.apply()
+        // commit, not apply: a pass must survive the process being killed right after it.
+        edit.commit()
     }
 
     fun overrides(context: Context, receiver: String): Overrides {
@@ -151,11 +158,8 @@ internal object UplinkHealth {
     fun mediaPreference(context: Context, receiver: String): CallMediaPreference =
         overrides(context, receiver).media ?: CallAudio.Setup.mediaPreference(context)
 
-    fun preferredAutomaticRouteIsNormal(context: Context) =
-        preferredAutomaticRoute(lastAutomaticRouteIsNormal(context), readRoute(context, FAILED_ROUTE))
-
     fun preferredAutomaticRouteIsNormal(context: Context, receiver: String?) = receiver?.let {
-        preferredAutomaticRoute(readRoute(context, "${LAST_ROUTE}_$it"), readRoute(context, "${FAILED_ROUTE}_$it"))
+        preferredAutomaticRoute(readRoute(context, lastRouteKey(it)), readRoute(context, failedRouteKey(it)))
     }
 
     fun preferredAutomaticRoute(remembered: Boolean?, failed: Boolean?): Boolean? =
@@ -171,20 +175,20 @@ internal object UplinkHealth {
     fun rememberAutomaticRoute(context: Context, receiver: String, normal: Boolean) {
         val saved = routeRecord(normal)
         val preferences = prefs(context)
-        val last = "${LAST_ROUTE}_$receiver"
-        val failed = "${FAILED_ROUTE}_$receiver"
+        val last = lastRouteKey(receiver)
+        val failed = failedRouteKey(receiver)
         val recovered = readRoute(context, failed) == normal
         if (recovered || preferences.getString(last, null) != saved) {
             val edit = preferences.edit().putString(last, saved)
             if (recovered) edit.remove(failed)
-            edit.apply()
+            edit.commit()
         }
     }
 
     fun recordFailedAutomaticRoute(context: Context, receiver: String, normal: Boolean, hasAlternate: Boolean) {
         val edit = prefs(context).edit()
-        val last = "${LAST_ROUTE}_$receiver"
-        val failed = "${FAILED_ROUTE}_$receiver"
+        val last = lastRouteKey(receiver)
+        val failed = failedRouteKey(receiver)
         if (readRoute(context, last) == normal) edit.remove(last)
         if (hasAlternate) edit.putString(failed, routeRecord(normal)) else edit.remove(failed)
         edit.apply()
@@ -206,7 +210,7 @@ internal object UplinkHealth {
         edit.putString("uplink_result", result.name)
             .putBoolean("uplink_redirect", redirect)
             .putLong("uplink_at", System.currentTimeMillis())
-            .putString("uplink_build", Build.FINGERPRINT).apply()
+            .putString("uplink_build", Build.FINGERPRINT).commit()
         return result
     }
 

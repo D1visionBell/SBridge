@@ -127,6 +127,10 @@ internal class RelayService : Service() {
     private var lanStartAttemptAt = 0L
     // Authenticated LAN links muted behind a BLE route for the same receiver.
     private val standbyLinks = mutableSetOf<ReceiverLink>()
+    // Promotion grace timers by receiver: BLE dropped, LAN standby exists, but LAN
+    // is not the active route yet. Presence in this map is the grace state; BLE
+    // re-authenticating, a call, the peer's lan_promote, or expiry ends it.
+    private val lanPromotionTimers = mutableMapOf<String, Runnable>()
     private val pairings by lazy { PairedReceivers(this) }
     private var nativeRings = emptySet<String>()
     // Read on LAN reader threads during hello selection; replaced as a whole on the handler.
@@ -779,6 +783,7 @@ internal class RelayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (stopped) return START_NOT_STICKY
+        RingSilencer.restoreStale(this)
         if (loadingKeys) {
             if (intent?.action == ACTION_ADD_RECEIVER) pairingRequested = true
             return START_STICKY
@@ -973,12 +978,12 @@ internal class RelayService : Service() {
         transport = null
         advertised = false
         old.stop()
-        // disconnected() promotes a standby LAN link per receiver, so a Bluetooth
-        // teardown hands the route to Wi-Fi instead of dropping it. LAN links
-        // themselves are not touched here.
+        // disconnected() starts the LAN promotion grace per receiver, so a Bluetooth
+        // teardown hands the route to Wi-Fi after the grace (at once for a call)
+        // instead of dropping it. LAN links themselves are not touched here.
         liveLinks.filter { it.transport == LinkTransport.BLE }.forEach(::disconnected)
         pendingForget.keys.removeAll { it.transport == LinkTransport.BLE }
-        if (liveLinks.isEmpty()) resetLink()
+        if (liveLinks.isEmpty() && lanPromotionTimers.isEmpty()) resetLink()
     }
 
     private fun startLanControl(force: Boolean = false) {
@@ -987,7 +992,7 @@ internal class RelayService : Service() {
         if (!force && now - lanStartAttemptAt < LAN_START_RETRY_MS) return
         lanStartAttemptAt = now
         val lan = LanControl(this, handler, ::selectSavedCredential, ::authenticated,
-            ::handleRequest, ::disconnected)
+            ::handleRequest, ::disconnected, ::lanPromoteRequested)
         if (lan.start()) {
             lanTransport = lan
             publishLinks()
@@ -995,6 +1000,7 @@ internal class RelayService : Service() {
     }
 
     private fun stopLanControl() {
+        cancelAllLanPromotions()
         val lan = lanTransport ?: return
         lanTransport = null
         lan.stop()
@@ -1003,6 +1009,9 @@ internal class RelayService : Service() {
     // Single active route per receiver: BLE preferred, LAN standby muted behind it.
     // liveLinks holds active links only; standby LAN links sit in standbyLinks and
     // their inbound requests are dropped by the liveLinks gate in handleRequest.
+    // During the promotion grace the standby LAN link is not active either: sends
+    // fail cleanly instead of queueing onto a route the peer is also holding muted,
+    // and current state is republished when a route does become active.
     private fun bleLinks() = transport?.links().orEmpty()
 
     private fun lanLinks() = lanTransport?.links().orEmpty()
@@ -1010,18 +1019,17 @@ internal class RelayService : Service() {
     private fun activeLinks(): List<ReceiverLink> {
         val ble = bleLinks()
         val bleIds = ble.mapTo(mutableSetOf()) { it.id }
-        return ble + lanLinks().filter { it.id !in bleIds }
+        return ble + lanLinks().filter { it.id !in bleIds && it in liveLinks }
     }
 
     private fun activeLink(id: String?) = activeLinks().firstOrNull { it.id == id }
 
     private fun isActiveLink(link: ReceiverLink) = activeLinks().any { it === link }
 
-    private fun channelFor(id: String?): ControlChannel? = when {
-        id == null -> null
-        bleLinks().any { it.id == id } -> transport
-        lanLinks().any { it.id == id } -> lanTransport
-        else -> null
+    private fun channelFor(id: String?): ControlChannel? = when (activeLink(id)?.transport) {
+        LinkTransport.BLE -> transport
+        LinkTransport.LAN -> lanTransport
+        null -> null
     }
 
     private fun controlSendTo(id: String?, message: JSONObject): Boolean =
@@ -1092,6 +1100,27 @@ internal class RelayService : Service() {
         smsReceivedRegistered = false
         if (smsReceiverRegistered) runCatching { unregisterReceiver(smsSent) }
         smsReceiverRegistered = false
+    }
+
+    /**
+     * A linked Receiver confirmed it is presenting this ringing call. Silence this
+     * phone's ringtone (option permitting) whether or not SBridge is the default
+     * dialer: native calls go through the InCallService, legacy calls are matched
+     * against the ringing call relayed from phone-state broadcasts. RingSilencer
+     * restores ringer settings when ringing ends on either SIM.
+     */
+    private fun receiverPresentedRing(callId: String) {
+        if (usingNativeCalls) {
+            SenderInCallService.current?.receiverPresentedRing(callId)
+            return
+        }
+        if (!SenderInCallService.notificationOnlyWhenLinked(this)) return
+        val ringing = call?.takeIf { it.id == callId && it.state == "ringing" } ?: return
+        if (SenderInCallService.emergency(this, ringing.address)) return
+        RingSilencer.silence(this) {
+            call?.state == "ringing" ||
+                legacyCallStates().values.any { it == TelephonyManager.CALL_STATE_RINGING }
+        }
     }
 
     private fun restoreLegacyRing() {
@@ -1329,18 +1358,30 @@ internal class RelayService : Service() {
             if (!saved) return false
         }
         if (joining) finishPairing(stopWhenEmpty = false)
-        if (link.transport == LinkTransport.LAN && bleLinks().any { it.id == link.id }) {
-            // BLE is the active route; this LAN link authenticates as a muted standby
-            // and is promoted only when the BLE link goes away.
+        if (link.transport == LinkTransport.LAN &&
+            (bleLinks().any { it.id == link.id } || link.id in lanPromotionTimers)) {
+            // BLE is the active route, or its drop is still inside the promotion
+            // grace: this LAN link authenticates as a muted standby. A call that
+            // became urgent meanwhile ends the grace at once.
             standbyLinks.add(link)
             lanTransport?.setMuted(link.id, true)
-            handler.post { publishLinks() }
+            handler.post {
+                publishLinks()
+                escalateLanPromotionIfUrgent(link.id)
+            }
             return true
         }
         liveLinks.add(link)
         if (link.transport == LinkTransport.LAN) lanTransport?.setMuted(link.id, false)
-        // BLE taking over demotes an active LAN link for the same receiver to standby.
-        if (link.transport == LinkTransport.BLE) demoteLanLink(link.id)
+        // BLE recovering inside the grace cancels the pending promotion, so LAN
+        // never became active and there is nothing to flap back from. BLE taking
+        // over from an active LAN link demotes it to standby; queued LAN frames
+        // are dropped there and current state is republished on BLE below, so a
+        // ringing call or SMS is never delivered twice by the switch.
+        if (link.transport == LinkTransport.BLE) {
+            cancelLanPromotion(link.id)
+            demoteLanLink(link.id)
+        }
         handler.post { linkBecameActive(link) }
         return true
     }
@@ -1389,12 +1430,83 @@ internal class RelayService : Service() {
         if (watchingLinks.isEmpty()) stopWatchingData()
     }
 
+    /**
+     * A call that must not wait out the grace: an unowned ringing call (the ring
+     * has to reach the receiver now), or a call this receiver owns in any live
+     * state, including one being recovered or dialed. An idle drop, or a handset
+     * call the receiver does not own, can wait for BLE to come back.
+     */
+    private fun lanPromotionUrgent(receiver: String): Boolean {
+        val claim = owner.claim
+        if (claim?.receiver == receiver &&
+            (recoveringCall?.id == claim.call || pendingDial?.id == claim.call ||
+                answeringCall == claim.call || call?.let { it.id == claim.call && it.state != "ended" } == true)) {
+            return true
+        }
+        return call?.state == "ringing" || nativeRings.isNotEmpty()
+    }
+
+    /**
+     * BLE dropped with a LAN standby behind it. Promote at once for a call, or
+     * when the peer does not advertise grace support (it promotes immediately on
+     * its side, so waiting here would strand its requests on a muted route);
+     * otherwise hold the standby muted for the grace so a prompt BLE reconnect
+     * never flaps control to Wi-Fi.
+     */
+    private fun scheduleLanPromotion(receiver: String) {
+        if (stopped || receiver in lanPromotionTimers) return
+        val standby = standbyLinks.firstOrNull { it.id == receiver } ?: return
+        val delay = lanPromotionDelayMs(lanPromotionUrgent(receiver) || !standby.supportsLanPromote)
+        if (delay == 0L) {
+            promoteLanLink(receiver)
+            return
+        }
+        Log.i("SBridgeRelay", "BLE dropped; holding LAN standby for ${delay}ms promotion grace")
+        val timer = Runnable {
+            lanPromotionTimers.remove(receiver)
+            promoteLanLink(receiver)
+            if (liveLinks.isEmpty() && lanPromotionTimers.isEmpty()) resetLink()
+            if (!stopped) {
+                publishLinks()
+                startVisible(RelayState.current.connected)
+            }
+        }
+        lanPromotionTimers[receiver] = timer
+        handler.postDelayed(timer, delay)
+    }
+
+    /** A call appeared during the grace: waiting is no longer safe. */
+    private fun escalateLanPromotionIfUrgent(receiver: String) {
+        if (receiver in lanPromotionTimers && lanPromotionUrgent(receiver)) promoteLanLink(receiver)
+    }
+
+    /** The receiver ended its grace first; converge on LAN now. */
+    private fun lanPromoteRequested(link: ReceiverLink) {
+        if (link in standbyLinks) promoteLanLink(link.id)
+    }
+
+    private fun cancelLanPromotion(receiver: String) {
+        lanPromotionTimers.remove(receiver)?.let { handler.removeCallbacks(it) }
+    }
+
+    private fun cancelAllLanPromotions() {
+        lanPromotionTimers.values.forEach { handler.removeCallbacks(it) }
+        lanPromotionTimers.clear()
+    }
+
     private fun promoteLanLink(receiver: String) {
+        cancelLanPromotion(receiver)
         if (stopped || bleLinks().any { it.id == receiver }) return
         val link = standbyLinks.firstOrNull { it.id == receiver } ?: return
         standbyLinks.remove(link)
         liveLinks.add(link)
         lanTransport?.setMuted(receiver, false)
+        // Pull the peer out of its grace before any state frame follows on this
+        // socket; TCP order means it promotes first and then reads the snapshot
+        // linkBecameActive republishes, instead of dropping it as standby traffic.
+        if (link.supportsLanPromote) {
+            lanTransport?.sendTo(receiver, PhoneData.packet(LanControl.PROMOTE, UUID.randomUUID().toString()))
+        }
         Log.i("SBridgeRelay", "LAN control link promoted to active route")
         handler.post { linkBecameActive(link) }
     }
@@ -1418,8 +1530,15 @@ internal class RelayService : Service() {
     private fun disconnected(link: ReceiverLink) {
         if (link in standbyLinks) {
             // A muted standby dropping changes nothing about the active BLE route.
+            // Inside the promotion grace it is the last route, so the deferred
+            // link reset runs now instead.
             standbyLinks.remove(link)
-            if (!stopped) publishLinks()
+            cancelLanPromotion(link.id)
+            if (liveLinks.isEmpty() && lanPromotionTimers.isEmpty()) resetLink()
+            if (!stopped) {
+                publishLinks()
+                startVisible(RelayState.current.connected)
+            }
             return
         }
         val wasActive = link in liveLinks
@@ -1432,8 +1551,11 @@ internal class RelayService : Service() {
         if (watchingLinks.isEmpty()) stopWatchingData()
         pendingForget.remove(link)
         callLinkDisconnected(link)
-        if (wasActive && link.transport == LinkTransport.BLE) promoteLanLink(link.id)
-        if (liveLinks.isEmpty()) resetLink()
+        // BLE loss starts the promotion grace (immediate for a call); the link
+        // reset is deferred while a standby may still become the active route,
+        // so shared call/SMS state survives a drop BLE recovers from.
+        if (wasActive && link.transport == LinkTransport.BLE) scheduleLanPromotion(link.id)
+        if (liveLinks.isEmpty() && lanPromotionTimers.isEmpty()) resetLink()
         if (!stopped) {
             publishLinks()
             startVisible(RelayState.current.connected)
@@ -1597,7 +1719,7 @@ internal class RelayService : Service() {
             .put("dial", calls && hasPermission(permission.CALL_PHONE))
             .put("resume_call", true)
             .put("persistent_call", true)
-            .put("ring_presented", usingNativeCalls && calls && hasPermission(permission.ANSWER_PHONE_CALLS))
+            .put("ring_presented", calls && hasPermission(permission.ANSWER_PHONE_CALLS))
             .put("call_controls", usingNativeCalls && controlAllowed(permission.ANSWER_PHONE_CALLS) &&
                 activeLink(receiver)?.callControls == true)
             .put("take_call", canTakeNativeCall(receiver))
@@ -1626,6 +1748,9 @@ internal class RelayService : Service() {
             .put("send_sms", Feature.SEND_SMS.active(this))
         if (liveLinks.any { it.id == receiver && it.supportsSmsLan }) packet.put(LanSmsSync.CAPABILITY, true)
         packet.put(LanControl.CAPABILITY, LanControl.enabled(this))
+        // This sender waits out the promotion grace and sends lan_promote; an
+        // older receiver that never sees this keeps promoting immediately.
+        packet.put(LanControl.PROMOTE_CAPABILITY, true)
         controlSendTo(receiver, packet)
     }
 
@@ -2110,8 +2235,8 @@ internal class RelayService : Service() {
             "contact_save" -> saveContact(link, id, message)
             "call_control" -> controlNativeCall(callId, receiver, message.opt("action") as? String)
             "call_answer" -> answer(callId, receiver)
-            "ring_presented" -> if (usingNativeCalls && Feature.CALLS.active(this) &&
-                controlAllowed(permission.ANSWER_PHONE_CALLS)) SenderInCallService.current?.receiverPresentedRing(callId)
+            "ring_presented" -> if (Feature.CALLS.active(this) &&
+                controlAllowed(permission.ANSWER_PHONE_CALLS)) receiverPresentedRing(callId)
             "call_end" -> hangUp(callId, receiver)
             "call_end_status" -> sendEndReceipt(receiver, callId)
             "audio_retry_support" -> link.supportsAudioRetry = true
@@ -2258,6 +2383,7 @@ internal class RelayService : Service() {
         }
         if (usingNativeCalls) {
             if (nativeCalls.answerPending(id, receiver)) return
+            if (duplicateAnswerIsNoOp(nativeCalls.receiverOwns(id, receiver), nativeCalls.stateOf(id))) return
             if (!controlAllowed(permission.ANSWER_PHONE_CALLS) || !nativeCalls.answer(id, receiver)) {
                 sendCallError(id, "The call is no longer ringing.", receiver)
             } else {
@@ -2273,6 +2399,7 @@ internal class RelayService : Service() {
             return
         }
         val current = call
+        if (current?.id == id && duplicateAnswerIsNoOp(owner.owns(id, receiver), current.state)) return
         if (current?.id == id && answeringCall == id && owner.owns(id, receiver)) {
             if (recoveringCall?.id == id) recoveringCall = null
             return
@@ -2741,6 +2868,7 @@ internal class RelayService : Service() {
                     UplinkHealth.saveCalibration(this, peer.id, winner, backup)
                     UplinkHealth.save(this, AudioBridge.CHECK_REACHED,
                         if (winner.normal) AudioBridge.MODE_IN_CALL else AudioBridge.MODE_REDIRECT)
+                    UplinkHealth.rememberAutomaticRoute(this, peer.id, winner.normal)
                 }
                 if (calibration.tonesOnly) {
                     // A tone-only session must never reopen live microphone audio.
@@ -3341,7 +3469,17 @@ internal class RelayService : Service() {
         val number = calibration.number
         val route = calibration.confirm() ?: return
         if (number != null) callAudio?.numberFeedback(number, GuidedNumber.Answer.CORRECT)
-        if (!calibration.passedMicTrial) UplinkHealth.saveCalibration(this, receiver, route)
+        if (!calibration.passedMicTrial) {
+            UplinkHealth.saveCalibration(this, receiver, route)
+            // A guided pass proves the uplink reached the far end (the caller repeated
+            // the digits), so record it like the comparing/digital winner path does.
+            // Without this, uplink_confirmed_* stayed false forever after a Pezhvak
+            // pass: onUplinkCheck deliberately ignores guided tests, and nothing else
+            // wrote the confirmation.
+            UplinkHealth.save(this, AudioBridge.CHECK_REACHED,
+                if (route.normal) AudioBridge.MODE_IN_CALL else AudioBridge.MODE_REDIRECT)
+            UplinkHealth.rememberAutomaticRoute(this, receiver, route.normal)
+        }
         sendCalibrationDone(id)
         if (calibration.passedMicTrial) {
             // End the one-time exception immediately, even if the caller stays on the line.
@@ -3943,6 +4081,9 @@ internal class RelayService : Service() {
                 acquireCall(active.call.id, checkNotNull(active.owner))
             }
         }
+        // A ringing/active call appearing inside the promotion grace ends it
+        // before publishing, so the ring is not sent to a muted standby route.
+        lanPromotionTimers.keys.toList().forEach(::escalateLanPromotionIfUrgent)
         activeLinks().filter { recipient == null || it.id == recipient }.forEach { link ->
             if (link.callControls) {
                 nativeCalls.publish(rows, canTakeNativeCall(link.id) && nativeAudioDesired == null, link.id, force, rejected) {
@@ -4129,6 +4270,11 @@ internal class RelayService : Service() {
     }
 
     private fun publishCall(update: Call, recipient: String? = null): Boolean {
+        // Legacy (non-native) ringing path: same grace escalation as refreshNativeCalls.
+        if (update.state == "ringing" || update.state == "active" || update.state == "dialing") {
+            lanPromotionTimers.keys.filter { recipient == null || it == recipient }
+                .forEach { if (update.state == "ringing" || lanPromotionUrgent(it)) promoteLanLink(it) }
+        }
         val claim = owner.claim?.takeIf { it.call == update.id }
         return activeLinks().filter { recipient == null || it.id == recipient }.map { link ->
             val canManage = if (claim == null) update.state == "ringing" else claim.receiver == link.id
@@ -4238,6 +4384,7 @@ internal class RelayService : Service() {
             return
         }
         if (paused) {
+            cancelLanPromotion(id)
             releaseReceiverAudio(id)
             disconnectReceiverEverywhere(id)
         }
@@ -4245,6 +4392,7 @@ internal class RelayService : Service() {
     }
 
     private fun forgetPhone(receiver: String) {
+        cancelLanPromotion(receiver)
         if (runCatching { pairings.forget(receiver); replaceCredential(receiver) }.isFailure) {
             stopWith("Couldn’t remove the saved pairing. Try again.")
             return
@@ -4276,7 +4424,7 @@ internal class RelayService : Service() {
         nativeCalls.forgetReceiver(receiver)
         endReceipts.removeAll { it.receiver == receiver }
         if (usingNativeCalls) refreshNativeCalls()
-        if (liveLinks.isEmpty()) resetLink()
+        if (liveLinks.isEmpty() && lanPromotionTimers.isEmpty()) resetLink()
         publishLinks()
         startVisible(RelayState.current.connected)
     }
@@ -4292,6 +4440,9 @@ internal class RelayService : Service() {
     }
 
     override fun onDestroy() {
+        // Legacy (non-default-dialer) silencing is owned here; never leave the ringer
+        // muted because the relay stopped mid-ring.
+        RingSilencer.restore(this)
         if (calibration.phase == CallAudioCalibration.Phase.WAITING) calibration.cancel()
         else calibration.callId?.let(calibration::fail)
         if (instance === this) instance = null

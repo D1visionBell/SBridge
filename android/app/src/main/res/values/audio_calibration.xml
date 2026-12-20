@@ -44,4 +44,11 @@
     <string name="s_test_privacy">Only answer an agreed test call. Keep this Sender in a private room.</string>
     <string name="s_test_auto_wait">Call this SIM from the test line or a third phone. Answer in SBridge on the Receiver. Both phones will play tones. Ignore speech prompts. No speakerphone or special placement needed.</string>
     <string name="s_test_results">Test results</string>
+    <string name="s_test_route_plan">Audio routes in this test</string>
+    <string name="s_test_route_order">The test tries the Normal route first, then the Redirect route if Normal does not verify. The first route that passes in both directions is saved; you do not need to choose a route yourself.</string>
+    <string name="s_test_route_samsung">On Samsung phones the test uses the Normal route with handset isolation. The Redirect route is locked on Samsung because it silenced call audio on Galaxy models, so it is not offered here. Passing this test on the Normal route completes setup; no extra step is needed.</string>
+    <string name="s_test_route_normal_only">This phone supports the Normal route only, so the test verifies that route. Passing it completes setup.</string>
+    <string name="s_test_uplink_confirmed_normal">Uplink already confirmed on the Normal route. Setup is complete; the Pezhvak test is optional now and only needed to change the saved route.</string>
+    <string name="s_test_uplink_confirmed_redirect">Uplink already confirmed on the Redirect route. Setup is complete; the Pezhvak test is optional now and only needed to change the saved route.</string>
+    <string name="s_test_uplink_not_confirmed">Uplink not confirmed yet. You can simply make a regular call: if the Receiver’s voice reaches the far end, the uplink is confirmed automatically. The Pezhvak test below is only for verifying before you rely on it: start it, call this SIM from a third phone, answer on the Receiver, have the caller repeat the two digits in Persian, then enter them on the Receiver keypad. A pass confirms the uplink and completes setup.</string>
 </resources>

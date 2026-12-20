@@ -1,6 +1,6 @@
 <resources>
     <string name="s_receiver_rings_first">بی‌صدا شدن فرستنده پس از زنگ گیرنده</string>
-    <string name="s_receiver_rings_first_detail">فرستنده زنگ می‌زند تا SBridge روی گوشی گیرندهٔ متصل، ارائهٔ اعلان همین تماس را تأیید کند.</string>
+    <string name="s_receiver_rings_first_detail">فرستنده زنگ می‌زند تا SBridge روی گوشی گیرندهٔ متصل، ارائهٔ اعلان همین تماس را تأیید کند؛ سپس صدای زنگ این گوشی تا پایان زنگ خوردن قطع می‌شود و بعد تنظیمات زنگ به حالت قبل برمی‌گردد. اندروید برای کارکرد مطمئن این گزینه به دسترسی «مزاحم نشوید» نیاز دارد؛ اگر نباشد، SBridge در زیر آن را درخواست می‌کند.</string>
     <string name="s_guide_back">مرحلهٔ قبل</string>
     <string name="s_reopen_guide">مرور اشتراک‌گذاری، اتصال بلوتوث و صدای تماس</string>
     <string name="s_sharing">اشتراک‌گذاری</string>

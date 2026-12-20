@@ -79,16 +79,31 @@ struct RelayPasscode: Codable, Identifiable {
 }
 
 enum RelayPasscodeStore {
-    static func groupIdentifiers(bundleID: String?, configured: String?) -> [String] {
-        let appID = bundleID.map { $0.hasSuffix(".autofill") ? String($0.dropLast(".autofill".count)) : $0 }
+    /// Candidate App Groups, most authoritative first. `altGroups` is the
+    /// `ALTAppGroups` Info.plist key AltStore/SideStore write at re-sign time
+    /// with the group they actually provisioned (usually
+    /// `group.<bundle-id>.<team-id>`); when present it wins over the group
+    /// derived from the (possibly rewritten) bundle ID and the build-time
+    /// `SBridgeWidgetGroup` value. Callers still verify each candidate with
+    /// `containerURL(forSecurityApplicationGroupIdentifier:)`, so a stale or
+    /// unprovisioned entry is skipped, never trusted blindly.
+    static func groupIdentifiers(bundleID: String?, configured: String?,
+                                 altGroups: [String] = []) -> [String] {
+        var appID = bundleID
+        for suffix in [".autofill", ".widgets"] where appID?.hasSuffix(suffix) == true {
+            appID = appID.map { String($0.dropLast(suffix.count)) }
+        }
         let derived = appID.map { "group.\($0)" }
-        return [derived, configured == derived ? nil : configured].compactMap { $0 }
+        var seen = Set<String>()
+        return (altGroups + [derived, configured].compactMap { $0 })
+            .filter { seen.insert($0).inserted }
     }
 
     private static var file: URL? {
         let bundle = Bundle.main
         let candidates = groupIdentifiers(bundleID: bundle.bundleIdentifier,
-                                          configured: bundle.object(forInfoDictionaryKey: "SBridgeWidgetGroup") as? String)
+                                          configured: bundle.object(forInfoDictionaryKey: "SBridgeWidgetGroup") as? String,
+                                          altGroups: bundle.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? [])
         return candidates.lazy.compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }.first?
             .appendingPathComponent("recent-relay-passcodes.json")
     }

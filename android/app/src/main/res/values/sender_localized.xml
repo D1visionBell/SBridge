@@ -1,6 +1,6 @@
 <resources>
     <string name="s_receiver_rings_first">Silence Sender when Receiver rings</string>
-    <string name="s_receiver_rings_first_detail">Keep ringing here until SBridge on a linked receiving phone confirms the incoming call alert.</string>
+    <string name="s_receiver_rings_first_detail">Keep ringing here until SBridge on a linked receiving phone confirms the incoming call alert, then silence the ringtone on this phone until ringing ends. Your ringer settings are restored afterwards. Android requires Do Not Disturb access for this to work reliably; SBridge asks for it below when it is missing.</string>
     <string name="s_guide_back">Previous step</string>
     <string name="s_reopen_guide">Review pairing, sharing and audio</string>
     <string name="s_sharing">Sharing</string>

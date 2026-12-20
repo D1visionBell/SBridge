@@ -174,6 +174,9 @@ final class LanControl {
     var onAuthenticated: (@MainActor () -> Void)?
     var onPayload: (@MainActor (Data) -> Void)?
     var onClose: (@MainActor () -> Void)?
+    /// Android ended the promotion grace early; intercepted like heartbeats so
+    /// it is delivered while this session is still a muted standby.
+    var onPromote: (@MainActor () -> Void)?
     private(set) var isAuthenticated = false
 
     private enum Phase { case idle, connecting, serverHello, ready, authenticated }
@@ -229,6 +232,7 @@ final class LanControl {
         onAuthenticated = nil
         onPayload = nil
         onClose = nil
+        onPromote = nil
     }
 
     /// A network change or the app becoming active is a reason to retry promptly
@@ -239,7 +243,12 @@ final class LanControl {
         retryTask?.cancel()
         retryTask = nil
         if isAuthenticated {
-            lastReceivedAt = .now
+            // Prove the session still answers, but never reset the heartbeat
+            // clock: foregrounding/network nudges would otherwise mask a
+            // half-open socket for another 45 s each time. Cap the last-heard
+            // time at 30 s ago so a missing pong fails the session within
+            // one heartbeat tick, while a live pong refreshes it at once.
+            lastReceivedAt = min(lastReceivedAt, ContinuousClock.now.advanced(by: .seconds(-30)))
             sendHeartbeat(generation: connectionGeneration)
         } else if connection == nil {
             teardownBrowser()
@@ -463,6 +472,10 @@ final class LanControl {
                 return
             }
             if interceptHeartbeat(payload, generation: generation) { return }
+            if (try? JSONDecoder().decode(Header.self, from: payload))?.type == "lan_promote" {
+                onPromote?()
+                return
+            }
             onPayload?(payload)
         case .idle, .connecting:
             failConnection(generation: generation)

@@ -47,6 +47,29 @@ internal fun isLanHelloSize(size: Int) = size == 82 || size == 98
 internal fun lanReadyAccepted(type: String, lanControlV1: String) =
     type == "ready" && lanControlV1 == "1"
 
+/**
+ * Hysteresis after an unexpected BLE drop: a muted LAN standby does not become the
+ * active control route until this grace expires, so a BLE link that reconnects
+ * promptly (the common frame-failure/supervision-timeout case) never flaps control
+ * to Wi-Fi and back. A ringing/active/dialing call promotes immediately instead:
+ * waiting out the grace could lose the ring or the answer/hangup that ends it.
+ * Both sides run the same grace and either side can end it early with a
+ * `lan_promote` frame on the standby session, so the two route choices converge
+ * even when the phones notice the BLE drop seconds apart.
+ */
+internal const val LAN_PROMOTE_GRACE_MS = 20_000L
+
+internal fun lanPromotionDelayMs(callUrgent: Boolean) = if (callUrgent) 0L else LAN_PROMOTE_GRACE_MS
+
+/**
+ * A `call_answer` resent after a transport switch (the first frame may have
+ * been lost with the old route, or may have landed) is a no-op when this
+ * receiver already owns the now-live call, never a `call_error` that would
+ * end the receiver's CallKit presentation of a call it successfully answered.
+ */
+internal fun duplicateAnswerIsNoOp(ownsCall: Boolean, state: String?) =
+    ownsCall && state in setOf("active", "dialing", "held")
+
 /** Site-local, link-local, loopback, or IPv6 ULA peers only; never a routed address. */
 internal fun isLocalPeerAddress(address: InetAddress?): Boolean {
     if (address == null) return false
@@ -77,7 +100,8 @@ internal fun isLocalPeerAddress(address: InetAddress?): Boolean {
  * are intercepted here and never reach RelayService.handleRequest.
  *
  * A LAN link may authenticate while BLE is up; RelayService keeps it as a muted standby
- * and promotes it only when the BLE link is gone. This class only owns sockets and
+ * and promotes it only after the BLE link is gone and the promotion grace has expired
+ * (or a call makes waiting unsafe). This class only owns sockets and
  * sessions — route selection lives in RelayService.
  */
 internal class LanControl(
@@ -86,7 +110,8 @@ internal class LanControl(
     private val selectSavedKey: (ByteArray) -> ReceiverCredential?,
     private val onReady: (ReceiverCredential, ReceiverLink, ByteArray?, String?) -> Boolean,
     private val onRequest: (ReceiverLink, JSONObject) -> Unit,
-    private val onDisconnect: (ReceiverLink) -> Unit
+    private val onDisconnect: (ReceiverLink) -> Unit,
+    private val onPromote: (ReceiverLink) -> Unit = {}
 ) : ControlChannel {
     private val appContext = context.applicationContext
     private val lock = Any()
@@ -254,6 +279,10 @@ internal class LanControl(
                 (message.opt("id") as? String)?.let { put("id", it) }
             }, highPriority = true, force = true)
             PONG -> Unit
+            // The receiver ended the promotion grace early (its timer expired, or a
+            // call made waiting unsafe). Intercepted here, like heartbeats, so it
+            // works while this link is still a muted standby in RelayService.
+            PROMOTE -> peer.link?.let { link -> handler.post { onPromote(link) } }
             else -> peer.link?.let { link -> handler.post { onRequest(link, message) } }
         }
     }
@@ -296,6 +325,7 @@ internal class LanControl(
         link.lanAudioKeep = flag(LanAudio.KEEP_CAPABILITY) && lanAudio && audioRouteV2 &&
             supportsPinnedMedia && link.persistentCall
         link.canForget = flag("unpair")
+        link.supportsLanPromote = flag(PROMOTE_CAPABILITY)
         val receiverName = bluetoothPeerLabel(message.opt("device_name") as? String)
         // LAN never rotates keys: next is null even when the receiver asks to rekey.
         val accepted = try {
@@ -525,6 +555,11 @@ internal class LanControl(
         const val CAPABILITY = "lan_control_v1"
         const val PING = "lan_ping"
         const val PONG = "lan_pong"
+        const val PROMOTE = "lan_promote"
+        // Explicit in both ready forms, never compact-implied: an older receiver
+        // promotes LAN the instant BLE drops, so grace is only safe when the peer
+        // advertises that it also waits and understands the promote frame.
+        const val PROMOTE_CAPABILITY = "lan_promote_v1"
         private const val SERVICE_NAME = "SBridge"
         private const val TAG = "SBridgeRelay"
         private const val BACKLOG = 8
@@ -536,7 +571,7 @@ internal class LanControl(
         private const val READ_BUFFER_BYTES = 16_384
         private const val ACCEPT_RETRY_MS = 1_000L
         private const val STILL_NEEDED_TIMEOUT_MS = 5_000L
-        private val MUTED_ALLOWED = setOf(PING, PONG, "ready", "unpair")
+        private val MUTED_ALLOWED = setOf(PING, PONG, PROMOTE, "ready", "unpair")
         private const val MAX_QUEUE = 5 * 1024 * 1024
         private const val SNAPSHOT_CAPACITY = 12_000
         private const val PREFS = "lan_control"

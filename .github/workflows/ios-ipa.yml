@@ -3,15 +3,32 @@ name: SBridge iOS IPA
 # Personal-fork CI: unsigned IPA for sideload re-signing (AltStore/SideStore/
 # Sideloadly etc. sign it with your Apple ID at install time).
 #
-# Entitlements caveat: this build is unsigned (CODE_SIGNING_ALLOWED=NO), so
-# NO entitlements are embedded in the IPA, whatever variant is chosen. The
-# entitlements the installed app actually gets are decided at re-sign /
-# sideload time, from the provisioning profile the sideload tool creates
-# (and your Apple ID tier) — CarPlay / default-calling / messaging may or
-# may not survive that, independently of this workflow. The variant input
-# only selects which .entitlements file is recorded in the job summary and
-# copied into the artifact (for sideload tools that accept one, and so a
-# future signed build uses the intended file). Default is carplay
+# Entitlements caveat: the build itself is unsigned
+# (CODE_SIGNING_ALLOWED=NO, no identity, no provisioning profile), but the
+# package step ad-hoc signs the app and each extension with their
+# .entitlements files so the *requested* entitlements travel inside the IPA.
+# That blob is how re-sign tools discover which capabilities to provision:
+# AltStore/SideStore (AltSign) read declared entitlements straight out of
+# the code signature, so a fully unsigned IPA never gets its App Group
+# created or assigned, and tools that preserve entitlements (Feather/ESign
+# with a paid certificate, Sideloadly) have nothing to preserve. The ad-hoc
+# signature grants nothing by itself — the entitlements the installed app
+# actually gets are still decided at re-sign / sideload time, from the
+# provisioning profile the tool creates and your Apple ID tier:
+#   - App Group: provisionable by free and paid accounts alike, but only if
+#     the tool detects it (hence the embedded blob) and keeps extensions.
+#   - AutoFill credential provider
+#     (com.apple.developer.authentication-services.autofill-credential-provider,
+#     needed on BOTH the app and the sbridgeAutoFill extension for SMS-code
+#     AutoFill): a paid Apple Developer Program capability. No special Apple
+#     approval beyond the paid membership, but a free Apple ID profile can
+#     never carry it, so free re-signing strips it and SBridge cannot be
+#     enabled in Settings → General → AutoFill & Passwords.
+#   - CarPlay / default calling / default messaging: restricted
+#     entitlements needing Apple approval on top of a paid account; a
+#     personal re-sign drops them regardless of the variant chosen.
+# The variant input selects which app .entitlements file is embedded and
+# shipped in the artifact. Default is carplay
 # (SBridgeCarPlay.entitlements, the project default); the
 # restricted-entitlement-free variants are explicit manual-run choices only.
 #
@@ -30,7 +47,7 @@ on:
   workflow_dispatch:
     inputs:
       entitlements:
-        description: Requested entitlements file, shipped in artifact (unsigned IPA embeds none; re-sign/sideload decides actual entitlements)
+        description: Requested app entitlements file, ad-hoc embedded in the IPA and shipped in artifact (re-sign/sideload still decides actual entitlements)
         type: choice
         options:
           - carplay
@@ -128,8 +145,13 @@ jobs:
           expected = ["group.$(SBRIDGE_BUNDLE_IDENTIFIER)"]
           assert carplay[group] == default_calling[group] == minimal[group] == widget[group] == autofill[group] == expected
           provider = "com.apple.developer.authentication-services.autofill-credential-provider"
-          assert carplay[provider] is minimal[provider] is autofill[provider] is True and provider not in widget
-          assert carplay["com.apple.developer.siri"] is True
+          # Needed on BOTH the app (every variant) and the AutoFill
+          # extension; never on the widget.
+          for ents in (carplay, default_calling, minimal, autofill):
+              assert ents[provider] is True, ents
+          assert provider not in widget
+          for ents in (carplay, default_calling, minimal):
+              assert ents["com.apple.developer.siri"] is True, ents
           # No push / App Attest anywhere: SBridge has no server.
           for name, ents in [("carplay", carplay), ("default-calling", default_calling),
                              ("minimal", minimal), ("widget", widget), ("autofill", autofill)]:
@@ -152,7 +174,7 @@ jobs:
             minimal) entitlements="SBridge.entitlements" ;;
             *) entitlements="SBridgeCarPlay.entitlements" ;;
           esac
-          echo "Requested entitlements file: $entitlements (not embedded: unsigned build; re-sign/sideload decides actual entitlements)"
+          echo "Requested entitlements file: $entitlements (ad-hoc embedded at packaging; re-sign/sideload decides actual entitlements)"
           echo "SBRIDGE_ENTITLEMENTS=$entitlements" >> "$GITHUB_ENV"
           # Target/scheme/product names are sbridge;
           # display name and bundle ID are SBridge / app.sbridge.ios.
@@ -181,7 +203,7 @@ jobs:
           app="$RUNNER_TEMP/sbridgeBuild/Build/Products/Release-iphoneos/sbridge.app"
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = SBridge
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = app.sbridge.ios
-          # Icon asset name is an internal name kept from upstream.
+          # SBridge app-icon asset (Assets.xcassets/SBridgeAppIcon.appiconset).
           test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = SBridgeAppIcon
           test "$(plutil -extract CFBundleURLTypes.0.CFBundleURLSchemes.0 raw "$app/Info.plist")" = app.sbridge.ios.widget
           test "$(plutil -extract CFBundleURLTypes.1.CFBundleURLSchemes.0 raw "$app/Info.plist")" = im
@@ -204,12 +226,64 @@ jobs:
             test "$(plutil -extract UIDeviceFamily.0 raw "$bundle/Info.plist")" = 1
             test "$(plutil -extract UIDeviceFamily.1 raw "$bundle/Info.plist")" = 2
             test ! -e "$bundle/embedded.mobileprovision"
-            test ! -e "$bundle/_CodeSignature"
-            executable="$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")"
-            if codesign --display "$bundle/$executable" 2>/dev/null; then
-              codesign --remove-signature "$bundle/$executable"
-            fi
           done
+          # Ad-hoc sign inside-out with each bundle's entitlements (build
+          # setting expanded) so the requested capabilities are discoverable
+          # by the re-sign tool. Without an entitlements blob in the code
+          # signature, AltStore/SideStore never provision the App Group and
+          # entitlement-preserving tools have nothing to preserve; the ad-hoc
+          # signature itself grants nothing and is replaced at install time.
+          sign_dir="$(mktemp -d)"
+          expand_entitlements() {
+            python3 - "$GITHUB_WORKSPACE/ios/$1" "$sign_dir/$1" <<'PY'
+          import plistlib, sys
+          with open(sys.argv[1], "rb") as file:
+              ents = plistlib.load(file)
+          def expand(value):
+              if isinstance(value, str):
+                  return value.replace("$(SBRIDGE_BUNDLE_IDENTIFIER)", "app.sbridge.ios")
+              if isinstance(value, list):
+                  return [expand(item) for item in value]
+              if isinstance(value, dict):
+                  return {key: expand(item) for key, item in value.items()}
+              return value
+          with open(sys.argv[2], "wb") as file:
+              plistlib.dump(expand(ents), file)
+          PY
+          }
+          expand_entitlements "$SBRIDGE_ENTITLEMENTS"
+          expand_entitlements SBridgeAutoFill.entitlements
+          expand_entitlements SBridgeAppGroup.entitlements
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements "$sign_dir/SBridgeAppGroup.entitlements" "$widget"
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements "$sign_dir/SBridgeAutoFill.entitlements" "$autofill"
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements "$sign_dir/$SBRIDGE_ENTITLEMENTS" "$app"
+          for bundle in "$app" "$widget" "$autofill"; do
+            test -e "$bundle/_CodeSignature/CodeResources"
+            test ! -e "$bundle/embedded.mobileprovision"
+          done
+          # The embedded blobs must carry exactly what each bundle requests:
+          # credential-provider on app + AutoFill extension (both are
+          # required for SMS-code AutoFill), never on the widget, and one
+          # shared App Group across all three.
+          python3 - "$app" "$widget" "$autofill" <<'PY'
+          import plistlib, subprocess, sys
+          def embedded(bundle):
+              out = subprocess.run(["codesign", "-d", "--entitlements", ":-", bundle],
+                                   capture_output=True, check=True).stdout
+              return plistlib.loads(out)
+          app, widget, autofill = (embedded(bundle) for bundle in sys.argv[1:4])
+          provider = "com.apple.developer.authentication-services.autofill-credential-provider"
+          assert app[provider] is True and autofill[provider] is True, "credential-provider entitlement not embedded"
+          assert provider not in widget, "widget must not claim the credential-provider entitlement"
+          group = "com.apple.security.application-groups"
+          assert app[group] == widget[group] == autofill[group] == ["group.app.sbridge.ios"], (app, widget, autofill)
+          assert app["com.apple.developer.siri"] is True, "Siri entitlement not embedded in app"
+          assert set(widget) <= {group, "get-task-allow"}, widget
+          assert set(autofill) <= {group, provider, "get-task-allow"}, autofill
+          PY
           test "$(plutil -extract CFBundleDisplayName raw "$widget/Info.plist")" = SBridge
           test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Info.plist")" = com.apple.widgetkit-extension
           test "$(plutil -extract CFBundleIdentifier raw "$widget/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").widgets"
@@ -223,6 +297,8 @@ jobs:
           test "$(plutil -extract NSExtension.NSExtensionAttributes.ASCredentialProviderExtensionCapabilities.ProvidesOneTimeCodes raw "$autofill/Info.plist")" = true
           test "$(plutil -extract CFBundleIdentifier raw "$autofill/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").autofill"
           test "$(plutil -extract SBridgeWidgetGroup raw "$autofill/Info.plist")" = "$(plutil -extract SBridgeWidgetGroup raw "$app/Info.plist")"
+          test "$(plutil -extract CFBundleDisplayName raw "$autofill/Info.plist")" = SBridge
+          test "$(plutil -extract CFBundleShortVersionString raw "$autofill/Info.plist")" = "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
           test "$(plutil -extract CFBundleVersion raw "$autofill/Info.plist")" = "$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
           xcrun lipo "$autofill/sbridgeAutoFill" -verify_arch arm64
           package="$(mktemp -d)"
@@ -240,31 +316,54 @@ jobs:
           cd "$RUNNER_TEMP/sbridge-sideload"
           ditto -c -k --norsrc --keepParent "$package/Payload" "$ipa"
           unzip -tqq "$ipa"
-          # Ship the requested entitlements file alongside the IPA for
-          # sideload tools that accept one; it is NOT embedded in the IPA.
-          cp "$GITHUB_WORKSPACE/ios/$SBRIDGE_ENTITLEMENTS" .
-          shasum -a 256 "$ipa" "$SBRIDGE_ENTITLEMENTS" > SHA256SUMS
+          # Ship the entitlements files alongside the IPA for sideload tools
+          # that accept one (app variant + AutoFill extension + widget), with
+          # $(SBRIDGE_BUNDLE_IDENTIFIER) already expanded so they can be fed
+          # to a tool as-is. The same expanded files are ad-hoc embedded in
+          # the IPA above.
+          cp "$sign_dir/$SBRIDGE_ENTITLEMENTS" "$sign_dir/SBridgeAutoFill.entitlements" \
+            "$sign_dir/SBridgeAppGroup.entitlements" .
+          shasum -a 256 "$ipa" "$SBRIDGE_ENTITLEMENTS" SBridgeAutoFill.entitlements \
+            SBridgeAppGroup.entitlements > SHA256SUMS
           shasum -a 256 -c SHA256SUMS
           echo "artifact-name=sbridge-unsigned-ipa" >> "$GITHUB_OUTPUT"
           {
             echo "## SBridge iOS unsigned IPA"
             echo ""
             echo "- File: \`$ipa\` (bundle \`app.sbridge.ios\`, display name SBridge)"
-            echo "- Requested entitlements file: \`$SBRIDGE_ENTITLEMENTS\` (copied into"
-            echo "  this artifact, next to the IPA)"
+            echo "- Requested entitlements: \`$SBRIDGE_ENTITLEMENTS\` (app),"
+            echo "  \`SBridgeAutoFill.entitlements\` (AutoFill extension),"
+            echo "  \`SBridgeAppGroup.entitlements\` (widget) — expanded copies are in"
+            echo "  this artifact, next to the IPA, and the same entitlements are"
+            echo "  ad-hoc embedded in the IPA so your sideload tool can discover"
+            echo "  which capabilities to provision."
             if [ -z "$suffix" ]; then
               echo "- This is the default (CarPlay) variant selection."
             else
               echo "- This is an explicitly requested variant selection without some"
               echo "  restricted entitlements; carplay is the normal default."
             fi
-            echo "- The IPA is unsigned and embeds NO entitlements: your sideload tool"
-            echo "  re-signs it with your Apple ID at install time, and the entitlements"
-            echo "  the installed app actually gets (CarPlay, default calling/messaging,"
-            echo "  App Group, AutoFill) are decided then, by the provisioning profile"
-            echo "  the tool creates and your Apple ID tier — not by this workflow or"
-            echo "  the variant above. If CarPlay/default-app roles are missing after"
-            echo "  install, that is a re-signing outcome, not a CI build difference."
+            echo "- The IPA carries no identity or provisioning profile: your sideload"
+            echo "  tool re-signs it with your Apple ID at install time, and the"
+            echo "  entitlements the installed app actually gets are decided then, by"
+            echo "  the provisioning profile the tool creates and your Apple ID tier."
+            echo "  Keep app extensions enabled in the tool. A free Apple ID can"
+            echo "  provision the App Group, but SMS-code AutoFill needs the"
+            echo "  credential-provider entitlement, which Apple only grants to paid"
+            echo "  Developer Program accounts — with a free ID it is stripped at"
+            echo "  re-sign and SBridge cannot be enabled in Settings → General →"
+            echo "  AutoFill & Passwords (Copy Code still works). CarPlay and the"
+            echo "  default calling/messaging roles additionally need Apple approval"
+            echo "  and are dropped by a personal re-sign. Missing roles after"
+            echo "  install are a re-signing outcome, not a CI build difference."
+            echo "- The CallKit incoming/outgoing call screen itself needs none of"
+            echo "  those restricted entitlements (calling-app is only the default-"
+            echo "  calling-app role, and there is deliberately no voip background"
+            echo "  mode / VoIP push): a sideload that strips them must still ring"
+            echo "  with answer/decline over Bluetooth/LAN. If an incoming call"
+            echo "  shows only a notification, that is not an entitlements outcome"
+            echo "  — check Android call-control sharing/permissions and the iOS"
+            echo "  CallKit log (category CallKit) for a refused report."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

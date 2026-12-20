@@ -284,7 +284,13 @@ internal class Peripheral(
                     val carried = device in carriedLinks || (advertisement == null && sinceOpen < CARRIED_LINK_MS)
                     // Legacy advertising stops on connection. Keep its identity for the next scan.
                     refreshAdvertisingSet()
-                    if (device in peers || device in disconnecting) return@post
+                    if (device in peers) return@post
+                    // A reconnect can beat the stack's disconnect report for the link
+                    // we just cancelled (frame failure, handshake timeout). The stale
+                    // disconnecting entry must not fence off the new connection: the
+                    // old Peer is already removed, and a late STATE_DISCONNECTED is
+                    // ignored while the stack still reports the device connected.
+                    disconnecting.remove(device)
                     if (retireDisconnectedTransmission(device)) pumpAvailable(null)
                     if (!canAdmit()) {
                         active.cancelConnection(device)
@@ -369,12 +375,17 @@ internal class Peripheral(
                 val characteristic = descriptor.characteristic?.uuid
                 val audio = characteristic == Wire.audioOut
                 val existing = peers[device]
-                val canAdopt = device !in disconnecting && canAdmit() && serviceAdded
+                // As on connect: an enable-subscription on a link we cancelled but
+                // whose ACL never dropped is a reconnect, not a stale callback.
+                // Rejecting it would fail the iPhone's subscription and force a
+                // full disconnect/retry cycle (subscribed=false handshake timeout).
+                val canAdopt = canAdmit() && serviceAdded
                 // Core Bluetooth can reset a cached CCCD before this server has adopted the link.
                 val enabled = if ((audio || characteristic == Wire.transmit) &&
                     !preparedWrite && offset == 0 && descriptor.uuid == Wire.cccd
                 ) cccdSubscription(input, audio, canEnable = existing != null || canAdopt) else null
                 val connection = existing ?: if (enabled == true) {
+                    disconnecting.remove(device)
                     adopt(device, "Gatt subscription on an existing Bluetooth link")
                 } else null
                 val acknowledged = !responseNeeded || server?.sendResponse(device, requestId,
@@ -861,6 +872,9 @@ internal class Peripheral(
             link.lanAudioKeep = connection.lanAudioKeep && connection.lanAudio &&
                 connection.audioRouteV2 && connection.supportsPinnedMedia && link.persistentCall
             link.canForget = connection.canForget
+            // Explicit only, like lan_audio_refresh: the compact ready must not
+            // imply grace support an older receiver does not have.
+            link.supportsLanPromote = message.optString(LanControl.PROMOTE_CAPABILITY) == "1"
             try {
                 require(onReady(credential, link, next, receiverName))
             } finally {
@@ -1236,7 +1250,11 @@ internal class Peripheral(
         clearAudio(connection)
         connection.link?.let(onDisconnect)
         pumpAvailable(null)
-        advertise()
+        // advertise() no-ops while an advertising set exists, even a disabled one
+        // (legacy advertising stops on connection and the resume can be lost with
+        // the screen off). With no peers left, cycle the set so the receiver can
+        // always rediscover us for the reconnect.
+        if (peers.isEmpty()) refreshAdvertisingSet() else advertise()
     }
 
     private fun retireDisconnectedTransmission(device: BluetoothDevice): Boolean {

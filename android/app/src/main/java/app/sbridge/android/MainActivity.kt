@@ -208,6 +208,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RingSilencer.restoreStale(this)
         Shizuku.addRequestPermissionResultListener(shizukuPermission)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
@@ -1240,10 +1241,28 @@ class MainActivity : AppCompatActivity() {
                     else if (held) startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
                     else requestPhoneRole.launch(roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_DIALER))
                 }.view), space(top = 12))
-                if (held) panel.addView(surfaceCard(sharingToggle(
+                // Shown even when SBridge is not the default dialer: silencing also
+                // works for legacy (non-native) ringing calls once the Receiver
+                // confirms it is presenting the call.
+                val silenceRing = SenderInCallService.notificationOnlyWhenLinked(this)
+                panel.addView(surfaceCard(sharingToggle(
                     getString(R.string.s_receiver_rings_first), getString(R.string.s_receiver_rings_first_detail),
-                    visibleSummary = null, enabled = true, checked = SenderInCallService.notificationOnlyWhenLinked(this)
-                ) { SenderInCallService.setNotificationOnlyWhenLinked(this, it) }), space(top = 8))
+                    visibleSummary = null, enabled = true, checked = silenceRing
+                ) {
+                    SenderInCallService.setNotificationOnlyWhenLinked(this, it)
+                    renderSharing()
+                }), space(top = 8))
+                // Without Do Not Disturb access Android refuses the ringer-mode/DND layers
+                // (and may clamp ring volume), so silencing can silently fail; ask here,
+                // where the option lives, not only under Phone Tools.
+                if (silenceRing && !getSystemService(NotificationManager::class.java)
+                        .isNotificationPolicyAccessGranted) {
+                    panel.addView(surfaceCard(settingsRow(R.drawable.ic_notifications,
+                        getString(R.string.s_tools_dnd), getString(R.string.s_permission_needed_short)) {
+                        runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                            .onFailure { alert(getString(R.string.s_permission_denied)) }
+                    }.view), space(top = 8))
+                }
                 if (held) panel.addView(textButton(getString(R.string.s_native_open)) {
                     startActivity(Intent(this, SenderDialerActivity::class.java).setAction(Intent.ACTION_DIAL))
                 }, space(top = 6))
@@ -1772,6 +1791,30 @@ class MainActivity : AppCompatActivity() {
         addView(body(getString(R.string.s_test_manual_detail)), space(top = 12))
     })
 
+    /**
+     * Which SIM audio routes the guided test will try, in order, and whether the uplink
+     * is already confirmed. On Samsung the redirect route is deliberately locked (it
+     * silenced the downlink on a Galaxy A54), so say so instead of silently offering
+     * only the Pezhvak test with no route choice and no way to tell setup is complete.
+     */
+    private fun routePlanCard() = surfaceCard(stack().apply {
+        setPaddingRelative(dp(16), dp(16), dp(16), dp(16))
+        addView(sectionTitle(getString(R.string.s_test_route_plan),
+            R.style.TextAppearance_sbridge_TitleMedium), space())
+        val plan = when {
+            isSamsung() -> R.string.s_test_route_samsung
+            supportsHandsetAudioIsolation() -> R.string.s_test_route_order
+            else -> R.string.s_test_route_normal_only
+        }
+        addView(body(getString(plan)), space(top = 8))
+        val confirmed = when {
+            UplinkHealth.confirmed(this@MainActivity, redirect = false) -> R.string.s_test_uplink_confirmed_normal
+            UplinkHealth.confirmed(this@MainActivity, redirect = true) -> R.string.s_test_uplink_confirmed_redirect
+            else -> R.string.s_test_uplink_not_confirmed
+        }
+        addView(body(getString(confirmed)), space(top = 8))
+    })
+
     // One screen for the Audio tab and setup guide, including in-call updates.
     private fun addCalibrationPanel(panel: LinearLayout, ready: Boolean, guide: Boolean = false) {
         val test = RelayState.calibration
@@ -1790,6 +1833,7 @@ class MainActivity : AppCompatActivity() {
             calibrationMessage(phase, ready)?.let {
                 panel.addView(secondaryText(getString(it)), space(top = 8))
             }
+            panel.addView(routePlanCard(), space(top = 16))
             panel.addView(guidedInstructions(waiting = false), space(top = 16))
             panel.addView(body(getString(R.string.s_test_privacy)), space(top = 12))
             panel.addView(actionButton(getString(R.string.s_test_start_manual)) { armAudioCalibration() }
@@ -2047,6 +2091,8 @@ class MainActivity : AppCompatActivity() {
         val calibratedReceiver: String?,
         val calibratedRoute: CallAudioCalibration.Route?,
         val audioOverrides: UplinkHealth.Overrides,
+        val uplinkConfirmedNormal: Boolean,
+        val uplinkConfirmedRedirect: Boolean,
         val automaticIssue: ShizukuIssue? = RelayState.automaticSetupIssue
     ) {
         val shizuku get() = method == CallAudio.Setup.Method.SHIZUKU
@@ -2074,7 +2120,8 @@ class MainActivity : AppCompatActivity() {
             connectionReporting, calibrating || calibrationPanel,
             calibration.phase, calibration.progress(), CallAudio.Setup.normalCallMode(this), CallAudio.Setup.mediaPreference(this),
             receiverId, receiverId?.let { UplinkHealth.calibration(this, it) },
-            receiverId?.let { UplinkHealth.overrides(this, it) } ?: UplinkHealth.Overrides())
+            receiverId?.let { UplinkHealth.overrides(this, it) } ?: UplinkHealth.Overrides(),
+            UplinkHealth.confirmed(this, redirect = false), UplinkHealth.confirmed(this, redirect = true))
         if (shownAudio == display) return
         shownAudio = display
         if (detail == Detail.ADVANCED) {
@@ -2287,7 +2334,9 @@ class MainActivity : AppCompatActivity() {
         val route: CallAudioCalibration.Route?,
         val progress: CallAudioCalibration.Progress?,
         val ready: Boolean,
-        val reporting: Boolean
+        val reporting: Boolean,
+        val uplinkConfirmedNormal: Boolean,
+        val uplinkConfirmedRedirect: Boolean
     )
 
     private fun renderGuideAudio() {
@@ -2312,7 +2361,8 @@ class MainActivity : AppCompatActivity() {
         val phase = calibration.phase
         val ready = !audioBusy && RelayState.current.connected && liveAudio().canTestAudio() &&
             incomingTestAllowed()
-        val display = GuideTestDisplay(phase, calibration.route, calibration.progress(), ready, connectionReporting)
+        val display = GuideTestDisplay(phase, calibration.route, calibration.progress(), ready, connectionReporting,
+            UplinkHealth.confirmed(this, redirect = false), UplinkHealth.confirmed(this, redirect = true))
         if (shownGuideTest == display) return
         shownGuideTest = display
         panel.removeAllViews()

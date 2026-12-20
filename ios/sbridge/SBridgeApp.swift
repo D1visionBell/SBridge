@@ -287,7 +287,7 @@ struct SBridgeApp: App {
                     relay.checkForUpdates()
                 }
             }
-            .onChange(of: relay.canDial) { _ in dialRecentIfReady() }
+            .onChange(of: relay.receivedCapabilities) { _ in dialRecentIfReady() }
             .onChange(of: relay.awaitingSIMStatus) { _ in dialRecentIfReady() }
             .onChange(of: relay.dialSIMChoice?.id) { _ in appDelegate.presentDialSIMChoice(relay: relay) }
             .task(id: pendingRedial) {
@@ -717,7 +717,9 @@ struct SBridgeApp: App {
                 return
             }
         }
-        guard relay.isPaired, relay.status == .connected, relay.canDial, !relay.awaitingSIMStatus else { return }
+        // Wait for capabilities (SIM routes), not canDial: that flag is
+        // advisory and Android accepts or replies call_error.
+        guard relay.isPaired, relay.status == .connected, relay.receivedCapabilities, !relay.awaitingSIMStatus else { return }
         if redial.requiresIdle, relay.phoneCall != nil {
             pendingRedial = nil
             showRedialFailure("Finish the current call first.")
@@ -2960,6 +2962,15 @@ private struct PasscodeAutoFillPermission: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var enabled = false
     @State private var requesting = false
+    /// A turn-on request finished without enabling. iOS gives no reason: the
+    /// user may have declined the prompt, or this install may have been
+    /// signed without the AutoFill credential-provider entitlement (Apple
+    /// only provisions that capability for paid Developer Program accounts,
+    /// so a free-Apple-ID sideload re-sign drops it and SBridge never appears
+    /// in Settings → General → AutoFill & Passwords). There is no public API
+    /// to tell the two apart, so the explanation below is worded conditionally
+    /// instead of claiming a diagnosis.
+    @State private var requestFailed = false
 
     var body: some View {
         Button {
@@ -2970,6 +2981,7 @@ private struct PasscodeAutoFillPermission: View {
                     ASSettingsHelper.openCredentialProviderAppSettings(completionHandler: nil)
                 } else {
                     enabled = await ASSettingsHelper.requestToTurnOnCredentialProviderExtension()
+                    requestFailed = !enabled
                     if enabled { relay.refreshPasscodes() }
                 }
             }
@@ -2984,6 +2996,12 @@ private struct PasscodeAutoFillPermission: View {
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             enabled = await ASCredentialIdentityStore.shared.state().isEnabled
+            if enabled { requestFailed = false }
+        }
+        if requestFailed && !enabled {
+            Text("If SBridge does not appear in Settings → General → AutoFill & Passwords, this install was signed without the AutoFill entitlement. Apple only grants it to paid Developer Program accounts, so sideloading with a free Apple ID cannot enable SMS Code AutoFill. Copy Code on each message still works.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 }

@@ -165,6 +165,17 @@ struct WireCheck {
                   "A saved phone contact does not duplicate the live suggestion")
 
         let now = Date(timeIntervalSince1970: 1_000)
+        // App Group derivation strips either extension suffix, and the
+        // re-sign tool's ALTAppGroups entry outranks the derived guess.
+        try check(RelayPasscodeStore.groupIdentifiers(bundleID: "app.sbridge.ios.autofill",
+                                                      configured: "group.app.sbridge.ios") == ["group.app.sbridge.ios"] &&
+                  RelayPasscodeStore.groupIdentifiers(bundleID: "app.sbridge.ios.widgets",
+                                                      configured: "group.app.sbridge.ios") == ["group.app.sbridge.ios"] &&
+                  RelayPasscodeStore.groupIdentifiers(bundleID: "app.sbridge.ios.autofill",
+                                                      configured: "group.app.sbridge.ios",
+                                                      altGroups: ["group.app.sbridge.ios.TEAM"]) ==
+                      ["group.app.sbridge.ios.TEAM", "group.app.sbridge.ios"],
+                  "AutoFill App Group candidates survive the rename and re-signing")
         let boundCode = RelayPasscode(id: "bound", sender: "Sender", body: "Code 123456\n@Example.com #123456",
                                       plainCode: nil, receivedAt: now, now: now)
         try check(boundCode?.code == "123456" && boundCode?.domain == "example.com",
