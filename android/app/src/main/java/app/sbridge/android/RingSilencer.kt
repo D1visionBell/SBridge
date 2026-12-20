@@ -1,5 +1,6 @@
 package app.sbridge.android
 
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
@@ -117,6 +118,9 @@ internal object RingSilencer {
         return applied
     }
 
+    // silenceRinger needs MODIFY_PHONE_STATE or the default-dialer role; the call is
+    // wrapped in runCatching and the volume/DND layers below cover the no-role case.
+    @SuppressLint("MissingPermission")
     private fun apply(context: Context): Boolean {
         val state = saved ?: return false
         var applied = false
