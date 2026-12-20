@@ -279,7 +279,8 @@ jobs:
           assert app[provider] is True and autofill[provider] is True, "credential-provider entitlement not embedded"
           assert provider not in widget, "widget must not claim the credential-provider entitlement"
           group = "com.apple.security.application-groups"
-          assert app[group] == widget[group] == autofill[group] == ["group.app.sbridge.ios"], (app, widget, autofill)
+          for name, ents in (("app", app), ("widget", widget), ("autofill", autofill)):
+              assert ents.get(group) == ["group.app.sbridge.ios"], (name, ents)
           assert app["com.apple.developer.siri"] is True, "Siri entitlement not embedded in app"
           assert set(widget) <= {group, "get-task-allow"}, widget
           assert set(autofill) <= {group, provider, "get-task-allow"}, autofill
