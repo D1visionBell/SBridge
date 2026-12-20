@@ -1227,7 +1227,7 @@ internal class RelayService : Service() {
             ?.key ?: return
         journalCall(ConnectionJournal.Code.CALL_DETECTED, "restore", "ringing", simToken = "known")
         // Seed dedup so the callback's initial ringing report does not re-ring.
-        lastLegacyCallEvent = LegacyCallEvent(ringing, TelephonyManager.EXTRA_STATE_RINGING, "",
+        lastLegacyCallEvent = LegacyCallEvent(ringing, "RINGING", "",
             SystemClock.elapsedRealtime())
         sendCall("ringing", "", sim = ringing)
     }
@@ -4303,8 +4303,8 @@ internal class RelayService : Service() {
      */
     private fun handleCallState(state: String, sim: Int?, rawNumber: String, source: String,
                                 initial: Boolean = false) {
-        if (state !in setOf(TelephonyManager.EXTRA_STATE_RINGING, TelephonyManager.EXTRA_STATE_OFFHOOK,
-                TelephonyManager.EXTRA_STATE_IDLE)) {
+        if (state !in setOf("RINGING", "OFFHOOK",
+                "IDLE")) {
             journalCall(ConnectionJournal.Code.CALL_DROPPED, source, "unknown",
                 simToken = if (sim == null) "aggregate" else "known", reason = "unknown_state")
             return
@@ -4322,7 +4322,7 @@ internal class RelayService : Service() {
                 // Aggregate idle with every SIM idle still reconciles a stale tracked
                 // call even when its SIM cannot be identified.
                 val tracked = call
-                if (state == TelephonyManager.EXTRA_STATE_IDLE && tracked != null &&
+                if (state == "IDLE" && tracked != null &&
                     states.isNotEmpty() && states.values.all { it == TelephonyManager.CALL_STATE_IDLE } &&
                     System.currentTimeMillis() - tracked.date > STALE_LEGACY_MS) {
                     journalCall(ConnectionJournal.Code.CALL_DROPPED, source, tracked.state,
@@ -4341,8 +4341,8 @@ internal class RelayService : Service() {
         // on API 31+, where the callback is primary, a broadcast that contradicts
         // every SIM's actual state is stale or spoofed and must not ring the receiver.
         if (source == "broadcast" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            state != TelephonyManager.EXTRA_STATE_IDLE) {
-            val expected = if (state == TelephonyManager.EXTRA_STATE_RINGING)
+            state != "IDLE") {
+            val expected = if (state == "RINGING")
                 TelephonyManager.CALL_STATE_RINGING else TelephonyManager.CALL_STATE_OFFHOOK
             val legacy = states
             if (legacy.isNotEmpty() && legacy[simId] != expected && legacy.values.none { it == expected }) {
@@ -4365,13 +4365,13 @@ internal class RelayService : Service() {
         // restores a ring and an idle report reconciles, but an off-hook report for
         // a call we never tracked is a handset call already in progress, not a new
         // relay call.
-        if (initial && state == TelephonyManager.EXTRA_STATE_IDLE &&
+        if (initial && state == "IDLE" &&
             call == null && pendingDial == null) {
             lastLegacyCallEvent = LegacyCallEvent(simId, state, number, now)
             journalCall(ConnectionJournal.Code.CALL_DETECTED, source, state, simToken = simToken)
             return
         }
-        if (initial && state == TelephonyManager.EXTRA_STATE_OFFHOOK &&
+        if (initial && state == "OFFHOOK" &&
             call == null && pendingDial == null) {
             lastLegacyCallEvent = LegacyCallEvent(simId, state, number, now)
             journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
@@ -4399,7 +4399,7 @@ internal class RelayService : Service() {
             return
         }
         when (state) {
-            TelephonyManager.EXTRA_STATE_RINGING -> {
+            "RINGING" -> {
                 if (call?.state == "active") {
                     ambiguousLegacyCall = call?.id
                     journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
@@ -4426,7 +4426,7 @@ internal class RelayService : Service() {
                     handler.postDelayed(delayed, 250)
                 }
             }
-            TelephonyManager.EXTRA_STATE_OFFHOOK -> {
+            "OFFHOOK" -> {
                 if (call == null && pendingDial == null &&
                     (phoneCommand?.startsWith("ussd_") == true || phoneSession != null)) {
                     journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
@@ -4453,7 +4453,7 @@ internal class RelayService : Service() {
                 call?.takeIf { it.id == relayedCall }?.let { startAudio(it.id) }
                 if (dial != null && audioCall != dial.id) releaseCallSetupWakeLock()
             }
-            TelephonyManager.EXTRA_STATE_IDLE -> {
+            "IDLE" -> {
                 val current = call
                 if (current != null && current.contradictsLegacyIdle(simId) { subscriptionCallState(simId) }) {
                     Log.i("SBridgeRelay", "Conflicting cellular IDLE while the call's SIM is off-hook")
@@ -4913,9 +4913,9 @@ internal class RelayService : Service() {
 
         /** TelephonyCallback call state as the broadcast EXTRA_STATE token handleCallState consumes. */
         internal fun callStateToken(state: Int): String? = when (state) {
-            TelephonyManager.CALL_STATE_RINGING -> TelephonyManager.EXTRA_STATE_RINGING
-            TelephonyManager.CALL_STATE_OFFHOOK -> TelephonyManager.EXTRA_STATE_OFFHOOK
-            TelephonyManager.CALL_STATE_IDLE -> TelephonyManager.EXTRA_STATE_IDLE
+            TelephonyManager.CALL_STATE_RINGING -> "RINGING"
+            TelephonyManager.CALL_STATE_OFFHOOK -> "OFFHOOK"
+            TelephonyManager.CALL_STATE_IDLE -> "IDLE"
             else -> null
         }
 
@@ -4927,12 +4927,12 @@ internal class RelayService : Service() {
          * them instead. Aggregate idle belongs to the tracked call (or the only SIM).
          */
         internal fun resolveAggregateSim(state: String, states: Map<Int, Int>, trackedSim: Int?): Int? {
-            if (state == TelephonyManager.EXTRA_STATE_IDLE) {
+            if (state == "IDLE") {
                 return trackedSim?.takeIf { it in states } ?: states.keys.singleOrNull()
             }
             val expected = when (state) {
-                TelephonyManager.EXTRA_STATE_RINGING -> TelephonyManager.CALL_STATE_RINGING
-                TelephonyManager.EXTRA_STATE_OFFHOOK -> TelephonyManager.CALL_STATE_OFFHOOK
+                "RINGING" -> TelephonyManager.CALL_STATE_RINGING
+                "OFFHOOK" -> TelephonyManager.CALL_STATE_OFFHOOK
                 else -> return null
             }
             val matches = states.filterValues { it == expected }.keys
@@ -4951,12 +4951,12 @@ internal class RelayService : Service() {
             val allIdle = states.values.all { it == TelephonyManager.CALL_STATE_IDLE }
             return when {
                 allIdle && ageMs > STALE_LEGACY_MS &&
-                    !(trackedState == "ringing" && eventState == TelephonyManager.EXTRA_STATE_RINGING &&
+                    !(trackedState == "ringing" && eventState == "RINGING" &&
                         trackedSim == eventSim && ageMs <= STALE_RINGING_MS) -> true
-                eventState == TelephonyManager.EXTRA_STATE_RINGING && trackedState == "active" &&
+                eventState == "RINGING" && trackedState == "active" &&
                     ageMs > STALE_LEGACY_MS &&
                     states.values.none { it == TelephonyManager.CALL_STATE_OFFHOOK } -> true
-                eventState == TelephonyManager.EXTRA_STATE_RINGING && trackedState == "ringing" &&
+                eventState == "RINGING" && trackedState == "ringing" &&
                     trackedSim != null && trackedSim != eventSim &&
                     states[trackedSim] == TelephonyManager.CALL_STATE_IDLE -> true
                 else -> false
