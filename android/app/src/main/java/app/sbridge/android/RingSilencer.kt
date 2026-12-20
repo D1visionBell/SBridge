@@ -43,7 +43,8 @@ internal object RingSilencer {
     private const val NO_FILTER = Int.MIN_VALUE
     private const val NO_MODE = Int.MIN_VALUE
 
-    private val handler = Handler(Looper.getMainLooper())
+    // Lazy so pure-logic unit tests can load this object without an Android runtime.
+    private val handler by lazy { Handler(Looper.getMainLooper()) }
 
     private class Saved(
         val ringerMode: Int,
