@@ -63,7 +63,8 @@ enum LiveStatusCheck {
         let lanControl = RelayLiveState(isConnected: true, bluetooth: .off, controlTransport: .wifi,
                                         batteryPercent: 83, internetEnabled: true, hotspotEnabled: false)
         precondition(lanControl.controlTransport == .wifi)
-        precondition(try JSONDecoder().decode(RelayLiveState.self, from: JSONEncoder().encode(lanControl)) == lanControl)
+        let lanRoundTrip = try JSONDecoder().decode(RelayLiveState.self, from: JSONEncoder().encode(lanControl))
+        precondition(lanRoundTrip == lanControl)
         precondition(RelayLiveState(isConnected: false, bluetooth: .off, controlTransport: .wifi,
                                     batteryPercent: nil, internetEnabled: nil,
                                     hotspotEnabled: nil).controlTransport == nil)

@@ -26,8 +26,8 @@ class ConnectionJournalTest {
             ConnectionJournal.audioPath(CallMedia.WIFI, "udp_submitted"))
         val report = ConnectionJournal.reportEvents(listOf(
             Entry(10, Code.AUDIO_TRANSPORT, "$path, direction=downlink_sent, attempt=1")), 10).single()
-        assertNull(report["path"])
-        assertNull(report["media"])
+        assertEquals("bluetooth", report["path"])
+        assertEquals("gatt", report["media"])
         assertEquals("downlink_sent", report["direction"])
     }
 

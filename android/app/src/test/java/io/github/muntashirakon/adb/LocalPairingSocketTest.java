@@ -69,7 +69,7 @@ public class LocalPairingSocketTest {
     }
 
     private static SSLContext testTlsContext() throws Exception {
-        char[] password = "sbridge-test".toCharArray();
+        char[] password = "ezcall-test".toCharArray(); // password of the upstream test fixture keystore
         KeyStore keys = KeyStore.getInstance("PKCS12");
         try (InputStream fixture = LocalPairingSocketTest.class.getResourceAsStream("/pairing-loopback-test.base64")) {
             assertNotNull(fixture);
