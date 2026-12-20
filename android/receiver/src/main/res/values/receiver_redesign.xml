@@ -1,0 +1,24 @@
+<resources>
+    <string name="r_call_brand">SBridge</string>
+    <string name="r_calling">Calling…</string>
+    <string name="r_history_outgoing">Outgoing</string>
+    <string name="r_history_incoming">Incoming</string>
+    <string name="r_history_missed">Missed</string>
+    <string name="r_history_declined">Declined</string>
+    <string name="r_history_blocked">Blocked</string>
+    <string name="r_calling_settings">Calling</string>
+    <string name="r_calls_and_alerts">Calls and alerts</string>
+    <string name="r_calls_and_alerts_detail">Notifications, lock screen and microphone</string>
+    <string name="r_app_settings">App</string>
+    <string name="r_incomplete_number">Enter a complete phone number.</string>
+    <string name="r_sms_via_sender">SMS via Sender</string>
+    <string name="r_text_message">Text message</string>
+    <string name="r_community_support">Community support</string>
+    <string name="r_financial_support">Financial support</string>
+    <string name="r_recommend">Recommend SBridge</string>
+    <string name="r_recommend_detail">Share the app with someone who might find it useful.</string>
+    <string name="r_rate">Rate SBridge</string>
+    <string name="r_rate_detail">Leave a rating on the App Store or Google Play.</string>
+    <string name="r_rate_stores_unavailable">Public store listings are unavailable. You can send feedback or view the beta.</string>
+    <string name="r_open_beta">View iPhone beta</string>
+</resources>

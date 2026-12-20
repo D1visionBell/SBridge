@@ -1,0 +1,16 @@
+<resources>
+    <string name="r_share_call_audio_report">ارسال گزارش صدای آخرین تماس</string>
+    <string name="r_call_audio_report_empty">اول با صدای SBridge یک تماس بگیرید. پس از تماس می‌توانید گزارش را از همین‌جا بفرستید.</string>
+    <string name="r_pair_connecting">در حال اتصال…</string>
+    <string name="r_pair_keep_nearby">هر دو گوشی را نزدیک هم نگه دارید و بلوتوث را روشن کنید.</string>
+    <string name="r_pair_invalid_code">کد QR شناسایی نشد</string>
+    <string name="r_pair_scan_sender">کد QR نمایش‌داده‌شده در فرستندهٔ SBridge را اسکن کنید.</string>
+    <string name="r_pair_scan_again">اسکن دوباره</string>
+    <string name="r_pair_timed_out">زمان جفت‌سازی تمام شد</string>
+    <string name="r_pair_back">بازگشت به جفت‌سازی</string>
+    <string name="r_connection_lost">اتصال قطع شد</string>
+    <string name="r_connection_reconnecting">در حال اتصال دوباره…</string>
+    <string name="r_connection_stay_near">نزدیک گوشی فرستنده بمانید.</string>
+    <string name="r_connection_syncing">در حال همگام‌سازی…</string>
+    <string name="r_connection_syncing_detail">در حال دریافت پیام‌های اخیر و مخاطبان.</string>
+</resources>

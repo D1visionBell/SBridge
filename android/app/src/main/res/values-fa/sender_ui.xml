@@ -1,0 +1,30 @@
+<resources>
+    <string name="s_ui_back">بازگشت</string>
+    <string name="s_ui_audio_tab">صدا</string>
+    <string name="s_ui_audio_setup_methods">روش‌های راه‌اندازی صدا</string>
+    <string name="s_ui_calls_group">تماس‌ها</string>
+    <string name="s_ui_resume_guide">ادامهٔ راهنمای راه‌اندازی</string>
+    <string name="s_ui_qr_expired">کد جفت‌سازی منقضی شد</string>
+    <string name="s_ui_new_qr">نمایش کد QR جدید</string>
+    <string name="s_ui_bluetooth_off">برای ادامه، بلوتوث را روشن کنید.</string>
+    <string name="s_ui_sharing_tab">اشتراک‌گذاری</string>
+    <string name="s_ui_guide_pairing">در گوشی دوم، گیرندهٔ SBridge را در اندروید یا SBridge را در آیفون باز کنید و کد زیر را اسکن کنید.</string>
+    <string name="s_ui_finish_guide">پایان راه‌اندازی</string>
+    <string name="s_ui_guide_qr_expiry">کد پس از ۲ دقیقه منقضی می‌شود</string>
+    <string name="s_ui_guide_help_for">راهنمای %1$s</string>
+    <string name="s_ui_guide_help_sharing">برای تماس‌های ورودی «اعلان تماس» و برای دریافت پیامک «پیامک‌ها» را روشن کنید. بعداً می‌توانید این گزینه‌ها را در «اشتراک‌گذاری» تغییر دهید.</string>
+    <string name="s_ui_guide_help_pairing">اینجا «نمایش کد QR» را بزنید و کد را باز بگذارید. در گوشی دیگر، برنامهٔ گیرنده را باز کنید و «اسکن کد QR» را بزنید.</string>
+    <string name="s_ui_guide_help_audio">راه‌اندازی صدای تماس را باز کنید، Shizuku، اشکال‌زدایی بی‌سیم یا USB را انتخاب کنید و مراحل آن روش را دنبال کنید.</string>
+    <string name="s_audio_two_way_required">تماس به صدای دوطرفه نیاز دارد.</string>
+    <string name="s_audio_restart">راه‌اندازی دوبارهٔ صدا</string>
+    <string name="s_audio_handset_only">صدا فقط روی این گوشی</string>
+    <string name="s_permission_needed_short">مجوز لازم است</string>
+    <string name="s_phone_app_optional">نگه‌داشتن، انتظار و انتقال تماس</string>
+    <string name="s_call_alerts_required">اعلان تماس لازم است</string>
+    <string name="s_open_on_receiver">SBridge را روی گیرنده باز کنید.</string>
+    <string name="s_reconnect_receiver">اتصال دوباره به %1$s</string>
+    <string name="s_guide_choose_access">موارد اشتراک را انتخاب کنید.</string>
+    <string name="s_guide_skip_audio">رد کردن صدای تماس</string>
+    <string name="s_audio_unsupported_short">صدای دوطرفه به اندروید ۱۳ به‌بالا نیاز دارد.</string>
+    <string name="s_qr_high_contrast">کد QR با کنتراست بالا</string>
+</resources>

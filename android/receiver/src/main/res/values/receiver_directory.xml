@@ -1,0 +1,23 @@
+<resources>
+    <string name="r_contact_all">All contacts</string>
+    <string name="r_contact_options">Contact options</string>
+    <string name="sms_search">Search messages</string>
+    <string name="sms_search_thread">Search in conversation</string>
+    <string name="sms_search_empty">No matching messages</string>
+    <string name="sms_search_empty_detail">Try a different search or filter.</string>
+    <string name="sms_search_position">%1$d of %2$d</string>
+    <string name="sms_search_previous">Previous match</string>
+    <string name="sms_search_next">Next match</string>
+    <string name="sms_mark_all_read">Mark all as read</string>
+    <string name="sms_archive">Archive</string>
+    <string name="sms_unarchive">Move out of archive</string>
+    <string name="sms_archived">Archived</string>
+    <string name="sms_pin">Pin conversations</string>
+    <string name="sms_unpin">Unpin conversations</string>
+    <string name="sms_pinned">Pinned</string>
+    <string name="sms_changes_failed">Couldn’t update the conversations.</string>
+    <plurals name="sms_selection_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+</resources>

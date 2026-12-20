@@ -1,0 +1,22 @@
+<resources>
+    <string name="s_redesign_connected">متصل</string>
+    <string name="s_redesign_connected_detail">متصل · بلوتوث</string>
+    <string name="s_redesign_pairing_nearby">بلوتوث روشن، گوشی‌ها نزدیک</string>
+    <string name="s_redesign_messages_contacts">پیام‌ها و مخاطبان</string>
+    <string name="s_redesign_open_android_settings">باز کردن تنظیمات اندروید</string>
+    <string name="s_redesign_telegram_feedback">ارسال بازخورد در تلگرام</string>
+    <string name="s_redesign_wallets">کیف پول‌ها</string>
+    <string name="s_redesign_qr_countdown">اعتبار تا %1$s دیگر</string>
+    <string name="s_redesign_connected_to">متصل به %1$s</string>
+    <string name="s_paired_devices">دستگاه‌های جفت‌شده</string>
+    <string name="s_paired_device_number">گیرندهٔ %1$s</string>
+    <string name="s_device_paused">متوقف</string>
+    <string name="s_device_offline">آفلاین</string>
+    <string name="s_disconnect_device">قطع اتصال</string>
+    <string name="s_receiver_test">تست</string>
+    <string name="s_add_receiver">افزودن دستگاه گیرنده</string>
+    <string name="s_receivers_connected">%1$d دستگاه متصل</string>
+    <string name="s_forget_device_title">‏%1$s فراموش شود؟</string>
+    <string name="s_forget_device_detail">این دستگاه برای اتصال دوباره به کد جفت‌سازی تازه نیاز دارد.</string>
+    <string name="s_update_receiver_failed">به‌روزرسانی دستگاه گیرنده ممکن نشد. دوباره تلاش کنید.</string>
+</resources>

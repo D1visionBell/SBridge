@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_permissions">Permissions</string>
+    <string name="r_import_device_contacts">Import Device Contacts</string>
+    <string name="r_import_contacts">Import</string>
+    <string name="r_device_contacts_imported">Contacts imported to SBridge</string>
+    <string name="r_no_device_contacts">No phone contacts found</string>
+    <string name="r_device_contacts_permission">Allow Contacts access in Android Settings to import contacts.</string>
+    <string name="r_remove_device_contact">Remove Contact from SBridge</string>
+    <string name="r_sms_autofill">SMS Code AutoFill</string>
+    <string name="r_sms_autofill_detail">Suggest recent codes from the linked Sender.</string>
+    <string name="r_sms_autofill_use">Use SBridge code from %1$s</string>
+</resources>

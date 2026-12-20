@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_real_audio_title">تست صدای پژواک</string>
+    <string name="s_real_audio_redirect">انتقال صدا</string>
+    <string name="s_real_audio_dial">با یک گوشی سوم به شمارهٔ سیم‌کارت این گوشی زنگ بزنید و روی گوشی گیرنده جواب بدهید.</string>
+    <string name="s_real_audio_setup">برای تست، گوشی گیرنده را وصل کنید و اعلان تماس، کنترل تماس و صدای دوطرفه را فعال کنید.</string>
+    <string name="s_real_audio_end_first">پیش از شروع تست، تماس فعلی را پایان دهید.</string>
+    <string name="s_real_audio_cancel">لغو تست</string>
+</resources>

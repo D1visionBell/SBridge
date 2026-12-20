@@ -1,0 +1,23 @@
+<resources>
+    <string name="r_reconnect_now">Reconnect</string>
+    <string name="r_reconnect_detail">Keep Bluetooth on and bring both phones close together.</string>
+    <string name="r_enable_bluetooth">Turn on Bluetooth</string>
+    <string name="r_link_while_syncing">Stay near the sending phone until sync finishes.</string>
+    <string name="r_camera_unavailable">The camera couldn’t open. Choose an image of the pairing QR code.</string>
+    <string name="r_settings_connection">Connection and sync</string>
+    <string name="r_settings_alerts">Alerts</string>
+    <string name="r_manage_notifications">Manage notifications</string>
+    <string name="r_settings_unavailable">Android couldn’t open these settings.</string>
+    <string name="r_dial_zero">0, touch and hold for plus</string>
+    <string name="r_compose_empty">Start a conversation</string>
+    <string name="r_compose_empty_detail">Enter a phone number or choose a synced contact.</string>
+    <string name="r_conversation_empty">No messages in this conversation</string>
+    <string name="r_conversation_empty_detail">Messages with this number will appear here.</string>
+    <string name="r_settings_microphone">Microphone</string>
+    <string name="r_permission_on">Allowed</string>
+    <string name="r_permission_off">Off</string>
+    <string name="r_allow_legacy_location">Allow Location Access</string>
+    <string name="r_enable_legacy_location">Turn On Location</string>
+    <string name="r_legacy_location_detail">Allow precise location and turn on Location so Android can find the sending phone over Bluetooth.</string>
+    <string name="r_need_legacy_location">Location Access Required</string>
+</resources>

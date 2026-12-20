@@ -1,0 +1,20 @@
+<resources>
+    <color name="launcher_background">#0032D1</color>
+    <color name="sbridge_background">#F8F9FD</color>
+    <color name="sbridge_surface">#F8F9FD</color>
+    <color name="sbridge_surface_container_low">#F0F3FA</color>
+    <color name="sbridge_surface_container">#E9EDF6</color>
+    <color name="sbridge_surface_container_high">#E2E8F3</color>
+    <color name="sbridge_surface_container_highest">#DAE2F0</color>
+    <color name="sbridge_on_surface">#171F2D</color>
+    <color name="sbridge_on_surface_variant">#485366</color>
+    <color name="sbridge_primary">#174AC0</color>
+    <color name="sbridge_on_primary">#FFFFFF</color>
+    <color name="sbridge_primary_container">#DDE6FF</color>
+    <color name="sbridge_on_primary_container">#102B68</color>
+    <color name="sbridge_secondary">#405995</color>
+    <color name="sbridge_secondary_container">#CAD9FC</color>
+    <color name="sbridge_outline">#68779A</color>
+    <color name="sbridge_outline_variant">#C9D2E3</color>
+    <bool name="sbridge_light_system_bars">true</bool>
+</resources>

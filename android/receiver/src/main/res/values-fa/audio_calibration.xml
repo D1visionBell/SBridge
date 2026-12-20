@@ -1,0 +1,8 @@
+<resources>
+    <string name="r_calibration_listen">حالا گوش کنید. از طرف مقابل بخواهید با گوشی سوم صحبت کند.</string>
+    <string name="r_calibration_speak">حالا با این گوشی صحبت کنید. بین جمله‌ها مکث کنید و بعد از طرف مقابل بخواهید جواب بدهد.</string>
+    <string name="r_calibration_done">تنظیم صدا موفق بود. می‌توانید تماس را پایان دهید.</string>
+    <string name="r_calibration_digital">صدا خودکار بررسی می‌شود. نیازی به صحبت نیست.</string>
+    <string name="r_number_listen">به تماس‌گیرنده گوش دهید. دو رقمی را که تکرار می‌کند روی صفحه‌کلید تماس وارد کنید.</string>
+    <string name="r_number_keypad">دو رقمی را که شنیدید وارد کنید</string>
+</resources>

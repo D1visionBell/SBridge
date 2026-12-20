@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_audio_root_request">برای ادامه، در برنامهٔ مدیریت روت به SBridge اجازه بدهید.</string>
+    <string name="s_audio_root_starting">در حال راه‌اندازی صدای تماس با روت مستقیم.</string>
+    <string name="s_ui_test_ready">پیش از اولین تماس، پخش صدا و میکروفون را بررسی کنید.</string>
+    <string name="s_ui_ready_methods">روش‌های راه‌اندازی</string>
+    <string name="s_ui_ready_methods_detail">روش‌های راه‌اندازی موجود را ببینید.</string>
+</resources>

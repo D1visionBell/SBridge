@@ -1,0 +1,20 @@
+<resources>
+    <string name="sb_tools_wifi_title">وای‌فای گوشی مبدأ</string>
+    <string name="sb_tools_wifi">وای‌فای</string>
+    <string name="sb_tools_wifi_setup">کنترل وای‌فای به نسخهٔ جدید Sender و راه‌اندازی کنترل شبکه نیاز دارد.</string>
+    <string name="sb_tools_wifi_scan">جست‌وجوی شبکه‌های وای‌فای</string>
+    <string name="sb_tools_wifi_empty">شبکهٔ وای‌فای پیدا نشد.</string>
+    <string name="sb_tools_wifi_password">رمز وای‌فای</string>
+    <string name="sb_tools_wifi_join">اتصال</string>
+    <string name="sb_tools_wifi_off">اول وای‌فای گوشی مبدأ را روشن کنید.</string>
+    <string name="sb_tools_wifi_missing">این شبکه دیگر در دسترس نیست. دوباره جست‌وجو کنید.</string>
+    <string name="sb_tools_wifi_password_error">رمز وای‌فای را بررسی کنید.</string>
+    <string name="sb_tools_wifi_join_failed">گوشی مبدأ نتوانست به این شبکه وصل شود.</string>
+    <string name="sb_tools_wifi_current">متصل</string>
+    <string name="sb_tools_wifi_saved">شبکهٔ ذخیره‌شده</string>
+    <string name="sb_tools_wifi_open">شبکهٔ بدون رمز</string>
+    <string name="sb_tools_wifi_on_status">وای‌فای مبدأ روشن است</string>
+    <string name="sb_tools_wifi_off_status">وای‌فای مبدأ خاموش است</string>
+    <string name="sb_tools_tile">ابزارهای گوشی SBridge</string>
+    <string name="r_status_widget">ویجت وضعیت</string>
+</resources>

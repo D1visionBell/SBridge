@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundleDisplayName</key>
+    <string>SBridge</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>SBridge</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>app.sbridge.ios.widget</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>app.sbridge.ios.widget</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>app.sbridge.ios.messaging</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>im</string>
+            </array>
+        </dict>
+    </array>
+    <key>CFBundleShortVersionString</key>
+    <string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key>
+    <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Connect to your Android and receive the calls, SMS, and contacts you share.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Scan the pairing code on your Android.</string>
+    <key>NSFaceIDUsageDescription</key>
+    <string>Unlock SBridge with Face ID when app lock is on.</string>
+    <key>NSContactsUsageDescription</key>
+    <string>Show matching iPhone contacts, find people for Siri calls, and let you copy shared contacts to the SBridge group.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Talk on calls that you answer or place through your Android.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_sbridge._tcp</string>
+    </array>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Find your paired Android on the local Wi-Fi network and connect to it for calls, messages, sync, and call audio.</string>
+    <key>NSSiriUsageDescription</key>
+    <string>Let Siri place calls through the SIM in your paired Android phone.</string>
+    <key>NSSupportsLiveActivities</key>
+    <true/>
+    <key>INIntentsSupported</key>
+    <array>
+        <string>INStartCallIntent</string>
+    </array>
+    <key>INIntentsRestrictedWhileLocked</key>
+    <array>
+        <string>INStartCallIntent</string>
+    </array>
+    <key>NSUserActivityTypes</key>
+    <array>
+        <string>INStartCallIntent</string>
+        <string>INStartAudioCallIntent</string>
+    </array>
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <true/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>CPTemplateApplicationSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneConfigurationName</key>
+                    <string>SBridge CarPlay</string>
+                    <key>UISceneClassName</key>
+                    <string>CPTemplateApplicationScene</string>
+                    <key>UISceneDelegateClassName</key>
+                    <string>$(PRODUCT_MODULE_NAME).CarPlaySceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>audio</string>
+        <string>bluetooth-central</string>
+        <string>fetch</string>
+    </array>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>app.sbridge.ios.refresh</string>
+    </array>
+    <key>UILaunchScreen</key>
+    <dict/>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>SBridgeWidgetGroup</key>
+    <string>group.$(SBRIDGE_BUNDLE_IDENTIFIER)</string>
+</dict>
+</plist>
+

@@ -1,0 +1,11 @@
+"Android call in ${applicationName}" = "Android call in ${applicationName}";
+"Android SMS in ${applicationName}" = "Android SMS in ${applicationName}";
+"Make a call with ${applicationName}" = "Make a call with ${applicationName}";
+"Send a text with ${applicationName}" = "Send a text with ${applicationName}";
+"Send an SMS with ${applicationName}" = "Send an SMS with ${applicationName}";
+"Send a message with ${applicationName}" = "Send a message with ${applicationName}";
+"Show my missed calls in ${applicationName}" = "Show my missed calls in ${applicationName}";
+"Call back my last missed call with ${applicationName}" = "Call back my last missed call with ${applicationName}";
+"Check my Android connection with ${applicationName}" = "Check my Android connection with ${applicationName}";
+"Find ${contact} in ${applicationName}" = "Find ${contact} in ${applicationName}";
+"Find a contact in ${applicationName}" = "Find a contact in ${applicationName}";

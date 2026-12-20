@@ -1,0 +1,11 @@
+"Android call in ${applicationName}" = "با ${applicationName} تماس اندرویدی بگیر";
+"Android SMS in ${applicationName}" = "با ${applicationName} پیامک اندرویدی بفرست";
+"Make a call with ${applicationName}" = "با ${applicationName} تماس بگیر";
+"Send a text with ${applicationName}" = "با ${applicationName} یه پیام بفرست";
+"Send an SMS with ${applicationName}" = "با ${applicationName} پیامک بفرست";
+"Send a message with ${applicationName}" = "با ${applicationName} یک پیام ارسال کن";
+"Show my missed calls in ${applicationName}" = "تماس‌های بی‌پاسخم را در ${applicationName} نشان بده";
+"Call back my last missed call with ${applicationName}" = "در ${applicationName} به آخرین تماس بی‌پاسخم زنگ بزن";
+"Check my Android connection with ${applicationName}" = "اتصال اندروید را در ${applicationName} بررسی کن";
+"Find ${contact} in ${applicationName}" = "${contact} را در ${applicationName} پیدا کن";
+"Find a contact in ${applicationName}" = "یک مخاطب در ${applicationName} پیدا کن";

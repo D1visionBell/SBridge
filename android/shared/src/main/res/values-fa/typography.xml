@@ -1,0 +1,81 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.sbridge.FontBase" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+    </style>
+    <style name="TextAppearance.sbridge.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">500</item>
+    </style>
+    <style name="TextAppearance.sbridge.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.sbridge.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.sbridge.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+    </style>
+    <style name="TextAppearance.sbridge.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+    </style>
+    <style name="TextAppearance.sbridge.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">500</item>
+    </style>
+    <style name="TextAppearance.sbridge.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textFontWeight" tools:targetApi="28">500</item>
+    </style>
+</resources>

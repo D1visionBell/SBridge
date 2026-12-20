@@ -1,0 +1,23 @@
+<resources>
+    <string name="s_redesign_connected">Connected</string>
+    <string name="s_redesign_connected_detail">Connected · Bluetooth</string>
+    <string name="s_redesign_pairing_nearby">Bluetooth on · Stay close</string>
+    <string name="s_redesign_messages_contacts">Messages and contacts</string>
+    <string name="s_redesign_open_android_settings">Open Android settings</string>
+    <string name="s_redesign_telegram_feedback">Send feedback on Telegram</string>
+    <string name="s_redesign_wallets">Wallets</string>
+    <string name="s_redesign_qr_countdown">Expires in %1$s</string>
+    <string name="s_redesign_connected_to">Connected to %1$s</string>
+    <string name="s_paired_devices">Paired devices</string>
+    <string name="s_paired_device_number">Receiver %1$s</string>
+    <string name="s_paired_device_named" translatable="false">%1$s (%2$s)</string>
+    <string name="s_device_paused">Paused</string>
+    <string name="s_device_offline">Offline</string>
+    <string name="s_disconnect_device">Disconnect</string>
+    <string name="s_receiver_test">Test</string>
+    <string name="s_add_receiver">Add receiving device</string>
+    <string name="s_receivers_connected">%1$d connected devices</string>
+    <string name="s_forget_device_title">Forget %1$s?</string>
+    <string name="s_forget_device_detail">This device will need a new pairing code to connect again.</string>
+    <string name="s_update_receiver_failed">Couldn’t update the receiving device. Try again.</string>
+</resources>

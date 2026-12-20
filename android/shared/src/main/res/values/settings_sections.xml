@@ -1,0 +1,12 @@
+<resources>
+    <string name="sb_section_connection">Connection</string>
+    <string name="sb_section_sharing">Sharing</string>
+    <string name="sb_section_notifications">Notifications</string>
+    <string name="sb_section_advanced">Advanced</string>
+    <string name="sb_section_troubleshooting">Troubleshooting</string>
+    <string name="sb_section_about">About</string>
+    <string name="sb_section_recommended">Recommended</string>
+    <string name="sb_section_alternatives">Other methods</string>
+    <string name="sb_section_tools">Network and silent mode</string>
+    <string name="sb_section_test_audio">Test call audio</string>
+</resources>

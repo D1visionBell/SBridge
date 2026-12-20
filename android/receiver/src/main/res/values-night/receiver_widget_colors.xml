@@ -1,0 +1,5 @@
+<resources>
+    <color name="receiver_widget_background">#23272E</color>
+    <color name="receiver_widget_ink">#E3E7EF</color>
+    <color name="receiver_widget_accent">#ACC7FF</color>
+</resources>

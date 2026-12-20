@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_bt_audio_setup_timeout">Bluetooth audio setup timed out. Reconnecting…</string>
+    <string name="r_sync_latest">Syncing the latest changes…</string>
+    <string name="r_sharing_save_failed">Could not save the sharing change on this phone.</string>
+    <string name="r_sms_request_save_failed">Could not save this SMS request on this phone.</string>
+    <string name="r_sms_not_sent">Not sent – try again</string>
+    <string name="r_call_other_device">This call is being handled on another device.</string>
+    <string name="r_call_unavailable_here">This call is unavailable on the sending phone.</string>
+    <string name="r_call_end_on_sender">End this call on the sending phone.</string>
+    <string name="r_call_use_ussd">Use Carrier code (USSD) in Phone Tools to send this code.</string>
+    <string name="r_decline_sms_failed">The sending phone could not decline the call with an SMS.</string>
+    <string name="r_decline_sms_invalid">The sending phone could not identify the caller or their SIM, or the message is too long.</string>
+    <string name="r_decline_sms_gone">The call is no longer available to decline with an SMS.</string>
+    <string name="r_decline_sms_unconfirmed">The sending phone could not confirm the call was declined. No reply was sent.</string>
+    <string name="r_audio_calibration_timeout">Audio calibration timed out.</string>
+    <string name="r_audio_40ms_unsupported">40 ms audio requires a compatible receiving phone and Bluetooth link.</string>
+    <string name="r_audio_coc_unavailable">L2CAP audio is unavailable. Choose a different call audio connection or move call audio to the sending phone.</string>
+    <string name="r_audio_wifi_unavailable">Wi-Fi call audio is unavailable. Check that both phones are on the same network or choose a different call audio connection.</string>
+    <string name="r_sender_message">Sending phone: %1$s</string>
+    <string name="sms_bubble_sent">Sent, %1$s, %2$s</string>
+    <string name="sms_bubble_received">Received, %1$s, %2$s</string>
+    <string name="sms_bubble_selected">Selected</string>
+    <string name="sms_bubble_not_selected">Not selected</string>
+    <string name="r_sync_retry">Retry</string>
+    <string name="r_sync_last">Last synced %1$s</string>
+    <string name="r_sync_failed_short">Sync failed.</string>
+    <string name="r_call_answered_elsewhere">Answered on another device</string>
+    <string name="r_call_screen_ended">Call ended</string>
+</resources>

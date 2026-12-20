@@ -1,0 +1,765 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+
+/* Begin PBXBuildFile section */
+        BD5100000000000000000001 /* PairingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD5100000000000000000002; };
+        C72100000000000000000001 /* PhoneToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72100000000000000000002 /* PhoneToolsView.swift */; };
+        C04A00000000000000000011 /* ContactRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04A00000000000000000001 /* ContactRules.swift */; };
+        C04B99000000000000000011 /* WakeSafety.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04B99000000000000000001 /* WakeSafety.swift */; };
+        C04A00000000000000000012 /* ContactViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04A00000000000000000002 /* ContactViews.swift */; };
+        C04A00000000000000000013 /* ContactCopies.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04A00000000000000000003 /* ContactCopies.swift */; };
+        C04A00000000000000000014 /* ContactHistory.m in Sources */ = {isa = PBXBuildFile; fileRef = C04A00000000000000000004 /* ContactHistory.m */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
+        AA0000000000000000000001 /* SBridgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000011 /* SBridgeApp.swift */; };
+        AA0000000000000000000002 /* RelayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000012 /* RelayController.swift */; };
+        AA0000000000000000000003 /* RelayWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000013 /* RelayWire.swift */; };
+        AA0000000000000000000004 /* LocalData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* LocalData.swift */; };
+        AA0000000000000000000005 /* ScannerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015 /* ScannerSheet.swift */; };
+        AA0000000000000000000006 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000017 /* PrivacyInfo.xcprivacy */; };
+        0C0D00000000000000000002 /* libopus-license.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0C0D00000000000000000001 /* libopus-license.txt */; };
+        AA0000000000000000000007 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000018 /* Assets.xcassets */; };
+        57D000000000000000000001 /* sms-soft-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000003 /* sms-soft-chime.wav */; };
+        57D000000000000000000002 /* sms-double-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000004 /* sms-double-chime.wav */; };
+        57D000000000000000000010 /* sms-bright-ping.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000011 /* sms-bright-ping.wav */; };
+        57D000000000000000000012 /* sms-digital-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000013 /* sms-digital-chime.wav */; };
+        57D000000000000000000014 /* sms-echo-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000015 /* sms-echo-chime.wav */; };
+        57D000000000000000000016 /* sms-glass-tap.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000017 /* sms-glass-tap.wav */; };
+        57D000000000000000000018 /* sms-pluck.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000019 /* sms-pluck.wav */; };
+        57D00000000000000000001A /* sms-soft-pop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D00000000000000000001B /* sms-soft-pop.wav */; };
+        57D00000000000000000001C /* sms-retro-blip.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D00000000000000000001D /* sms-retro-blip.wav */; };
+        57D00000000000000000001E /* sms-bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D00000000000000000001F /* sms-bell.wav */; };
+        57D000000000000000000020 /* sms-low-bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000021 /* sms-low-bell.wav */; };
+        57D000000000000000000022 /* sms-shimmer.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000023 /* sms-shimmer.wav */; };
+        57D000000000000000000024 /* sms-melodic-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000025 /* sms-melodic-chime.wav */; };
+        57D000000000000000000026 /* sms-sparkle.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000027 /* sms-sparkle.wav */; };
+        57D000000000000000000028 /* sms-digital-pulse.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000029 /* sms-digital-pulse.wav */; };
+        AA00000000000000000000E7 /* DialLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E8 /* DialLink.swift */; };
+        AA0000000000000000000008 /* CallBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000019 /* CallBridge.swift */; };
+        CA2A00000000000000000001 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2A00000000000000000002 /* CarPlaySceneDelegate.swift */; };
+        AA0000000000000000000009 /* CallAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001A /* CallAudio.swift */; };
+        C71000000000000000000001 /* LanAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71000000000000000000002 /* LanAudio.swift */; };
+        C71000000000000000000003 /* LanSmsSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71000000000000000000004 /* LanSmsSync.swift */; };
+        AA000000000000000000000A /* MessagesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001B /* MessagesViews.swift */; };
+        A817B02C12F9434EA37AF605 /* SmsWorkflow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A817B02C12F9434EA37AF606 /* SmsWorkflow.swift */; };
+        AA000000000000000000000B /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001C /* SharedViews.swift */; };
+        AA000000000000000000000C /* InCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001D /* InCallView.swift */; };
+        AA000000000000000000000D /* SBridgeLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001E /* SBridgeLanguage.swift */; };
+        AA000000000000000000000E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001F /* Localizable.xcstrings */; };
+        FEA100000000000000000001 /* SenderHealth.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FEA100000000000000000002 /* SenderHealth.xcstrings */; };
+        57D00000000000000000002A /* NotificationSettings.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 57D00000000000000000002B /* NotificationSettings.xcstrings */; };
+        AA000000000000000000000F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000023 /* InfoPlist.xcstrings */; };
+        AA0000000000000000000090 /* SiriShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000091 /* SiriShortcuts.swift */; };
+        AA0000000000000000000092 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000093 /* AppShortcuts.strings */; };
+        7C1000000000000000000001 /* AppIntentVocabulary.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7C1000000000000000000002 /* AppIntentVocabulary.plist */; };
+        AA0000000000000000000070 /* sbridgeWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000075 /* sbridgeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy,); }; };
+        AA0000000000000000000071 /* SBridgeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000076 /* SBridgeWidgets.swift */; };
+        AA0000000000000000000072 /* WidgetDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000077 /* WidgetDestination.swift */; };
+        AA0000000000000000000073 /* WidgetDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000077 /* WidgetDestination.swift */; };
+        AA0000000000000000000074 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000079 /* Localizable.xcstrings */; };
+        AA000000000000000000007B /* WidgetConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000007D /* WidgetConnection.swift */; };
+        AA000000000000000000007C /* WidgetConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000007D /* WidgetConnection.swift */; };
+        AA00000000000000000000A0 /* RelayActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A5 /* RelayActivityAttributes.swift */; };
+        AA00000000000000000000A1 /* RelayActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A5 /* RelayActivityAttributes.swift */; };
+        AA00000000000000000000A2 /* RelayStatusWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A6 /* RelayStatusWidget.swift */; };
+        AA00000000000000000000A7 /* RelayStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A9 /* RelayStatusBadge.swift */; };
+        AA00000000000000000000A8 /* RelayStatusBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A9 /* RelayStatusBadge.swift */; };
+        AA00000000000000000000B0 /* SetSBridgeHotspotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B2 /* SetSBridgeHotspotIntent.swift */; };
+        AA00000000000000000000B1 /* SetSBridgeHotspotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B2 /* SetSBridgeHotspotIntent.swift */; };
+        AF1100000000000000000001 /* RelayPasscode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF1100000000000000000006; };
+        AF1100000000000000000002 /* RelayPasscode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF1100000000000000000006; };
+        AF1100000000000000000003 /* CredentialProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF1100000000000000000007; };
+        AF1100000000000000000004 /* sbridgeAutoFill.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AF1100000000000000000009; settings = {ATTRIBUTES = (RemoveHeadersOnCopy,); }; };
+        AF1100000000000000000005 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001F; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+        BD5100000000000000000008 = {
+            isa = PBXContainerItemProxy;
+            containerPortal = AA0000000000000000000041 /* Project object */;
+            proxyType = 1;
+            remoteGlobalIDString = AA0000000000000000000040;
+            remoteInfo = sbridge;
+        };
+        AA0000000000000000000083 = {
+            isa = PBXContainerItemProxy;
+            containerPortal = AA0000000000000000000041 /* Project object */;
+            proxyType = 1;
+            remoteGlobalIDString = AA0000000000000000000081;
+            remoteInfo = sbridgeWidgets;
+        };
+        AF110000000000000000000A /* PBXContainerItemProxy */ = {
+            isa = PBXContainerItemProxy;
+            containerPortal = AA0000000000000000000041 /* Project object */;
+            proxyType = 1;
+            remoteGlobalIDString = AF110000000000000000000B;
+            remoteInfo = sbridgeAutoFill;
+        };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+        AA0000000000000000000080 /* Embed App Extensions */ = {
+            isa = PBXCopyFilesBuildPhase;
+            buildActionMask = 2147483647;
+            dstPath = "";
+            dstSubfolderSpec = 13;
+            files = (AA0000000000000000000070 /* sbridgeWidgets.appex in Embed App Extensions */, AF1100000000000000000004 /* sbridgeAutoFill.appex in Embed App Extensions */,);
+            name = "Embed App Extensions";
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+        BD5100000000000000000002 /* PairingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingUITests.swift; sourceTree = "<group>"; };
+        BD5100000000000000000003 /* sbridgeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = sbridgeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+        C72100000000000000000002 /* PhoneToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneToolsView.swift; sourceTree = "<group>"; };
+        C04A00000000000000000001 /* ContactRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactRules.swift; sourceTree = "<group>"; };
+        C04B99000000000000000001 /* WakeSafety.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeSafety.swift; sourceTree = "<group>"; };
+        C04A00000000000000000002 /* ContactViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactViews.swift; sourceTree = "<group>"; };
+        C04A00000000000000000003 /* ContactCopies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactCopies.swift; sourceTree = "<group>"; };
+        C04A00000000000000000004 /* ContactHistory.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ContactHistory.m; sourceTree = "<group>"; };
+        C04A00000000000000000005 /* ContactHistory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ContactHistory.h; sourceTree = "<group>"; };
+        0C0D00000000000000000001 /* libopus-license.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Vendor/Opus/libopus-license.txt"; sourceTree = "<group>"; };
+        AA0000000000000000000010 /* sbridge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = sbridge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        AA0000000000000000000011 /* SBridgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SBridgeApp.swift; sourceTree = "<group>"; };
+        AA0000000000000000000012 /* RelayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayController.swift; sourceTree = "<group>"; };
+        AA0000000000000000000013 /* RelayWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayWire.swift; sourceTree = "<group>"; };
+        AA0000000000000000000014 /* LocalData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalData.swift; sourceTree = "<group>"; };
+        AA0000000000000000000015 /* ScannerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerSheet.swift; sourceTree = "<group>"; };
+        AA0000000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        AA0000000000000000000017 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+        AA0000000000000000000018 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+        AA00000000000000000000E8 /* DialLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialLink.swift; sourceTree = "<group>"; };
+        AA0000000000000000000019 /* CallBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallBridge.swift; sourceTree = "<group>"; };
+        CA2A00000000000000000002 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
+        AA000000000000000000001A /* CallAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallAudio.swift; sourceTree = "<group>"; };
+        C71000000000000000000002 /* LanAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanAudio.swift; sourceTree = "<group>"; };
+        C71000000000000000000004 /* LanSmsSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanSmsSync.swift; sourceTree = "<group>"; };
+        AA000000000000000000001B /* MessagesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesViews.swift; sourceTree = "<group>"; };
+        A817B02C12F9434EA37AF606 /* SmsWorkflow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmsWorkflow.swift; sourceTree = "<group>"; };
+        AA000000000000000000001C /* SharedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedViews.swift; sourceTree = "<group>"; };
+        AA000000000000000000001D /* InCallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InCallView.swift; sourceTree = "<group>"; };
+        AA000000000000000000001E /* SBridgeLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SBridgeLanguage.swift; sourceTree = "<group>"; };
+        AA000000000000000000001F /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+        FEA100000000000000000002 /* SenderHealth.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = SenderHealth.xcstrings; sourceTree = "<group>"; };
+        57D00000000000000000002B /* NotificationSettings.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = NotificationSettings.xcstrings; sourceTree = "<group>"; };
+        57D000000000000000000003 /* sms-soft-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-soft-chime.wav"; sourceTree = "<group>"; };
+        57D000000000000000000004 /* sms-double-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-double-chime.wav"; sourceTree = "<group>"; };
+        57D000000000000000000011 /* sms-bright-ping.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-bright-ping.wav"; sourceTree = "<group>"; };
+        57D000000000000000000013 /* sms-digital-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-digital-chime.wav"; sourceTree = "<group>"; };
+        57D000000000000000000015 /* sms-echo-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-echo-chime.wav"; sourceTree = "<group>"; };
+        57D000000000000000000017 /* sms-glass-tap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-glass-tap.wav"; sourceTree = "<group>"; };
+        57D000000000000000000019 /* sms-pluck.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-pluck.wav"; sourceTree = "<group>"; };
+        57D00000000000000000001B /* sms-soft-pop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-soft-pop.wav"; sourceTree = "<group>"; };
+        57D00000000000000000001D /* sms-retro-blip.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-retro-blip.wav"; sourceTree = "<group>"; };
+        57D00000000000000000001F /* sms-bell.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-bell.wav"; sourceTree = "<group>"; };
+        57D000000000000000000021 /* sms-low-bell.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-low-bell.wav"; sourceTree = "<group>"; };
+        57D000000000000000000023 /* sms-shimmer.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-shimmer.wav"; sourceTree = "<group>"; };
+        57D000000000000000000025 /* sms-melodic-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-melodic-chime.wav"; sourceTree = "<group>"; };
+        57D000000000000000000027 /* sms-sparkle.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-sparkle.wav"; sourceTree = "<group>"; };
+        57D000000000000000000029 /* sms-digital-pulse.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-digital-pulse.wav"; sourceTree = "<group>"; };
+        AA0000000000000000000023 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+        AA0000000000000000000091 /* SiriShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriShortcuts.swift; sourceTree = "<group>"; };
+        AA00000000000000000000D1 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+        AA00000000000000000000D2 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+        7C1000000000000000000003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = en; path = en.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
+        7C1000000000000000000004 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = fa; path = fa.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
+        AA0000000000000000000075 /* sbridgeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = sbridgeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+        AA0000000000000000000076 /* SBridgeWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SBridgeWidgets.swift; sourceTree = "<group>"; };
+        AA0000000000000000000077 /* WidgetDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDestination.swift; sourceTree = "<group>"; };
+        AA0000000000000000000078 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        AA0000000000000000000079 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+        AA000000000000000000007D /* WidgetConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetConnection.swift; sourceTree = "<group>"; };
+        AA00000000000000000000A5 /* RelayActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayActivityAttributes.swift; sourceTree = "<group>"; };
+        AA00000000000000000000A6 /* RelayStatusWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayStatusWidget.swift; sourceTree = "<group>"; };
+        AA00000000000000000000A9 /* RelayStatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayStatusBadge.swift; sourceTree = "<group>"; };
+        AA00000000000000000000B2 /* SetSBridgeHotspotIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetSBridgeHotspotIntent.swift; sourceTree = "<group>"; };
+        AF1100000000000000000006 /* RelayPasscode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayPasscode.swift; sourceTree = "<group>"; };
+        AF1100000000000000000007 /* CredentialProviderViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProviderViewController.swift; sourceTree = "<group>"; };
+        AF1100000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        AF1100000000000000000009 /* sbridgeAutoFill.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = sbridgeAutoFill.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+        AA0000000000000000000021 /* Frameworks */ = {
+            isa = PBXFrameworksBuildPhase;
+            buildActionMask = 2147483647;
+            files = ();
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+        BD5100000000000000000004 /* sbridgeUITests */ = {
+            isa = PBXGroup;
+            children = (BD5100000000000000000002 /* PairingUITests.swift */,);
+            path = sbridgeUITests;
+            sourceTree = "<group>";
+        };
+        AA0000000000000000000030 = {
+            isa = PBXGroup;
+            children = (
+                AA0000000000000000000031 /* sbridge */,
+                AA000000000000000000007A /* sbridgeWidgets */,
+                AF1100000000000000000012 /* sbridgeAutoFill */,
+                BD5100000000000000000004 /* sbridgeUITests */,
+                0C0D00000000000000000001 /* libopus-license.txt */,
+                AA0000000000000000000032 /* Products */,
+            );
+            sourceTree = "<group>";
+        };
+        AA0000000000000000000031 /* sbridge */ = {
+            isa = PBXGroup;
+            children = (
+                AA0000000000000000000011 /* SBridgeApp.swift */,
+                C04A00000000000000000001 /* ContactRules.swift */,
+                C04B99000000000000000001 /* WakeSafety.swift */,
+                C04A00000000000000000002 /* ContactViews.swift */,
+                C04A00000000000000000003 /* ContactCopies.swift */,
+                C04A00000000000000000004 /* ContactHistory.m */,
+                C04A00000000000000000005 /* ContactHistory.h */,
+                AA0000000000000000000012 /* RelayController.swift */,
+                AF1100000000000000000006 /* RelayPasscode.swift */,
+                C72100000000000000000002 /* PhoneToolsView.swift */,
+                AA0000000000000000000013 /* RelayWire.swift */,
+                AA0000000000000000000014 /* LocalData.swift */,
+                AA0000000000000000000015 /* ScannerSheet.swift */,
+                AA0000000000000000000019 /* CallBridge.swift */,
+                CA2A00000000000000000002 /* CarPlaySceneDelegate.swift */,
+                AA00000000000000000000E8 /* DialLink.swift */,
+                AA000000000000000000001A /* CallAudio.swift */,
+                C71000000000000000000002 /* LanAudio.swift */,
+                C71000000000000000000004 /* LanSmsSync.swift */,
+                AA000000000000000000001B /* MessagesViews.swift */,
+                A817B02C12F9434EA37AF606 /* SmsWorkflow.swift */,
+                AA000000000000000000001C /* SharedViews.swift */,
+                AA000000000000000000001D /* InCallView.swift */,
+                AA000000000000000000001E /* SBridgeLanguage.swift */,
+                AA0000000000000000000091 /* SiriShortcuts.swift */,
+                AA000000000000000000001F /* Localizable.xcstrings */,
+                FEA100000000000000000002 /* SenderHealth.xcstrings */,
+                57D00000000000000000002B /* NotificationSettings.xcstrings */,
+                AA0000000000000000000023 /* InfoPlist.xcstrings */,
+                AA0000000000000000000093 /* AppShortcuts.strings */,
+                7C1000000000000000000002 /* AppIntentVocabulary.plist */,
+                AA0000000000000000000016 /* Info.plist */,
+                AA0000000000000000000017 /* PrivacyInfo.xcprivacy */,
+                AA0000000000000000000018 /* Assets.xcassets */,
+                57D000000000000000000003 /* sms-soft-chime.wav */,
+                57D000000000000000000004 /* sms-double-chime.wav */,
+                57D000000000000000000011 /* sms-bright-ping.wav */,
+                57D000000000000000000013 /* sms-digital-chime.wav */,
+                57D000000000000000000015 /* sms-echo-chime.wav */,
+                57D000000000000000000017 /* sms-glass-tap.wav */,
+                57D000000000000000000019 /* sms-pluck.wav */,
+                57D00000000000000000001B /* sms-soft-pop.wav */,
+                57D00000000000000000001D /* sms-retro-blip.wav */,
+                57D00000000000000000001F /* sms-bell.wav */,
+                57D000000000000000000021 /* sms-low-bell.wav */,
+                57D000000000000000000023 /* sms-shimmer.wav */,
+                57D000000000000000000025 /* sms-melodic-chime.wav */,
+                57D000000000000000000027 /* sms-sparkle.wav */,
+                57D000000000000000000029 /* sms-digital-pulse.wav */,
+            );
+            path = sbridge;
+            sourceTree = "<group>";
+        };
+        AA0000000000000000000032 /* Products */ = {
+            isa = PBXGroup;
+            children = (AA0000000000000000000010 /* sbridge.app */, AA0000000000000000000075 /* sbridgeWidgets.appex */, AF1100000000000000000009 /* sbridgeAutoFill.appex */, BD5100000000000000000003 /* sbridgeUITests.xctest */,);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        AA000000000000000000007A /* sbridgeWidgets */ = {
+            isa = PBXGroup;
+            children = (
+                AA0000000000000000000076 /* SBridgeWidgets.swift */,
+                AA00000000000000000000A5 /* RelayActivityAttributes.swift */,
+                AA00000000000000000000A6 /* RelayStatusWidget.swift */,
+                AA00000000000000000000A9 /* RelayStatusBadge.swift */,
+                AA00000000000000000000B2 /* SetSBridgeHotspotIntent.swift */,
+                AA0000000000000000000077 /* WidgetDestination.swift */,
+                AA000000000000000000007D /* WidgetConnection.swift */,
+                AA0000000000000000000078 /* Info.plist */,
+                AA0000000000000000000079 /* Localizable.xcstrings */,
+            );
+            path = sbridgeWidgets;
+            sourceTree = "<group>";
+        };
+        AF1100000000000000000012 /* sbridgeAutoFill */ = {
+            isa = PBXGroup;
+            children = (AF1100000000000000000007 /* CredentialProviderViewController.swift */, AF1100000000000000000008 /* Info.plist */,);
+            path = sbridgeAutoFill;
+            sourceTree = "<group>";
+        };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+        BD5100000000000000000005 /* sbridgeUITests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = BD5100000000000000000009;
+            buildPhases = (BD5100000000000000000006 /* Sources */,);
+            buildRules = ();
+            dependencies = (BD5100000000000000000007 /* PBXTargetDependency */,);
+            name = sbridgeUITests;
+            productName = sbridgeUITests;
+            productReference = BD5100000000000000000003 /* sbridgeUITests.xctest */;
+            productType = "com.apple.product-type.bundle.ui-testing";
+        };
+        AA0000000000000000000040 /* sbridge */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = AA0000000000000000000061;
+            buildPhases = (
+                AA0000000000000000000020 /* Sources */,
+                AA0000000000000000000021 /* Frameworks */,
+                AA0000000000000000000022 /* Resources */,
+                AA0000000000000000000080 /* Embed App Extensions */,
+            );
+            buildRules = ();
+            dependencies = (AA0000000000000000000082 /* PBXTargetDependency */, AF110000000000000000000C /* PBXTargetDependency */,);
+            name = sbridge;
+            productName = sbridge;
+            productReference = AA0000000000000000000010 /* sbridge.app */;
+            productType = "com.apple.product-type.application";
+        };
+        AA0000000000000000000081 /* sbridgeWidgets */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = AA0000000000000000000088;
+            buildPhases = (
+                AA0000000000000000000084 /* Sources */,
+                AA0000000000000000000085 /* Resources */,
+            );
+            buildRules = ();
+            dependencies = ();
+            name = sbridgeWidgets;
+            productName = sbridgeWidgets;
+            productReference = AA0000000000000000000075 /* sbridgeWidgets.appex */;
+            productType = "com.apple.product-type.app-extension";
+        };
+        AF110000000000000000000B /* sbridgeAutoFill */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = AF1100000000000000000011;
+            buildPhases = (AF110000000000000000000D /* Sources */, AF110000000000000000000E /* Resources */,);
+            buildRules = ();
+            dependencies = ();
+            name = sbridgeAutoFill;
+            productName = sbridgeAutoFill;
+            productReference = AF1100000000000000000009 /* sbridgeAutoFill.appex */;
+            productType = "com.apple.product-type.app-extension";
+        };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+        AA0000000000000000000041 /* Project object */ = {
+            isa = PBXProject;
+            attributes = {
+                BuildIndependentTargetsInParallel = YES;
+                LastSwiftUpdateCheck = 1600;
+                LastUpgradeCheck = 1600;
+                TargetAttributes = {
+                    BD5100000000000000000005 = {
+                        CreatedOnToolsVersion = 26.0;
+                        TestTargetID = AA0000000000000000000040;
+                    };
+                    AA0000000000000000000040 = {
+                        CreatedOnToolsVersion = 16.0;
+                        SystemCapabilities = {
+                            com.apple.Siri = { enabled = 1; };
+                        };
+                    };
+                };
+            };
+            buildConfigurationList = AA0000000000000000000060;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            hasScannedForEncodings = 0;
+            knownRegions = (en, Base, fa,);
+            mainGroup = AA0000000000000000000030;
+            productRefGroup = AA0000000000000000000032 /* Products */;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (AA0000000000000000000040 /* sbridge */, AA0000000000000000000081 /* sbridgeWidgets */, AF110000000000000000000B /* sbridgeAutoFill */, BD5100000000000000000005 /* sbridgeUITests */,);
+        };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+        AA0000000000000000000085 /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (AA0000000000000000000074 /* Localizable.xcstrings in Resources */,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        AA0000000000000000000022 /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                AA0000000000000000000006 /* PrivacyInfo.xcprivacy in Resources */,
+                0C0D00000000000000000002 /* libopus-license.txt in Resources */,
+                AA0000000000000000000007 /* Assets.xcassets in Resources */,
+                57D000000000000000000001 /* sms-soft-chime.wav in Resources */,
+                57D000000000000000000002 /* sms-double-chime.wav in Resources */,
+                57D000000000000000000010 /* sms-bright-ping.wav in Resources */,
+                57D000000000000000000012 /* sms-digital-chime.wav in Resources */,
+                57D000000000000000000014 /* sms-echo-chime.wav in Resources */,
+                57D000000000000000000016 /* sms-glass-tap.wav in Resources */,
+                57D000000000000000000018 /* sms-pluck.wav in Resources */,
+                57D00000000000000000001A /* sms-soft-pop.wav in Resources */,
+                57D00000000000000000001C /* sms-retro-blip.wav in Resources */,
+                57D00000000000000000001E /* sms-bell.wav in Resources */,
+                57D000000000000000000020 /* sms-low-bell.wav in Resources */,
+                57D000000000000000000022 /* sms-shimmer.wav in Resources */,
+                57D000000000000000000024 /* sms-melodic-chime.wav in Resources */,
+                57D000000000000000000026 /* sms-sparkle.wav in Resources */,
+                57D000000000000000000028 /* sms-digital-pulse.wav in Resources */,
+                AA000000000000000000000E /* Localizable.xcstrings in Resources */,
+                FEA100000000000000000001 /* SenderHealth.xcstrings in Resources */,
+                57D00000000000000000002A /* NotificationSettings.xcstrings in Resources */,
+                AA000000000000000000000F /* InfoPlist.xcstrings in Resources */,
+                AA0000000000000000000092 /* AppShortcuts.strings in Resources */,
+                7C1000000000000000000001 /* AppIntentVocabulary.plist in Resources */,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        AF110000000000000000000E /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (AF1100000000000000000005 /* Localizable.xcstrings in Resources */,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+        BD5100000000000000000006 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (BD5100000000000000000001 /* PairingUITests.swift in Sources */,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        AA0000000000000000000020 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                AA0000000000000000000001 /* SBridgeApp.swift in Sources */,
+                AA0000000000000000000002 /* RelayController.swift in Sources */,
+                AF1100000000000000000001 /* RelayPasscode.swift in Sources */,
+                C72100000000000000000001 /* PhoneToolsView.swift in Sources */,
+                AA0000000000000000000003 /* RelayWire.swift in Sources */,
+                AA0000000000000000000004 /* LocalData.swift in Sources */,
+                AA0000000000000000000005 /* ScannerSheet.swift in Sources */,
+                AA0000000000000000000008 /* CallBridge.swift in Sources */,
+                CA2A00000000000000000001 /* CarPlaySceneDelegate.swift in Sources */,
+                AA00000000000000000000E7 /* DialLink.swift in Sources */,
+                AA0000000000000000000009 /* CallAudio.swift in Sources */,
+                C71000000000000000000001 /* LanAudio.swift in Sources */,
+                C71000000000000000000003 /* LanSmsSync.swift in Sources */,
+                AA000000000000000000000A /* MessagesViews.swift in Sources */,
+                A817B02C12F9434EA37AF605 /* SmsWorkflow.swift in Sources */,
+                C04A00000000000000000011 /* ContactRules.swift in Sources */,
+                C04B99000000000000000011 /* WakeSafety.swift in Sources */,
+                C04A00000000000000000012 /* ContactViews.swift in Sources */,
+                C04A00000000000000000013 /* ContactCopies.swift in Sources */,
+                C04A00000000000000000014 /* ContactHistory.m in Sources */,
+                AA000000000000000000000B /* SharedViews.swift in Sources */,
+                AA000000000000000000000C /* InCallView.swift in Sources */,
+                AA000000000000000000000D /* SBridgeLanguage.swift in Sources */,
+                AA0000000000000000000090 /* SiriShortcuts.swift in Sources */,
+                AA0000000000000000000072 /* WidgetDestination.swift in Sources */,
+                AA00000000000000000000A0 /* RelayActivityAttributes.swift in Sources */,
+                AA00000000000000000000A7 /* RelayStatusBadge.swift in Sources */,
+                AA00000000000000000000B0 /* SetSBridgeHotspotIntent.swift in Sources */,
+                AA000000000000000000007B /* WidgetConnection.swift in Sources */,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        AA0000000000000000000084 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                AA0000000000000000000071 /* SBridgeWidgets.swift in Sources */,
+                AA0000000000000000000073 /* WidgetDestination.swift in Sources */,
+                AA00000000000000000000A1 /* RelayActivityAttributes.swift in Sources */,
+                AA00000000000000000000A2 /* RelayStatusWidget.swift in Sources */,
+                AA00000000000000000000A8 /* RelayStatusBadge.swift in Sources */,
+                AA00000000000000000000B1 /* SetSBridgeHotspotIntent.swift in Sources */,
+                AA000000000000000000007C /* WidgetConnection.swift in Sources */,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        AF110000000000000000000D /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (AF1100000000000000000002 /* RelayPasscode.swift in Sources */, AF1100000000000000000003 /* CredentialProviderViewController.swift in Sources */,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+        BD5100000000000000000007 /* PBXTargetDependency */ = {
+            isa = PBXTargetDependency;
+            target = AA0000000000000000000040 /* sbridge */;
+            targetProxy = BD5100000000000000000008;
+        };
+        AA0000000000000000000082 /* PBXTargetDependency */ = {
+            isa = PBXTargetDependency;
+            target = AA0000000000000000000081 /* sbridgeWidgets */;
+            targetProxy = AA0000000000000000000083;
+        };
+        AF110000000000000000000C /* PBXTargetDependency */ = {
+            isa = PBXTargetDependency;
+            target = AF110000000000000000000B /* sbridgeAutoFill */;
+            targetProxy = AF110000000000000000000A /* PBXContainerItemProxy */;
+        };
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+        AA0000000000000000000093 /* AppShortcuts.strings */ = {
+            isa = PBXVariantGroup;
+            children = (
+                AA00000000000000000000D1 /* en */,
+                AA00000000000000000000D2 /* fa */,
+            );
+            name = AppShortcuts.strings;
+            sourceTree = "<group>";
+        };
+        7C1000000000000000000002 /* AppIntentVocabulary.plist */ = {
+            isa = PBXVariantGroup;
+            children = (
+                7C1000000000000000000003 /* en */,
+                7C1000000000000000000004 /* fa */,
+            );
+            name = AppIntentVocabulary.plist;
+            sourceTree = "<group>";
+        };
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+        BD510000000000000000000A /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER).uitests";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SUPPORTED_PLATFORMS = "iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 1;
+                TEST_TARGET_NAME = sbridge;
+            };
+            name = Debug;
+        };
+        BD510000000000000000000B /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER).uitests";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SUPPORTED_PLATFORMS = "iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 1;
+                TEST_TARGET_NAME = sbridge;
+            };
+            name = Release;
+        };
+        AA0000000000000000000050 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                DEBUG_INFORMATION_FORMAT = dwarf;
+                ENABLE_TESTABILITY = YES;
+                CURRENT_PROJECT_VERSION = 189;
+                SBRIDGE_BUNDLE_IDENTIFIER = app.sbridge.ios;
+                MARKETING_VERSION = 1.0.6;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            };
+            name = Debug;
+        };
+        AA0000000000000000000051 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CLANG_ENABLE_MODULES = YES;
+                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+                CURRENT_PROJECT_VERSION = 189;
+                SBRIDGE_BUNDLE_IDENTIFIER = app.sbridge.ios;
+                MARKETING_VERSION = 1.0.6;
+                SWIFT_COMPILATION_MODE = wholemodule;
+                VALIDATE_PRODUCT = YES;
+            };
+            name = Release;
+        };
+        AA0000000000000000000052 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ASSETCATALOG_COMPILER_APPICON_NAME = SBridgeAppIcon;
+                CODE_SIGN_ENTITLEMENTS = "$(SBRIDGE_CALLING_APP_ENTITLEMENTS)";
+                SBRIDGE_CALLING_APP_ENTITLEMENTS = SBridgeCarPlay.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                ENABLE_PREVIEWS = YES;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = sbridge/Info.plist;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER)";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                HEADER_SEARCH_PATHS = "$(SRCROOT)/Vendor/Opus/include";
+                OTHER_LDFLAGS = ("$(inherited)", "$(SRCROOT)/Vendor/Opus/$(PLATFORM_NAME)/libopus.a");
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) SBRIDGE_LIBOPUS";
+                SWIFT_OBJC_BRIDGING_HEADER = sbridge/ContactHistory.h;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Debug;
+        };
+        AA0000000000000000000053 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ASSETCATALOG_COMPILER_APPICON_NAME = SBridgeAppIcon;
+                CODE_SIGN_ENTITLEMENTS = "$(SBRIDGE_CALLING_APP_ENTITLEMENTS)";
+                SBRIDGE_CALLING_APP_ENTITLEMENTS = SBridgeCarPlay.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = sbridge/Info.plist;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER)";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                HEADER_SEARCH_PATHS = "$(SRCROOT)/Vendor/Opus/include";
+                OTHER_LDFLAGS = ("$(inherited)", "$(SRCROOT)/Vendor/Opus/$(PLATFORM_NAME)/libopus.a");
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) SBRIDGE_LIBOPUS";
+                SWIFT_OBJC_BRIDGING_HEADER = sbridge/ContactHistory.h;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Release;
+        };
+        AA0000000000000000000086 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_ENTITLEMENTS = SBridgeAppGroup.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = sbridgeWidgets/Info.plist;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER).widgets";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) SBRIDGE_WIDGET";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Debug;
+        };
+        AA0000000000000000000087 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_ENTITLEMENTS = SBridgeAppGroup.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = sbridgeWidgets/Info.plist;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER).widgets";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) SBRIDGE_WIDGET";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Release;
+        };
+        AF110000000000000000000F /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_ENTITLEMENTS = SBridgeAutoFill.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = sbridgeAutoFill/Info.plist;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER).autofill";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Debug;
+        };
+        AF1100000000000000000010 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_ENTITLEMENTS = SBridgeAutoFill.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = sbridgeAutoFill/Info.plist;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                PRODUCT_BUNDLE_IDENTIFIER = "$(SBRIDGE_BUNDLE_IDENTIFIER).autofill";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Release;
+        };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+        BD5100000000000000000009 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (BD510000000000000000000A, BD510000000000000000000B,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Debug;
+        };
+        AA0000000000000000000060 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (AA0000000000000000000050, AA0000000000000000000051,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        AA0000000000000000000061 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (AA0000000000000000000052, AA0000000000000000000053,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        AA0000000000000000000088 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (AA0000000000000000000086, AA0000000000000000000087,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        AF1100000000000000000011 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (AF110000000000000000000F, AF1100000000000000000010,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+/* End XCConfigurationList section */
+    };
+    rootObject = AA0000000000000000000041 /* Project object */;
+}
+

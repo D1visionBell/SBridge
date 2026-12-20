@@ -1,0 +1,11 @@
+<resources>
+    <string name="sb_appearance">Appearance</string>
+    <string name="sb_appearance_system">System</string>
+    <string name="sb_appearance_light">Light</string>
+    <string name="sb_appearance_dark">Dark</string>
+    <string-array name="sb_appearance_modes" translatable="false">
+        <item>@string/sb_appearance_system</item>
+        <item>@string/sb_appearance_light</item>
+        <item>@string/sb_appearance_dark</item>
+    </string-array>
+</resources>

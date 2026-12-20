@@ -1,0 +1,21 @@
+<resources>
+    <string name="contact_photo_choose">انتخاب عکس</string>
+    <string name="contact_photo_remove">حذف عکس</string>
+    <string name="contact_photo_error">این عکس خوانده نشد. عکس دیگری انتخاب کنید.</string>
+    <string name="health_channel">هشدارهای فرستنده</string>
+    <string name="health_low">شارژ گوشی فرستنده به %1$d٪ رسیده است.</string>
+    <string name="health_lost">دو دقیقه است که ارتباط با فرستنده قطع شده. بلوتوث و فاصلهٔ دو گوشی را بررسی کنید.</string>
+    <string name="guide_device">%1$s · اندروید %2$s</string>
+    <string name="guide_notifications">برای دیدن وضعیت اتصال روی صفحهٔ قفل، اعلان‌ها را مجاز کنید.</string>
+    <string name="guide_calls">برای تماس، هشدار و کنترل تماس را در بالا فعال کنید. اگر فقط پیامک می‌خواهید لازم نیست.</string>
+    <string name="guide_ready">مجوزهای تماس و تنظیمات پس‌زمینه آماده‌اند.</string>
+    <string name="guide_samsung">در سامسونگ، باتری را در اطلاعات برنامه باز کنید. در صورت وجود، بدون محدودیت را انتخاب کنید و SBridge را از برنامه‌های خواب خارج کنید.</string>
+    <string name="guide_huawei">در تنظیمات باتری، اجرای برنامه را بررسی کنید. شروع خودکار و فعالیت پس‌زمینهٔ SBridge را مجاز کنید.</string>
+    <string name="guide_background">در اطلاعات برنامه، مصرف باتری را بررسی کنید و در صورت وجود، فعالیت پس‌زمینه و شروع خودکار را مجاز کنید.</string>
+    <string name="contact_photo_sharing">عکس کوچک مخاطب هم منتقل می‌شود. برای تغییر عکس، ویرایش مخاطبان را فعال کنید.</string>
+    <string name="guide_normal">صدا را روی خودکار بگذارید. در این نسخه از مسیر عادی تماس استفاده می‌شود. در یک تماس واقعی هر دو جهت صدا را بررسی کنید.</string>
+    <string name="guide_live_check">این گوشی مسیر صدا را هنگام تماس فعال بررسی می‌کند. پس از راه‌اندازی، با یک تماس واقعی نتیجه را بررسی کنید.</string>
+    <string name="guide_two_way">تا پایان بررسی هر دو جهت صدا تماس را باز نگه دارید. اگر طرف مقابل صدایتان را نمی‌شنود، اجازه دهید آزمون بعدی کامل شود.</string>
+    <string name="guide_a17">برای آزمون اول گیرنده را نزدیک نگه دارید. پس از اتصال، صفحهٔ فرستنده را خاموش کنید و برای بررسی پایداری بلوتوث یک تماس بگیرید.</string>
+    <string name="guide_sync">در این نسخه ممکن است همگام‌سازی هنگام تماس متوقف شود. پس از پایان تماس آزمایشی، ادامهٔ همگام‌سازی را بررسی کنید.</string>
+</resources>

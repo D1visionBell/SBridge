@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sb_link_check_testing">Testing: %1$s</string>
+    <string name="sb_link_check_attempt">Attempt %1$d · %2$s: %3$s (%4$d ms)</string>
+    <string name="sb_link_check_ready">Phone settings</string>
+    <string name="sb_link_check_discovery">Bluetooth discovery</string>
+    <string name="sb_link_check_gatt">Bluetooth connection</string>
+    <string name="sb_link_check_services">Bluetooth service</string>
+    <string name="sb_link_check_auth">Secure pairing</string>
+    <string name="sb_link_check_round_trip">Test message</string>
+    <string name="sb_link_check_bluetooth_off">Bluetooth is off</string>
+    <string name="sb_link_check_permission">Bluetooth permission is missing</string>
+    <string name="sb_link_check_not_paired">No phone is paired</string>
+    <string name="sb_link_check_paused">The connection is paused</string>
+    <string name="sb_link_check_relay_off">The relay service is stopped</string>
+    <string name="sb_link_check_location">Location is off</string>
+    <string name="sb_link_check_scan_failed">Bluetooth discovery failed</string>
+    <string name="sb_link_check_gatt_failed">Bluetooth could not connect</string>
+    <string name="sb_link_check_services_failed">The Bluetooth service did not respond</string>
+    <string name="sb_link_check_auth_failed">Secure pairing failed</string>
+    <string name="sb_link_check_link_lost">The Bluetooth link dropped</string>
+    <string name="sb_link_check_timeout">Timed out</string>
+    <string name="sb_link_check_send_failed">The test message could not be sent</string>
+    <string name="sb_link_check_rtt">Test message round trip · %1$d ms</string>
+    <string name="sb_link_check_resent">Reply after retry · %1$d ms from first send</string>
+    <string name="sb_link_check_allow">Check Bluetooth permissions in Android settings. On older phones check Location access too.</string>
+    <string name="sb_link_check_pair">Check that both apps show the intended paired phone.</string>
+    <string name="sb_link_check_restricted">Android restricts background activity. Keep both apps open and retry.</string>
+    <string name="sb_link_check_reply">Open the app on the other phone and repeat the message test.</string>
+    <string name="sb_link_check_near">Bring the phones closer and retry with both apps open.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app ships English and Persian only (localeFilters), so these strings have no other translations. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="s_nearby_rationale_title">Allow Nearby devices</string>
+    <string name="s_nearby_rationale">Nearby devices lets this phone find and connect to your receiving phone over Bluetooth. Without it, the phones can’t pair or reconnect.</string>
+    <string name="s_not_now">Not now</string>
+    <string name="s_allow_permission">Allow</string>
+    <string name="s_call_alerts_title">Show incoming calls</string>
+    <string name="s_call_notifications_needed">As your phone app, this app needs notifications to show incoming and ongoing calls. Turn on notifications in Settings.</string>
+    <string name="s_full_screen_calls_needed">To show incoming calls on the lock screen and over other apps, allow full-screen notifications for this app in Settings.</string>
+    <string name="s_call_alerts_needed">Allow notifications and full-screen calls</string>
+    <string name="s_toggle_on">On</string>
+    <string name="s_toggle_off">Off</string>
+    <string name="s_relay_resume_notice">Open the app to resume relaying.</string>
+    <string name="s_relay_resume_channel">Relay interruptions</string>
+    <string name="s_pause_device">Pause</string>
+    <string name="s_resume_device">Resume</string>
+    <string name="s_pause_device_detail">Pause keeps this device paired but stops relaying to it and reconnecting until you resume.</string>
+    <string name="s_resume_device_detail">Paused. Calls and messages aren’t relayed to this device until you resume it.</string>
+    <string name="s_permission_tap_to_allow">Needs permission – tap to allow</string>
+    <string name="s_audio_recommended">Recommended</string>
+    <string name="s_expanded">Expanded</string>
+    <string name="s_collapsed">Collapsed</string>
+    <string name="s_step_of">Step %1$d of %2$d</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="r_calibration_listen">Listen now. Ask the person on the third phone to speak.</string>
+    <string name="r_calibration_speak">Speak into this phone now. Pause between sentences, then ask the other person to reply.</string>
+    <string name="r_calibration_done">Call audio setup passed. You can hang up.</string>
+    <string name="r_calibration_digital">Testing audio automatically. No speaking needed.</string>
+    <string name="r_number_listen">Listen to the caller. Enter the two digits they repeat on the call keypad.</string>
+    <string name="r_number_keypad">Enter the two digits you heard</string>
+</resources>

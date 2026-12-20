@@ -1,0 +1,399 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Data On": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "داده روشن" } }
+      }
+    },
+    "Data Off": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "داده خاموش" } }
+      }
+    },
+    "Open SBridge": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "باز کردن ایزی‌کال" } }
+      }
+    },
+    "See SBridge status and open Calls or Messages.": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت ایزی‌کال را ببینید و تماس‌ها یا پیام‌ها را باز کنید." } }
+      }
+    },
+    "Mobile data": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "اینترنت سیم‌کارت" } }
+      }
+    },
+    "Call": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "تماس" } }
+      }
+    },
+    "Message": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "پیام" } }
+      }
+    },
+    "Incoming": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "ورودی" } }
+      }
+    },
+    "Outgoing": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "خروجی" } }
+      }
+    },
+    "Declined": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "ردشده" } }
+      }
+    },
+    "Missed": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "بی‌پاسخ" } }
+      }
+    },
+    "Call audio over Wi-Fi": {
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "صدای تماس از طریق Wi-Fi" } } }
+    },
+    "Call audio over Bluetooth": {
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "صدای تماس از طریق بلوتوث" } } }
+    },
+    "Recent activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "فعالیت اخیر" } }
+      }
+    },
+    "Latest": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "تازه‌ترین" } }
+      }
+    },
+    "Second most recent": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "دومین مورد اخیر" } }
+      }
+    },
+    "Third most recent": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "سومین مورد اخیر" } }
+      }
+    },
+    "Fourth most recent": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "چهارمین مورد اخیر" } }
+      }
+    },
+    "Fifth most recent": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "پنجمین مورد اخیر" } }
+      }
+    },
+    "Small Widget": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "ویجت کوچک" } }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت" } }
+      }
+    },
+    "New Calls": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "تماس‌های جدید" } }
+      }
+    },
+    "Unread Messages": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "پیام‌های خوانده‌نشده" } }
+      }
+    },
+    "Android Cellular Signal": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "آنتن سیم‌کارت اندروید" } }
+      }
+    },
+    "Phone Tools": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابزارهای گوشی"
+          }
+        }
+      }
+    },
+    "Enable Internet": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روشن کردن اینترنت"
+          }
+        }
+      }
+    },
+    "Mobile network": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شبکهٔ موبایل"
+          }
+        }
+      }
+    },
+    "Bluetooth tethering": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک اینترنت بلوتوث"
+          }
+        }
+      }
+    },
+    "Airplane mode": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت هواپیما"
+          }
+        }
+      }
+    },
+    "Find phone": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیدا کردن گوشی"
+          }
+        }
+      }
+    },
+    "Ringer mode": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت زنگ"
+          }
+        }
+      }
+    },
+    "Carrier code (USSD)": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کد اپراتور (USSD)"
+          }
+        }
+      }
+    },
+    "Open Phone Tools": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن ابزارهای گوشی"
+          }
+        }
+      }
+    },
+    "Phone tool": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابزار گوشی"
+          }
+        }
+      }
+    },
+    "SBridge Hotspot": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات ایزی‌کال" } }
+      }
+    },
+    "Status Unavailable": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت در دسترس نیست" } }
+      }
+    },
+    "See Android connection, hotspot and battery status, and open Calls or Messages.": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت اتصال، هات‌اسپات و باتری اندروید را ببینید و تماس‌ها یا پیام‌ها را باز کنید." } }
+      }
+    },
+    "Turn the paired Android hotspot on or off.": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات گوشی اندرویدیِ جفت‌شده را روشن یا خاموش کنید." } }
+      }
+    },
+    "Open SBridge and try again.": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "ایزی‌کال را باز کنید و دوباره تلاش کنید." } }
+      }
+    },
+    "Hotspot On": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات روشن است" } }
+      }
+    },
+    "Hotspot Off": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات خاموش است" } }
+      }
+    },
+    "Hotspot Unavailable": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت هات‌اسپات در دسترس نیست" } }
+      }
+    },
+    "Hotspot": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات" } }
+      }
+    },
+    "Android Battery": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "باتری اندروید" } }
+      }
+    },
+    "Internet": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "اینترنت" } }
+      }
+    },
+    "iPhone Bluetooth": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "بلوتوث آیفون" } }
+      }
+    },
+    "On": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "روشن" } }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "خاموش" } }
+      }
+    },
+    "Unavailable": {
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "در دسترس نیست" } }
+      }
+    },
+    "Calls": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌ها"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "وصل است" } }
+      }
+    },
+    "Disconnected": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": { "stringUnit": { "state": "translated", "value": "قطع است" } }
+      }
+    },
+    "Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌ها"
+          }
+        }
+      }
+    },
+    "Calls & Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌ها و پیام‌ها"
+          }
+        }
+      }
+    },
+    "Open SBridge’s call history or the iPhone’s Messages app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریخچهٔ تماس‌ها را در ایزی‌کال یا برنامهٔ پیام‌های آیفون را باز کنید."
+          }
+        }
+      }
+    },
+    "Connected via Wi-Fi": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل از طریق وای‌فای"
+          }
+        }
+      }
+    },
+    "Connected via Bluetooth": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل از طریق بلوتوث"
+          }
+        }
+      }
+    },
+    "Sending Phone Wi-Fi": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وای‌فای گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

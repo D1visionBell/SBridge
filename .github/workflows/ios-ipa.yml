@@ -1,0 +1,320 @@
+name: SBridge iOS IPA
+
+# Personal-fork CI: unsigned IPA for sideload re-signing (AltStore/SideStore/
+# Sideloadly etc. sign it with your Apple ID at install time).
+#
+# Entitlements caveat: this build is unsigned (CODE_SIGNING_ALLOWED=NO), so
+# NO entitlements are embedded in the IPA, whatever variant is chosen. The
+# entitlements the installed app actually gets are decided at re-sign /
+# sideload time, from the provisioning profile the sideload tool creates
+# (and your Apple ID tier) — CarPlay / default-calling / messaging may or
+# may not survive that, independently of this workflow. The variant input
+# only selects which .entitlements file is recorded in the job summary and
+# copied into the artifact (for sideload tools that accept one, and so a
+# future signed build uses the intended file). Default is carplay
+# (SBridgeCarPlay.entitlements, the project default); the
+# restricted-entitlement-free variants are explicit manual-run choices only.
+#
+# Runner: macos-15 with the newest Xcode installed on the image selected
+# explicitly (upstream used a custom xcode-27 label that does not exist on
+# standard GitHub-hosted runners). If the code needs a newer Xcode than the
+# image provides, bump the runner label (e.g. macos-26) — the "Select Xcode"
+# step prints what was found.
+
+on:
+  pull_request:
+    paths: ['ios/**', 'tests/**', '.github/workflows/ios-ipa.yml']
+  push:
+    branches: [main]
+    paths: ['ios/**', 'tests/**', '.github/workflows/ios-ipa.yml']
+  workflow_dispatch:
+    inputs:
+      entitlements:
+        description: Requested entitlements file, shipped in artifact (unsigned IPA embeds none; re-sign/sideload decides actual entitlements)
+        type: choice
+        options:
+          - carplay
+          - default-calling
+          - minimal
+        default: carplay
+      provenance:
+        description: Attest the unsigned IPA from the default branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One run per ref at a time: a newer push cancels the older run instead of
+# racing it for the same artifact name. Manual runs get their own group per
+# entitlements variant so a variant build never cancels the default build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.entitlements || 'push' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned SBridge IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+    outputs:
+      artifact-name: ${{ steps.package.outputs.artifact-name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          set -eu
+          xcode="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$xcode" ]; then
+            echo "::error::No Xcode found under /Applications on this runner image."
+            exit 1
+          fi
+          echo "Selecting $xcode"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Verify the Swift relay protocol
+        run: |
+          xcrun --sdk macosx swiftc ios/sbridge/RelayWire.swift ios/sbridge/LocalData.swift ios/sbridge/DialLink.swift ios/sbridge/SmsWorkflow.swift ios/sbridge/RelayPasscode.swift ios/Checks/WireCheck.swift -o "$RUNNER_TEMP/sbridge-wire-check"
+          "$RUNNER_TEMP/sbridge-wire-check" tests/protocol-v1.json tests/protocol-scenario.json
+
+      - name: Verify call playback buffering
+        run: |
+          xcrun --sdk macosx swiftc ios/sbridge/RelayWire.swift ios/sbridge/CallAudio.swift ios/Checks/AudioJitterCheck.swift -o "$RUNNER_TEMP/sbridge-audio-check"
+          "$RUNNER_TEMP/sbridge-audio-check"
+
+      - name: Verify contact-copy rules
+        run: |
+          xcrun --sdk macosx swiftc ios/sbridge/ContactRules.swift tests/contact-rules.swift -o "$RUNNER_TEMP/sbridge-contact-check"
+          "$RUNNER_TEMP/sbridge-contact-check"
+
+      # tests/wake-safety.swift now covers RecentAudioKeys only (the VoIP-push
+      # wake decision was deleted with the push server).
+      - name: Verify recent-audio replay keys
+        run: |
+          xcrun --sdk macosx swiftc ios/sbridge/WakeSafety.swift tests/wake-safety.swift -o "$RUNNER_TEMP/sbridge-replay-check"
+          "$RUNNER_TEMP/sbridge-replay-check"
+
+      - name: Verify CallKit routing
+        run: xcrun swift ios/Checks/CallRoutingCheck.swift
+
+      - name: Verify default calling, messaging and CarPlay entitlements
+        run: |
+          xcrun --sdk macosx swiftc ios/sbridge/DialLink.swift ios/Checks/DialLinkCheck.swift -o "$RUNNER_TEMP/sbridge-link-check"
+          "$RUNNER_TEMP/sbridge-link-check"
+          python3 - <<'PY'
+          import plistlib
+          def load(name):
+              with open(f"ios/{name}", "rb") as file:
+                  return plistlib.load(file)
+          carplay = load("SBridgeCarPlay.entitlements")
+          default_calling = load("SBridgeDefaultCalling.entitlements")
+          minimal = load("SBridge.entitlements")
+          widget = load("SBridgeAppGroup.entitlements")
+          autofill = load("SBridgeAutoFill.entitlements")
+          # Default (CarPlay) variant keeps the restricted entitlements upstream shipped.
+          assert carplay["com.apple.developer.carplay-communication"] is True
+          for capability in ("calling-app", "messaging-app"):
+              key = "com.apple.developer." + capability
+              assert carplay[key] is True and default_calling[key] is True, key
+              assert key not in minimal and key not in widget, key
+          assert "com.apple.developer.carplay-communication" not in default_calling
+          assert "com.apple.developer.carplay-communication" not in minimal
+          group = "com.apple.security.application-groups"
+          expected = ["group.$(SBRIDGE_BUNDLE_IDENTIFIER)"]
+          assert carplay[group] == default_calling[group] == minimal[group] == widget[group] == autofill[group] == expected
+          provider = "com.apple.developer.authentication-services.autofill-credential-provider"
+          assert carplay[provider] is minimal[provider] is autofill[provider] is True and provider not in widget
+          assert carplay["com.apple.developer.siri"] is True
+          # No push / App Attest anywhere: SBridge has no server.
+          for name, ents in [("carplay", carplay), ("default-calling", default_calling),
+                             ("minimal", minimal), ("widget", widget), ("autofill", autofill)]:
+              assert "aps-environment" not in ents, name
+              assert "com.apple.developer.devicecheck.appattest-environment" not in ents, name
+          PY
+
+      - name: Verify Live Activity state
+        run: |
+          xcrun --sdk macosx swiftc ios/sbridgeWidgets/RelayActivityAttributes.swift ios/sbridgeWidgets/WidgetConnection.swift ios/Checks/LiveStatusCheck.swift -o "$RUNNER_TEMP/sbridge-status-check"
+          "$RUNNER_TEMP/sbridge-status-check"
+
+      - name: Build for a physical iPhone or iPad
+        env:
+          ENTITLEMENTS_VARIANT: ${{ inputs.entitlements }}
+        run: |
+          set -eu
+          case "$ENTITLEMENTS_VARIANT" in
+            default-calling) entitlements="SBridgeDefaultCalling.entitlements" ;;
+            minimal) entitlements="SBridge.entitlements" ;;
+            *) entitlements="SBridgeCarPlay.entitlements" ;;
+          esac
+          echo "Requested entitlements file: $entitlements (not embedded: unsigned build; re-sign/sideload decides actual entitlements)"
+          echo "SBRIDGE_ENTITLEMENTS=$entitlements" >> "$GITHUB_ENV"
+          # Target/scheme/product names are sbridge;
+          # display name and bundle ID are SBridge / app.sbridge.ios.
+          xcodebuild -project ios/sbridge.xcodeproj -scheme sbridge -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/sbridgeBuild" \
+            CODE_SIGNING_ALLOWED=NO \
+            SBRIDGE_CALLING_APP_ENTITLEMENTS="$entitlements" build
+
+      - name: Verify the iOS SDK and localized Siri examples
+        run: |
+          app="$RUNNER_TEMP/sbridgeBuild/Build/Products/Release-iphoneos/sbridge.app"
+          sdk="$(plutil -extract DTSDKName raw "$app/Info.plist")"
+          echo "Built with SDK $sdk"
+          test -z "$(find "$app" -type d -name '*.lproj' ! -name en.lproj ! -name fa.lproj ! -name Base.lproj -print)"
+          for language in en fa; do
+            vocabulary="$app/$language.lproj/AppIntentVocabulary.plist"
+            test "$(plutil -extract IntentPhrases.0.IntentName raw "$vocabulary")" = INStartCallIntent
+            example="$(plutil -extract IntentPhrases.0.IntentExamples.0 raw "$vocabulary")"
+            test -n "$example"
+          done
+
+      - name: Package and check the unsigned IPA
+        id: package
+        run: |
+          set -eu
+          app="$RUNNER_TEMP/sbridgeBuild/Build/Products/Release-iphoneos/sbridge.app"
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = SBridge
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = app.sbridge.ios
+          # Icon asset name is an internal name kept from upstream.
+          test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = SBridgeAppIcon
+          test "$(plutil -extract CFBundleURLTypes.0.CFBundleURLSchemes.0 raw "$app/Info.plist")" = app.sbridge.ios.widget
+          test "$(plutil -extract CFBundleURLTypes.1.CFBundleURLSchemes.0 raw "$app/Info.plist")" = im
+          test "$(plutil -extract INIntentsSupported.0 raw "$app/Info.plist")" = INStartCallIntent
+          test "$(plutil -extract INIntentsRestrictedWhileLocked.0 raw "$app/Info.plist")" = INStartCallIntent
+          test -n "$(plutil -extract NSSiriUsageDescription raw "$app/Info.plist")"
+          test "$(plutil -extract NSSupportsLiveActivities raw "$app/Info.plist")" = true
+          test "$(plutil -extract ITSAppUsesNonExemptEncryption raw "$app/Info.plist")" = false
+          siri_metadata="$app/Metadata.appintents/extract.actionsdata"
+          test -s "$siri_metadata"
+          grep -aFq 'CallThroughAndroidIntent' "$siri_metadata"
+          grep -aFq 'SendAndroidSMSIntent' "$siri_metadata"
+          # Intent type name is baked into App Intents metadata; kept from upstream.
+          grep -aFq 'SetSBridgeHotspotIntent' "$siri_metadata"
+          xcrun lipo "$app/sbridge" -verify_arch arm64
+          widget="$app/PlugIns/sbridgeWidgets.appex"
+          autofill="$app/PlugIns/sbridgeAutoFill.appex"
+          for bundle in "$app" "$widget" "$autofill"; do
+            test "$(plutil -extract MinimumOSVersion raw "$bundle/Info.plist")" = 16.0
+            test "$(plutil -extract UIDeviceFamily.0 raw "$bundle/Info.plist")" = 1
+            test "$(plutil -extract UIDeviceFamily.1 raw "$bundle/Info.plist")" = 2
+            test ! -e "$bundle/embedded.mobileprovision"
+            test ! -e "$bundle/_CodeSignature"
+            executable="$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")"
+            if codesign --display "$bundle/$executable" 2>/dev/null; then
+              codesign --remove-signature "$bundle/$executable"
+            fi
+          done
+          test "$(plutil -extract CFBundleDisplayName raw "$widget/Info.plist")" = SBridge
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Info.plist")" = com.apple.widgetkit-extension
+          test "$(plutil -extract CFBundleIdentifier raw "$widget/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").widgets"
+          test "$(plutil -extract SBridgeWidgetGroup raw "$widget/Info.plist")" = "group.$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"
+          test "$(plutil -extract SBridgeWidgetGroup raw "$app/Info.plist")" = "$(plutil -extract SBridgeWidgetGroup raw "$widget/Info.plist")"
+          test "$(plutil -extract CFBundleShortVersionString raw "$widget/Info.plist")" = "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
+          test "$(plutil -extract CFBundleVersion raw "$widget/Info.plist")" = "$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
+          xcrun lipo "$widget/sbridgeWidgets" -verify_arch arm64
+          grep -aFq 'SetSBridgeHotspotIntent' "$widget/Metadata.appintents/extract.actionsdata"
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$autofill/Info.plist")" = com.apple.authentication-services-credential-provider-ui
+          test "$(plutil -extract NSExtension.NSExtensionAttributes.ASCredentialProviderExtensionCapabilities.ProvidesOneTimeCodes raw "$autofill/Info.plist")" = true
+          test "$(plutil -extract CFBundleIdentifier raw "$autofill/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").autofill"
+          test "$(plutil -extract SBridgeWidgetGroup raw "$autofill/Info.plist")" = "$(plutil -extract SBridgeWidgetGroup raw "$app/Info.plist")"
+          test "$(plutil -extract CFBundleVersion raw "$autofill/Info.plist")" = "$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
+          xcrun lipo "$autofill/sbridgeAutoFill" -verify_arch arm64
+          package="$(mktemp -d)"
+          mkdir "$package/Payload"
+          ditto "$app" "$package/Payload/sbridge.app"
+          mkdir "$RUNNER_TEMP/sbridge-sideload"
+          version="$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
+          build="$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
+          case "$SBRIDGE_ENTITLEMENTS" in
+            SBridgeDefaultCalling.entitlements) suffix="-default-calling" ;;
+            SBridge.entitlements) suffix="-minimal" ;;
+            *) suffix="" ;;
+          esac
+          ipa="sbridge-$version-$build$suffix-unsigned.ipa"
+          cd "$RUNNER_TEMP/sbridge-sideload"
+          ditto -c -k --norsrc --keepParent "$package/Payload" "$ipa"
+          unzip -tqq "$ipa"
+          # Ship the requested entitlements file alongside the IPA for
+          # sideload tools that accept one; it is NOT embedded in the IPA.
+          cp "$GITHUB_WORKSPACE/ios/$SBRIDGE_ENTITLEMENTS" .
+          shasum -a 256 "$ipa" "$SBRIDGE_ENTITLEMENTS" > SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+          echo "artifact-name=sbridge-unsigned-ipa" >> "$GITHUB_OUTPUT"
+          {
+            echo "## SBridge iOS unsigned IPA"
+            echo ""
+            echo "- File: \`$ipa\` (bundle \`app.sbridge.ios\`, display name SBridge)"
+            echo "- Requested entitlements file: \`$SBRIDGE_ENTITLEMENTS\` (copied into"
+            echo "  this artifact, next to the IPA)"
+            if [ -z "$suffix" ]; then
+              echo "- This is the default (CarPlay) variant selection."
+            else
+              echo "- This is an explicitly requested variant selection without some"
+              echo "  restricted entitlements; carplay is the normal default."
+            fi
+            echo "- The IPA is unsigned and embeds NO entitlements: your sideload tool"
+            echo "  re-signs it with your Apple ID at install time, and the entitlements"
+            echo "  the installed app actually gets (CarPlay, default calling/messaging,"
+            echo "  App Group, AutoFill) are decided then, by the provisioning profile"
+            echo "  the tool creates and your Apple ID tier — not by this workflow or"
+            echo "  the variant above. If CarPlay/default-app roles are missing after"
+            echo "  install, that is a re-signing outcome, not a CI build difference."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.package.outputs.artifact-name != ''
+        with:
+          name: ${{ steps.package.outputs.artifact-name }}
+          path: ${{ runner.temp }}/sbridge-sideload/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Test pairing on an iPhone simulator
+        timeout-minutes: 30
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          versions = {key: tuple(map(int, match[1].split("-"))) for key in runtimes
+                      if (match := re.search(r"\.iOS-(\d+(?:-\d+)*)", key))}
+          print(next(device["udid"] for key in sorted(versions, key=versions.get, reverse=True)
+                     for device in runtimes[key]
+                     if device["name"].startswith("iPhone") and device["isAvailable"]))
+          ')
+          test -n "$udid"
+          # The retained-history tests use the simulator's Keychain.
+          xcodebuild -project ios/sbridge.xcodeproj -scheme sbridge -destination "id=$udid" \
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone-ui.xcresult" \
+            CODE_SIGN_IDENTITY=- test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: iphone-ui-results
+          path: ${{ runner.temp }}/iphone-ui.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+  attest:
+    name: Attest the unsigned IPA
+    if: github.event_name == 'workflow_dispatch' && inputs.provenance && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbridge-unsigned-ipa
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: '*-unsigned.ipa'

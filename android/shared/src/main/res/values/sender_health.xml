@@ -1,0 +1,21 @@
+<resources>
+    <string name="contact_photo_choose">Choose Photo</string>
+    <string name="contact_photo_remove">Remove Photo</string>
+    <string name="contact_photo_error">Could not read this photo. Try another one.</string>
+    <string name="health_channel">Sender alerts</string>
+    <string name="health_low">Sender battery is at %1$d%%.</string>
+    <string name="health_lost">Sender has been disconnected for two minutes. Check Bluetooth and the distance between phones.</string>
+    <string name="guide_device">%1$s · Android %2$s</string>
+    <string name="guide_notifications">Allow notifications to see the connection status while the screen is locked.</string>
+    <string name="guide_calls">For calls, enable call alerts and call control above. You can skip this for messages only.</string>
+    <string name="guide_ready">Call permissions and background settings are ready.</string>
+    <string name="guide_samsung">On Samsung, check Battery in App info. Choose Unrestricted if available and keep SBridge out of sleeping apps.</string>
+    <string name="guide_huawei">Check App launch under Battery. Allow auto-launch and background activity for SBridge.</string>
+    <string name="guide_background">Check battery usage in App info and allow background activity and auto-start if available.</string>
+    <string name="contact_photo_sharing">Includes small contact photos. Editing photos requires contact edits to be enabled.</string>
+    <string name="guide_normal">Keep audio on Automatic. This software version uses the normal call route. Verify both directions on a real call.</string>
+    <string name="guide_live_check">This phone checks call audio during an active call. Finish setup and place a test call before judging the result.</string>
+    <string name="guide_two_way">Keep the test call open while SBridge checks both directions. If the other person cannot hear you, let the next audio test finish.</string>
+    <string name="guide_a17">For the first test, keep the receiver nearby. Once connected, place a call with the Sender screen off to check Bluetooth stability.</string>
+    <string name="guide_sync">Sync may pause during a call on this software version. Check that it resumes after the test call.</string>
+</resources>

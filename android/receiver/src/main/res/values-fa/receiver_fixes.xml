@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_bt_audio_setup_timeout">راه‌اندازی صدای بلوتوث بیش از حد طول کشید. در حال اتصال دوباره…</string>
+    <string name="r_sync_latest">در حال همگام‌سازی آخرین تغییرات…</string>
+    <string name="r_sharing_save_failed">تغییر اشتراک‌گذاری روی این گوشی ذخیره نشد.</string>
+    <string name="r_sms_request_save_failed">درخواست این پیامک روی این گوشی ذخیره نشد.</string>
+    <string name="r_sms_not_sent">ارسال نشد – دوباره تلاش کنید</string>
+    <string name="r_call_other_device">این تماس روی دستگاه دیگری در حال انجام است.</string>
+    <string name="r_call_unavailable_here">این تماس روی گوشی فرستنده در دسترس نیست.</string>
+    <string name="r_call_end_on_sender">این تماس را روی گوشی فرستنده پایان دهید.</string>
+    <string name="r_call_use_ussd">برای ارسال این کد از «کد اپراتور (USSD)» در ابزارهای گوشی استفاده کنید.</string>
+    <string name="r_decline_sms_failed">گوشی فرستنده نتوانست تماس را با پیامک رد کند.</string>
+    <string name="r_decline_sms_invalid">گوشی فرستنده نتوانست تماس‌گیرنده یا سیم‌کارت او را شناسایی کند، یا پیام بیش از حد طولانی است.</string>
+    <string name="r_decline_sms_gone">این تماس دیگر برای رد کردن با پیامک در دسترس نیست.</string>
+    <string name="r_decline_sms_unconfirmed">گوشی فرستنده نتوانست رد شدن تماس را تأیید کند. پاسخی ارسال نشد.</string>
+    <string name="r_audio_calibration_timeout">زمان تنظیم صدا به پایان رسید.</string>
+    <string name="r_audio_40ms_unsupported">صدای ۴۰ میلی‌ثانیه‌ای به گوشی گیرندهٔ سازگار و اتصال بلوتوث سازگار نیاز دارد.</string>
+    <string name="r_audio_coc_unavailable">صدای L2CAP در دسترس نیست. اتصال دیگری برای صدای تماس انتخاب کنید یا صدای تماس را به گوشی فرستنده منتقل کنید.</string>
+    <string name="r_audio_wifi_unavailable">صدای تماس از طریق وای‌فای در دسترس نیست. بررسی کنید هر دو گوشی به یک شبکه وصل باشند یا اتصال دیگری برای صدای تماس انتخاب کنید.</string>
+    <string name="r_sender_message">گوشی فرستنده: %1$s</string>
+    <string name="sms_bubble_sent">ارسال‌شده، %1$s، %2$s</string>
+    <string name="sms_bubble_received">دریافت‌شده، %1$s، %2$s</string>
+    <string name="sms_bubble_selected">انتخاب شده</string>
+    <string name="sms_bubble_not_selected">انتخاب نشده</string>
+    <string name="r_sync_retry">تلاش دوباره</string>
+    <string name="r_sync_last">آخرین همگام‌سازی %1$s</string>
+    <string name="r_sync_failed_short">همگام‌سازی ناموفق بود.</string>
+    <string name="r_call_answered_elsewhere">در دستگاه دیگری پاسخ داده شد</string>
+    <string name="r_call_screen_ended">تماس پایان یافت</string>
+</resources>

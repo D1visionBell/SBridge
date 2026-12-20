@@ -1,0 +1,41 @@
+SBridge — personal fork notices and attribution
+================================================
+
+SBridge is a personal, local-only fork of EZcall. It is not affiliated with
+or endorsed by the EZcall project or its authors, and it does not use any
+EZcall server: the internet relay/signaling, VoIP push wake-up, diagnostic
+report upload, and in-app update check were removed. Pairing, calls, SMS and
+sync run over Bluetooth LE and the local Wi-Fi network only.
+
+EZcall (upstream)
+-----------------
+Copyright (c) 2026 ezcall contributors
+
+The original EZcall code in this repository is used under the MIT License;
+the full license text is in LICENSE and must be kept with any copy or
+substantial portion of the software. Upstream project: EZcall by ehsatn
+(https://github.com/ehsatn/EZcall) — named here for attribution only; SBridge
+builds do not contact that repository or any vendor host at runtime.
+
+Tether-derived code
+-------------------
+Copyright (c) 2026 The Tether authors
+
+The following SBridge components are adapted from Tether under the MIT
+License (permission notice as in LICENSE, with the copyright line above):
+
+- android/app/src/main/java/app/sbridge/android/EchoGate.kt — adapted from
+  Tether's EchoGate (level-correlation echo gate); see the file header for
+  the changes made.
+- The Samsung-Exynos vendor handset-key handling in CallAudioServer.kt
+  (l_voice_rx_control_mode / l_voice_tx_control_mode, crash-marker restore),
+  modeled on Tether's localCallAudio/VendorKeys; see the comment at
+  setVendorKeys.
+- The Samsung/Qualcomm SoC gating in CallAudio.kt, modeled on Tether's
+  pickSilence; see the comments there.
+
+Other third-party components
+----------------------------
+See THIRD_PARTY.md for the remaining dependencies and their licenses
+(libopus, Vazirmatn, Material Components, AndroidX, ZXing, LibADB, Shizuku,
+Conscrypt, Bouncy Castle, Vosk/JNA, Gradle Wrapper, alert sounds).

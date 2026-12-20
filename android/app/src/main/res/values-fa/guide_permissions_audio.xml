@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_setup_device_permissions">دسترسی‌های دستگاه</string>
+    <string name="s_sharing_permissions">اعمال همهٔ دسترسی‌ها</string>
+    <string name="s_guide_audio_test_retry">تست دوباره</string>
+</resources>

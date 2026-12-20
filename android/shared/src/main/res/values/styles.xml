@@ -1,0 +1,52 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.sbridge" parent="Theme.sbridge.FontBase">
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.sbridge.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.sbridge.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.sbridge.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.sbridge.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.sbridge.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.sbridge.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.sbridge.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.sbridge.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.sbridge.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.sbridge.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.sbridge.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.sbridge.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.sbridge.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.sbridge.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.sbridge.LabelSmall</item>
+        <item name="colorPrimary">@color/sbridge_primary</item>
+        <item name="colorOnPrimary">@color/sbridge_on_primary</item>
+        <item name="colorPrimaryContainer">@color/sbridge_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/sbridge_on_primary_container</item>
+        <item name="colorSecondary">@color/sbridge_secondary</item>
+        <item name="colorOnSecondary">@color/sbridge_on_primary</item>
+        <item name="colorSecondaryContainer">@color/sbridge_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/sbridge_on_primary_container</item>
+        <item name="colorSurface">@color/sbridge_surface</item>
+        <item name="colorOnSurface">@color/sbridge_on_surface</item>
+        <item name="colorSurfaceVariant">@color/sbridge_surface_container</item>
+        <item name="colorOnSurfaceVariant">@color/sbridge_on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/sbridge_surface</item>
+        <item name="colorSurfaceContainerLow">@color/sbridge_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/sbridge_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/sbridge_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/sbridge_surface_container_highest</item>
+        <item name="colorOutline">@color/sbridge_outline</item>
+        <item name="colorOutlineVariant">@color/sbridge_outline_variant</item>
+        <item name="android:colorBackground">@color/sbridge_background</item>
+        <item name="android:windowBackground">@color/sbridge_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/sbridge_light_system_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/sbridge_light_system_bars</item>
+        <item name="bottomNavigationStyle">@style/Widget.sbridge.BottomNavigation</item>
+    </style>
+    <style name="ThemeOverlay.sbridge.TextButton" parent="">
+        <item name="materialButtonStyle">@style/Widget.Material3.Button.TextButton</item>
+    </style>
+    <style name="Widget.sbridge.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+        <item name="elevation">0dp</item>
+    </style>
+</resources>

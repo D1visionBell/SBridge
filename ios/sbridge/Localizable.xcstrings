@@ -1,0 +1,7259 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "If a VPN is available to this app, the system can use it. Your VPN settings control which routes are allowed.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اگر VPN برای این برنامه در دسترس باشد، گوشی می‌تواند از آن استفاده کند. مسیرهای مجاز به تنظیمات VPN بستگی دارند."
+          }
+        }
+      }
+    },
+    "Connection status": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضعیت اتصال"
+          }
+        }
+      }
+    },
+    "Call audio via Wi-Fi": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس از طریق وای‌فای"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خودکار"
+          }
+        }
+      }
+    },
+    "Connected via Bluetooth": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل از طریق بلوتوث"
+          }
+        }
+      }
+    },
+    "No active connection": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال فعالی وجود ندارد"
+          }
+        }
+      }
+    },
+    "Applies to the next connection. Calls and active links stay connected.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در اتصال بعدی اعمال می‌شود. تماس و اتصال فعلی حفظ می‌شوند."
+          }
+        }
+      }
+    },
+    "Pair the phones and start the service first.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اول گوشی‌ها را جفت و سرویس را روشن کنید."
+          }
+        }
+      }
+    },
+    "No changes during a call or while connecting.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنگام تماس یا برقراری اتصال، مسیر تغییر نمی‌کند."
+          }
+        }
+      }
+    },
+    "Connected via Internet and Bluetooth": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل از طریق اینترنت و بلوتوث"
+          }
+        }
+      }
+    },
+    "Server response": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاسخ سرور"
+          }
+        }
+      }
+    },
+    "Waiting for network": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در انتظار شبکه"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاش مجدد"
+          }
+        }
+      }
+    },
+    "Listen to the caller. Enter the two digits they repeat on the call keypad.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به تماس‌گیرنده گوش دهید. دو رقمی را که تکرار می‌کند روی صفحه‌کلید تماس وارد کنید."
+          }
+        }
+      }
+    },
+    "Enter the two digits you heard": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دو رقمی را که شنیدید وارد کنید"
+          }
+        }
+      }
+    },
+    "Testing audio automatically. No speaking needed.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدا خودکار بررسی می‌شود. نیازی به صحبت نیست."
+          }
+        }
+      }
+    },
+    "Connect Without Accessory Setup": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال بدون ثبت اکسسوری"
+          }
+        }
+      }
+    },
+    "Couldn’t open Android’s Bluetooth service.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن سرویس بلوتوث اندروید ممکن نشد."
+          }
+        }
+      }
+    },
+    "Select All": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب همه"
+          }
+        }
+      }
+    },
+    "Deselect All": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لغو انتخاب همه"
+          }
+        }
+      }
+    },
+    "No Contacts to Import": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبی برای وارد کردن نیست"
+          }
+        }
+      }
+    },
+    "Choose Contacts Manually": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب دستی مخاطبان"
+          }
+        }
+      }
+    },
+    "SBridge keeps the selected contacts on this device.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge مخاطبان انتخاب‌شده را در همین دستگاه نگه می‌دارد."
+          }
+        }
+      }
+    },
+    "Always Ask for SIM": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همیشه برای سیم‌کارت بپرس"
+          }
+        }
+      }
+    },
+    "Choose a SIM for each call when more than one line can place calls.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقتی بیش از یک خط برای تماس در دسترس است، برای هر تماس سیم‌کارت را انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Choose the SIM in SBridge to continue.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ادامه، سیم‌کارت را در SBridge انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Open SBridge to choose the SIM for this call.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای انتخاب سیم‌کارت این تماس، SBridge را باز کنید."
+          }
+        }
+      }
+    },
+    "End this call on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این تماس را در اندروید پایان دهید."
+          }
+        }
+      }
+    },
+    "Schedule SMS": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمان‌بندی پیامک"
+          }
+        }
+      }
+    },
+    "Scheduled SMS": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک‌های زمان‌بندی‌شده"
+          }
+        }
+      }
+    },
+    "No Scheduled SMS": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک زمان‌بندی‌شده‌ای نیست"
+          }
+        }
+      }
+    },
+    "Send at": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمان ارسال"
+          }
+        }
+      }
+    },
+    "Cancel Scheduled SMS?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک زمان‌بندی‌شده لغو شود؟"
+          }
+        }
+      }
+    },
+    "Cancel SMS": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لغو پیامک"
+          }
+        }
+      }
+    },
+    "Keep SMS": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نگه‌داشتن پیامک"
+          }
+        }
+      }
+    },
+    "Connect to Android and allow Send SMS to view scheduled messages.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای دیدن پیامک‌های زمان‌بندی‌شده، به اندروید وصل شوید و ارسال پیامک را مجاز کنید."
+          }
+        }
+      }
+    },
+    "Android didn’t confirm the schedule. Refresh Scheduled SMS before retrying.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید زمان‌بندی را تأیید نکرد. پیش از تلاش دوباره، فهرست پیامک‌های زمان‌بندی‌شده را تازه کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t change scheduled SMS on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر پیامک زمان‌بندی‌شده در اندروید انجام نشد."
+          }
+        }
+      }
+    },
+    "Choose a future time and check the connection to Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمانی در آینده انتخاب کنید و اتصال به اندروید را بررسی کنید."
+          }
+        }
+      }
+    },
+    "SMS scheduled on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک در اندروید زمان‌بندی شد."
+          }
+        }
+      }
+    },
+    "Scheduled": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمان‌بندی‌شده"
+          }
+        }
+      }
+    },
+    "Canceled": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لغوشده"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناموفق"
+          }
+        }
+      }
+    },
+    "Unconfirmed": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأییدنشده"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تازه‌سازی"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخه"
+          }
+        }
+      }
+    },
+    "Decline with SMS": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رد تماس همراه با پیامک"
+          }
+        }
+      }
+    },
+    "This call is no longer available to decline with an SMS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دیگر نمی‌توان این تماس را همراه با پیامک رد کرد."
+          }
+        }
+      }
+    },
+    "Enter a shorter message and check the connection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام کوتاه‌تری بنویسید و اتصال را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Selected Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌های انتخاب‌شده"
+          }
+        }
+      }
+    },
+    "Delete Messages?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌ها حذف شوند؟"
+          }
+        }
+      }
+    },
+    "Delete the selected messages from this iPhone?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌های انتخاب‌شده از این آیفون حذف شوند؟"
+          }
+        }
+      }
+    },
+    "Permanently delete the selected SMS from this iPhone and the Android phone?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک‌های انتخاب‌شده برای همیشه از این گوشی و گوشی سیم‌کارت‌دار حذف شوند؟"
+          }
+        }
+      }
+    },
+    "Connect to Android and allow receivers to delete SMS in the Android sharing settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به اندروید وصل شوید و در تنظیمات اشتراک‌گذاری گوشی سیم‌کارت‌دار به گیرنده‌ها اجازهٔ حذف پیامک بدهید."
+          }
+        }
+      }
+    },
+    "Android did not confirm every deletion. The remaining messages are still shown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید حذف همهٔ پیامک‌ها را تأیید نکرد. پیامک‌های باقی‌مانده همچنان نمایش داده می‌شوند."
+          }
+        }
+      }
+    },
+    "Calls & Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌ها و پیام‌ها"
+          }
+        }
+      }
+    },
+    "Preview Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیش‌نمایش پیام‌ها"
+          }
+        }
+      }
+    },
+    "Close Message Preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بستن پیش‌نمایش پیام‌ها"
+          }
+        }
+      }
+    },
+    "React": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واکنش"
+          }
+        }
+      }
+    },
+    "Your reaction is sent as a text message.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واکنش شما به‌صورت پیامک ارسال می‌شود."
+          }
+        }
+      }
+    },
+    "Could not send this reaction. Check the connection and message length.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واکنش ارسال نشد. اتصال و طول پیام را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Love": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوست‌داشتن"
+          }
+        }
+      }
+    },
+    "Like": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پسندیدن"
+          }
+        }
+      }
+    },
+    "Dislike": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نپسندیدن"
+          }
+        }
+      }
+    },
+    "Laugh": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خنده"
+          }
+        }
+      }
+    },
+    "Emphasize": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأکید"
+          }
+        }
+      }
+    },
+    "Question": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پرسش"
+          }
+        }
+      }
+    },
+    "Import Contacts to SBridge": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وارد کردن مخاطبان به SBridge"
+          }
+        }
+      }
+    },
+    "Contacts Imported": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبان وارد شدند"
+          }
+        }
+      }
+    },
+    "SMS Code AutoFill": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پر کردن خودکار کد پیامک"
+          }
+        }
+      }
+    },
+    "Suggest recent SMS codes from the linked Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کدهای پیامکی اخیر گوشی اندرویدی متصل را پیشنهاد می‌دهد."
+          }
+        }
+      }
+    },
+    "SMS Verification Codes": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کدهای تأیید پیامکی"
+          }
+        }
+      }
+    },
+    "No Recent Codes": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کد جدیدی وجود ندارد"
+          }
+        }
+      }
+    },
+    "Sync Now": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همگام‌سازی"
+          }
+        }
+      }
+    },
+    "Set up call control and audio on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کنترل و صدای تماس را روی اندروید تنظیم کنید."
+          }
+        }
+      }
+    },
+    "SMS previews follow your iPhone’s Show Previews setting.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیش‌نمایش پیامک تابع تنظیم Show Previews آیفون است."
+          }
+        }
+      }
+    },
+    "Copies appear in the SBridge group. Turning this off removes copies SBridge manages. Requires contact sharing on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کپی‌ها در گروه SBridge قرار می‌گیرند. با خاموش کردن این گزینه، کپی‌های تحت مدیریت SBridge حذف می‌شوند. اشتراک مخاطبان در اندروید باید فعال باشد."
+          }
+        }
+      }
+    },
+    "Use Messages for Email Addresses": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای آدرس ایمیل از Messages استفاده کنید"
+          }
+        }
+      }
+    },
+    "Link Your Android to Send SMS": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ارسال پیامک، گوشی اندروید را وصل کنید"
+          }
+        }
+      }
+    },
+    "Open Messages": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن Messages"
+          }
+        }
+      }
+    },
+    "Open Sharing on the Android phone and set up network controls.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در گوشی سیم‌کارت‌دار، بخش اشتراک‌گذاری را باز کنید و کنترل‌های شبکه را راه‌اندازی کنید."
+          }
+        }
+      }
+    },
+    "Internet sharing requires hotspot, mobile data, and Wi-Fi controls on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک اینترنت به کنترل هات‌اسپات، دیتای موبایل و وای‌فای در گوشی سیم‌کارت‌دار نیاز دارد."
+          }
+        }
+      }
+    },
+    "Declined": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ردشده"
+          }
+        }
+      }
+    },
+    "Blocked": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسدودشده"
+          }
+        }
+      }
+    },
+    "Open SBridge to continue this call using the Android phone for audio.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ادامهٔ تماس با صدای گوشی اندرویدی، SBridge را باز کنید."
+          }
+        }
+      }
+    },
+    "Call Audio Unavailable": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Continue Call": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادامهٔ تماس"
+          }
+        }
+      }
+    },
+    "Call Audio isn’t ready. You may not hear the call on this iPhone. Use the Android phone for audio.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس آماده نیست و ممکن است صدا را روی این آیفون نشنوید. برای مکالمه از گوشی سیم‌کارت‌دار استفاده کنید."
+          }
+        }
+      }
+    },
+    "Set the default calling SIM in Settings on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیم‌کارت پیش‌فرض تماس را در تنظیمات گوشی سیم‌کارت‌دار انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Choose an available SIM, or set the default calling SIM in Android Settings.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یک سیم‌کارت در دسترس انتخاب کنید یا سیم‌کارت پیش‌فرض تماس را در تنظیمات اندروید تعیین کنید."
+          }
+        }
+      }
+    },
+    "Confirm the call in SBridge. You may need to use the Android phone for audio.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس را در SBridge تأیید کنید. شاید برای مکالمه لازم باشد از گوشی اندرویدی استفاده کنید."
+          }
+        }
+      }
+    },
+    "Outgoing": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خروجی"
+          }
+        }
+      }
+    },
+    "Missed": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بی‌پاسخ"
+          }
+        }
+      }
+    },
+    "SIM cards": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیم‌کارت‌ها"
+          }
+        }
+      }
+    },
+    "Preferred network": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شبکهٔ ترجیحی"
+          }
+        }
+      }
+    },
+    "Add to Contacts": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افزودن به مخاطبان"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجوزها"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پشتیبانی"
+          }
+        }
+      }
+    },
+    "Enable Two-way Call Audio in SBridge on the Android phone to make calls.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای تماس گرفتن، صدای دوطرفهٔ تماس را در SBridge روی گوشی سیم‌کارت‌دار فعال کنید."
+          }
+        }
+      }
+    },
+    "Allow microphone access in iPhone Settings to make calls.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای تماس گرفتن، دسترسی میکروفون را در تنظیمات آیفون فعال کنید."
+          }
+        }
+      }
+    },
+    "Open Phone Tools": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن ابزارهای گوشی"
+          }
+        }
+      }
+    },
+    "Phone tool": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابزار گوشی"
+          }
+        }
+      }
+    },
+    "Use Carrier code (USSD) in Keypad to send this code.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ارسال این کد، در شماره‌گیر گزینهٔ کد اپراتور (USSD) را بزنید."
+          }
+        }
+      }
+    },
+    "Disconnect Android": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطع اتصال اندروید"
+          }
+        }
+      }
+    },
+    "Reconnect Android": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال دوباره به اندروید"
+          }
+        }
+      }
+    },
+    "Reconnect to resume relaying calls and messages.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ادامهٔ انتقال تماس‌ها و پیام‌ها دوباره وصل شوید."
+          }
+        }
+      }
+    },
+    "End or decline this call on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس را روی گوشی سیم‌کارت‌دار پایان دهید یا رد کنید."
+          }
+        }
+      }
+    },
+    "See calls and texts from your Android on this device.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌ها و پیامک‌های گوشی اندرویدی را روی این دستگاه ببینید."
+          }
+        }
+      }
+    },
+    "Choose an image of the pairing QR code.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصویری از کد QR جفت‌سازی را انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Choose Pairing Image": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب تصویر جفت‌سازی"
+          }
+        }
+      }
+    },
+    "No Results": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتیجه‌ای پیدا نشد"
+          }
+        }
+      }
+    },
+    "Change network setting?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیم شبکه تغییر کند؟"
+          }
+        }
+      }
+    },
+    "Phone Tools": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابزارهای گوشی"
+          }
+        }
+      }
+    },
+    "Mobile network": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شبکهٔ موبایل"
+          }
+        }
+      }
+    },
+    "Waiting for the Android phone…": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در انتظار پاسخ گوشی سیم‌کارت‌دار…"
+          }
+        }
+      }
+    },
+    "Update SBridge on the Android phone to use Phone Tools.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای استفاده از ابزارهای گوشی، SBridge را در گوشی سیم‌کارت‌دار به‌روز کنید."
+          }
+        }
+      }
+    },
+    "Connect to the Android phone to use these tools.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای استفاده از این ابزارها به گوشی سیم‌کارت‌دار وصل شوید."
+          }
+        }
+      }
+    },
+    "Allow remote radio controls in Sharing on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در تنظیمات اشتراک‌گذاری گوشی سیم‌کارت‌دار، کنترل از راه دور شبکه را فعال کنید."
+          }
+        }
+      }
+    },
+    "Allow Phone Tools in Sharing on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در تنظیمات اشتراک‌گذاری گوشی سیم‌کارت‌دار، ابزارهای گوشی را فعال کنید."
+          }
+        }
+      }
+    },
+    "No active SIMs are available.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هیچ سیم‌کارت فعالی در دسترس نیست."
+          }
+        }
+      }
+    },
+    "Allow Phone permissions on the Android phone to send a carrier code.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ارسال کد اپراتور، مجوزهای تلفن را در گوشی سیم‌کارت‌دار بدهید."
+          }
+        }
+      }
+    },
+    "Default data SIM": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیم‌کارت پیش‌فرض اینترنت"
+          }
+        }
+      }
+    },
+    "Bluetooth tethering": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک اینترنت بلوتوث"
+          }
+        }
+      }
+    },
+    "Airplane mode": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت هواپیما"
+          }
+        }
+      }
+    },
+    "Find phone": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیدا کردن گوشی"
+          }
+        }
+      }
+    },
+    "Stop sound": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقف صدا"
+          }
+        }
+      }
+    },
+    "Playing the alarm sound.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای زنگ هشدار در حال پخش است."
+          }
+        }
+      }
+    },
+    "Play the alarm sound for up to 20 seconds.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای زنگ هشدار تا ۲۰ ثانیه پخش می‌شود."
+          }
+        }
+      }
+    },
+    "Ringer mode": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت زنگ"
+          }
+        }
+      }
+    },
+    "Ring": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زنگ"
+          }
+        }
+      }
+    },
+    "Vibrate": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لرزش"
+          }
+        }
+      }
+    },
+    "Silent": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بی‌صدا"
+          }
+        }
+      }
+    },
+    "Carrier code (USSD)": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کد اپراتور (USSD)"
+          }
+        }
+      }
+    },
+    "Send code": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال کد"
+          }
+        }
+      }
+    },
+    "Open carrier menu": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن منوی اپراتور"
+          }
+        }
+      }
+    },
+    "Carrier response": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاسخ اپراتور"
+          }
+        }
+      }
+    },
+    "Cancel carrier menu": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لغو منوی اپراتور"
+          }
+        }
+      }
+    },
+    "Enter a menu option using digits, * or #.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزینهٔ منو را با ارقام، * یا # وارد کنید."
+          }
+        }
+      }
+    },
+    "Use a code from your carrier, such as *123#. Carrier charges may apply.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "از کد اپراتور خود، مانند ‎*123#‎، استفاده کنید. ممکن است اپراتور هزینه‌ای بگیرد."
+          }
+        }
+      }
+    },
+    "Signal %lld of 4": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آنتن %lld از ۴"
+          }
+        }
+      }
+    },
+    "Signal unknown": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضعیت آنتن نامشخص است"
+          }
+        }
+      }
+    },
+    "Connected network unknown": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوع شبکهٔ متصل نامشخص است"
+          }
+        }
+      }
+    },
+    "Preferred network up to %lldG": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شبکهٔ ترجیحی تا %lldG"
+          }
+        }
+      }
+    },
+    "%lldG": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسل %lld"
+          }
+        }
+      }
+    },
+    "2G": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "۲G"
+          }
+        }
+      }
+    },
+    "3G": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "۳G"
+          }
+        }
+      }
+    },
+    "4G": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "۴G"
+          }
+        }
+      }
+    },
+    "5G": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "۵G"
+          }
+        }
+      }
+    },
+    "Wi-Fi calling network": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شبکهٔ تماس از طریق Wi-Fi"
+          }
+        }
+      }
+    },
+    "This change may interrupt the link to your Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این تغییر ممکن است ارتباط با گوشی سیم‌کارت‌دار را قطع کند."
+          }
+        }
+      }
+    },
+    "SBridge will try to keep Bluetooth on. If the link isn’t confirmed, Android will try to turn off airplane mode after 45 seconds.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge تلاش می‌کند بلوتوث را روشن نگه دارد. اگر ارتباط تأیید نشود، اندروید پس از ۴۵ ثانیه تلاش می‌کند حالت پرواز را خاموش کند."
+          }
+        }
+      }
+    },
+    "Call audio over Wi-Fi": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس از طریق Wi-Fi"
+          }
+        }
+      }
+    },
+    "Call audio over Bluetooth": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس از طریق بلوتوث"
+          }
+        }
+      }
+    },
+    "Confirmed.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأیید شد."
+          }
+        }
+      }
+    },
+    "This action is unavailable on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این فرمان در گوشی سیم‌کارت‌دار در دسترس نیست."
+          }
+        }
+      }
+    },
+    "Enter a valid carrier code or menu option.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کد اپراتور یا گزینهٔ معتبر منو را وارد کنید."
+          }
+        }
+      }
+    },
+    "The Android phone is busy. Try again when it’s idle.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار مشغول است. پس از آزاد شدن دوباره تلاش کنید."
+          }
+        }
+      }
+    },
+    "The carrier menu is no longer available. Check the Android phone before opening another menu.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منوی اپراتور دیگر در دسترس نیست. پیش از باز کردن منوی تازه، گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "The carrier did not complete the request.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپراتور درخواست را انجام نداد."
+          }
+        }
+      }
+    },
+    "The network has no service for this code.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرویس شبکه برای این کد در دسترس نیست."
+          }
+        }
+      }
+    },
+    "Keep the Android phone unlocked and verify Wireless debugging in SBridge to use carrier menus.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای کار با منوی اپراتور، قفل گوشی سیم‌کارت‌دار را باز نگه دارید و اشکال‌زدایی بی‌سیم را در SBridge تأیید کنید."
+          }
+        }
+      }
+    },
+    "Turn up the alarm volume on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای زنگ هشدار را در گوشی سیم‌کارت‌دار بالا ببرید."
+          }
+        }
+      }
+    },
+    "Do Not Disturb may silence the sound. Check the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت مزاحم نشوید ممکن است صدا را قطع کند. گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Result unconfirmed. Check the Android phone before retrying.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتیجه تأیید نشد. قبل از تلاش دوباره، گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "This sender can’t receive replies.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این گوشی سیم‌کارت‌دار نمی‌تواند پاسخ دریافت کند."
+          }
+        }
+      }
+    },
+    "No Conversations in This Filter": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در این فیلتر گفتگویی نیست"
+          }
+        }
+      }
+    },
+    "Delete from This iPhone?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "از این آیفون حذف شود؟"
+          }
+        }
+      }
+    },
+    "Delete Messages": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف پیام‌ها"
+          }
+        }
+      }
+    },
+    "The messages remain on the Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌ها در گوشی سیم‌کارت‌دار باقی می‌مانند."
+          }
+        }
+      }
+    },
+    "Mark as Read": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علامت‌زدن به‌عنوان خوانده‌شده"
+          }
+        }
+      }
+    },
+    "Mark as Unread": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علامت‌زدن به‌عنوان خوانده‌نشده"
+          }
+        }
+      }
+    },
+    "Inbox": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صندوق ورودی"
+          }
+        }
+      }
+    },
+    "Unread": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خوانده‌نشده"
+          }
+        }
+      }
+    },
+    "Filter Messages": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فیلتر پیام‌ها"
+          }
+        }
+      }
+    },
+    "Manage Selection": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدیریت انتخاب‌ها"
+          }
+        }
+      }
+    },
+    "Select Conversations": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب گفتگوها"
+          }
+        }
+      }
+    },
+    "Copy Code": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کپی کد"
+          }
+        }
+      }
+    },
+    "Code Copied": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کد کپی شد"
+          }
+        }
+      }
+    },
+    "This code is no longer available.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این کد دیگر در دسترس نیست."
+          }
+        }
+      }
+    },
+    "Forward": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال مجدد"
+          }
+        }
+      }
+    },
+    "Mute Conversation": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بی‌صداکردن گفتگو"
+          }
+        }
+      }
+    },
+    "Unmute Conversation": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعال‌کردن صدای گفتگو"
+          }
+        }
+      }
+    },
+    "Block Sender": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسدودکردن گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "Unblock Sender": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفع مسدودی گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "Reply": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاسخ"
+          }
+        }
+      }
+    },
+    "Message Options": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزینه‌های پیام"
+          }
+        }
+      }
+    },
+    "Block Sender in SBridge?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار در SBridge مسدود شود؟"
+          }
+        }
+      }
+    },
+    "This hides the conversation and silences alerts on this iPhone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گفتگو در این آیفون پنهان و اعلان‌های آن بی‌صدا می‌شوند."
+          }
+        }
+      }
+    },
+    "Quick reply was not sent. Open Messages and try again when Android is connected.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاسخ ارسال نشد. پس از اتصال گوشی سیم‌کارت‌دار، پیام‌ها را باز کنید."
+          }
+        }
+      }
+    },
+    "Read changes apply on this iPhone. Turn on Sync SMS read status in SBridge on Android to update Android messages.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر وضعیت خواندن در همین گوشی اعمال می‌شود. برای به‌روزرسانی پیامک‌های اندروید، همگام‌سازی وضعیت خوانده‌شدن پیامک‌ها را در SBridge روی گوشی سیم‌کارت‌دار روشن کنید."
+          }
+        }
+      }
+    },
+    "SBridge couldn’t update its contact copies.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge نتوانست کپی‌های مخاطبان را به‌روزرسانی کند."
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نام"
+          }
+        }
+      }
+    },
+    "Favorites": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علاقه‌مندی‌ها"
+          }
+        }
+      }
+    },
+    "Favorite": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علاقه‌مندی"
+          }
+        }
+      }
+    },
+    "Phone Number": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شمارهٔ تلفن"
+          }
+        }
+      }
+    },
+    "Phone Numbers": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شماره‌های تلفن"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقف"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وارد کردن"
+          }
+        }
+      }
+    },
+    "Add to Favorites": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افزودن به علاقه‌مندی‌ها"
+          }
+        }
+      }
+    },
+    "Remove from Favorites": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف از علاقه‌مندی‌ها"
+          }
+        }
+      }
+    },
+    "Search Contacts": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جست‌وجوی مخاطبان"
+          }
+        }
+      }
+    },
+    "Contact Options": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزینه‌های مخاطبان"
+          }
+        }
+      }
+    },
+    "Favorites Only": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فقط علاقه‌مندی‌ها"
+          }
+        }
+      }
+    },
+    "Add Phone Number": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افزودن شمارهٔ تلفن"
+          }
+        }
+      }
+    },
+    "Add Contact on Android": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افزودن مخاطب در گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "Edit Contact on Android": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ویرایش مخاطب در گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "Import from iPhone": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وارد کردن از آیفون"
+          }
+        }
+      }
+    },
+    "Import Contacts to Android": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وارد کردن مخاطبان به گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "No Matching Contacts": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبی پیدا نشد"
+          }
+        }
+      }
+    },
+    "Change the search or turn off Favorites Only.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عبارت جست‌وجو را تغییر دهید یا فیلتر علاقه‌مندی‌ها را خاموش کنید."
+          }
+        }
+      }
+    },
+    "Contact Unavailable": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطب در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Contact saved on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطب در گوشی سیم‌کارت‌دار ذخیره شد."
+          }
+        }
+      }
+    },
+    "A number is already on another contact or appears twice.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شماره‌ای در مخاطب دیگری ثبت شده یا دو بار وارد شده است."
+          }
+        }
+      }
+    },
+    "Connect and allow contact edits on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصل شوید و در گوشی سیم‌کارت‌دار اجازهٔ ویرایش مخاطبان را فعال کنید."
+          }
+        }
+      }
+    },
+    "Enter valid phone numbers, one per line.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شماره‌های معتبر را هرکدام در یک خط وارد کنید."
+          }
+        }
+      }
+    },
+    "This contact changed on Android. Sync and open it again.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطب در گوشی سیم‌کارت‌دار تغییر کرده است. همگام‌سازی کنید و دوباره آن را باز کنید."
+          }
+        }
+      }
+    },
+    "Edit this linked or read-only contact on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این مخاطب پیوندخورده یا فقط‌خواندنی را در گوشی سیم‌کارت‌دار ویرایش کنید."
+          }
+        }
+      }
+    },
+    "The Android phone didn’t confirm the change. Sync before retrying.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار تغییر را تأیید نکرد. پیش از تلاش دوباره همگام‌سازی کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t save the contact change. Try again.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر مخاطب ذخیره نشد. دوباره تلاش کنید."
+          }
+        }
+      }
+    },
+    "Saved on Android: %lld": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذخیره‌شده در گوشی سیم‌کارت‌دار: %lld"
+          }
+        }
+      }
+    },
+    "Duplicates skipped: %lld": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تکراری‌ها رد شدند: %lld"
+          }
+        }
+      }
+    },
+    "SBridge sends the names and phone numbers you selected to the linked Android phone.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge نام‌ها و شماره‌های انتخاب‌شده را به گوشی سیم‌کارت‌دار جفت‌شده می‌فرستد."
+          }
+        }
+      }
+    },
+    "Copy to iPhone Contacts": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کپی در مخاطبان آیفون"
+          }
+        }
+      }
+    },
+    "Updating SBridge copies…": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال به‌روزرسانی کپی‌های SBridge…"
+          }
+        }
+      }
+    },
+    "SBridge copies: %lld": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کپی‌های SBridge‏: %lld"
+          }
+        }
+      }
+    },
+    "Allow full Contacts access to create copies.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ساخت کپی‌ها، دسترسی کامل به مخاطبان را مجاز کنید."
+          }
+        }
+      }
+    },
+    "Allow full Contacts access to remove SBridge copies.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای حذف کپی‌های SBridge، دسترسی کامل به مخاطبان را مجاز کنید."
+          }
+        }
+      }
+    },
+    "Retry Contact Copies": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاش دوباره برای کپی مخاطبان"
+          }
+        }
+      }
+    },
+    "SBridge couldn’t verify every copy. Review the SBridge group in Contacts.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge نتوانست همهٔ کپی‌ها را تأیید کند. گروه SBridge را در مخاطبان بررسی کنید."
+          }
+        }
+      }
+    },
+    "Retry Removing Copies": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاش دوباره برای حذف کپی‌ها"
+          }
+        }
+      }
+    },
+    "Copies go to the SBridge group in iPhone Contacts. Turning this off removes copies SBridge still manages. Connect to an Android phone that shares contacts to turn this on.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کپی‌ها به گروه SBridge در مخاطبان آیفون می‌روند. با خاموش‌کردن این گزینه، کپی‌های تحت مدیریت SBridge حذف می‌شوند. برای فعال‌کردن، به گوشی سیم‌کارت‌داری وصل شوید که مخاطبان را به اشتراک می‌گذارد."
+          }
+        }
+      }
+    },
+    "Remove SBridge Copies?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کپی‌های SBridge حذف شوند؟"
+          }
+        }
+      }
+    },
+    "Remove SBridge Copies": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف کپی‌های SBridge"
+          }
+        }
+      }
+    },
+    "Allow microphone access to take the call.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای گرفتن تماس، دسترسی به میکروفون را فعال کنید."
+          }
+        }
+      }
+    },
+    "On hold": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در انتظار"
+          }
+        }
+      }
+    },
+    "Resume call": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادامهٔ تماس"
+          }
+        }
+      }
+    },
+    "Hold call": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نگه‌داشتن تماس"
+          }
+        }
+      }
+    },
+    "Swap calls": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جابه‌جایی تماس‌ها"
+          }
+        }
+      }
+    },
+    "Move audio to Android": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتقال صدا به گوشی اندروید"
+          }
+        }
+      }
+    },
+    "Couldn’t move the call.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جابه‌جایی صدای تماس ممکن نشد."
+          }
+        }
+      }
+    },
+    "Couldn’t change the hold state.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر وضعیت نگه‌داشتن تماس ممکن نشد."
+          }
+        }
+      }
+    },
+    "Use iPhone Phone": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استفاده از تلفن آیفون"
+          }
+        }
+      }
+    },
+    "Take Android call": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گرفتن تماس اندروید روی آیفون"
+          }
+        }
+      }
+    },
+    "Finish the current call first.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابتدا تماس جاری را پایان دهید."
+          }
+        }
+      }
+    },
+    "Android couldn't switch calls.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید نتوانست تماس‌ها را جابه‌جا کند."
+          }
+        }
+      }
+    },
+    "Android couldn't move the call.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید نتوانست صدای تماس را جابه‌جا کند."
+          }
+        }
+      }
+    },
+    "SIM": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیم‌کارت"
+          }
+        }
+      }
+    },
+    "SBridge Hotspot": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هات‌اسپات SBridge"
+          }
+        }
+      }
+    },
+    "Hotspot control is unavailable on the paired Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کنترل هات‌اسپات در گوشی اندرویدیِ جفت‌شده در دسترس نیست."
+          }
+        }
+      }
+    },
+    "Hotspot On": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هات‌اسپات روشن است"
+          }
+        }
+      }
+    },
+    "Hotspot Off": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هات‌اسپات خاموش است"
+          }
+        }
+      }
+    },
+    "Hotspot Unavailable": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضعیت هات‌اسپات در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Disconnected": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطع است"
+          }
+        }
+      }
+    },
+    "Android Battery": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باتری اندروید"
+          }
+        }
+      }
+    },
+    "Show Live Status": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمایش وضعیت زنده"
+          }
+        }
+      }
+    },
+    "Hide Live Status": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پنهان کردن وضعیت زنده"
+          }
+        }
+      }
+    },
+    "Live Activities Unavailable": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعالیت‌های زنده در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Allow Live Activities for SBridge in iPhone Settings and try again.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در تنظیمات آیفون، فعالیت‌های زندهٔ SBridge را فعال کنید و دوباره تلاش کنید."
+          }
+        }
+      }
+    },
+    "SBridge on TestFlight": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge در TestFlight"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ظاهر"
+          }
+        }
+      }
+    },
+    "System": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مطابق گوشی"
+          }
+        }
+      }
+    },
+    "Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روشن"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تیره"
+          }
+        }
+      }
+    },
+    "Sending Phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "Battery": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باتری"
+          }
+        }
+      }
+    },
+    "Enable Internet": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روشن کردن اینترنت"
+          }
+        }
+      }
+    },
+    "Hotspot Ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هات‌اسپات آماده است"
+          }
+        }
+      }
+    },
+    "Unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Changing setting on the Android phone…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال تغییر تنظیمات گوشی سیم‌کارت‌دار…"
+          }
+        }
+      }
+    },
+    "Change unconfirmed. Check the Android phone before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر تأیید نشد. پیش از تلاش دوباره، گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Allow remote network control on the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کنترل شبکه از راه دور را روی گوشی سیم‌کارت‌دار فعال کنید."
+          }
+        }
+      }
+    },
+    "Check for Updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بررسی به‌روزرسانی‌ها"
+          }
+        }
+      }
+    },
+    "Last Synced": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخرین همگام‌سازی"
+          }
+        }
+      }
+    },
+    "Never": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنوز انجام نشده"
+          }
+        }
+      }
+    },
+    "Messages and Contacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌ها و مخاطبان"
+          }
+        }
+      }
+    },
+    "Importing SMS History…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال وارد کردن تاریخچهٔ پیامک‌ها…"
+          }
+        }
+      }
+    },
+    "Manage Notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدیریت اعلان‌ها"
+          }
+        }
+      }
+    },
+    "Update SBridge on Android to enable automatic checks for missed messages and contact changes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای بررسی خودکار پیام‌های ازدست‌رفته و تغییرات مخاطبان، SBridge را در اندروید به‌روزرسانی کنید."
+          }
+        }
+      }
+    },
+    "SMS history is imported once and stays on this iPhone. SBridge automatically checks for missed messages and contact changes when Android is nearby.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریخچهٔ پیامک‌ها یک‌بار وارد می‌شود و روی این آیفون می‌ماند. وقتی اندروید نزدیک باشد، SBridge پیام‌های ازدست‌رفته و تغییرات مخاطبان را خودکار بررسی می‌کند."
+          }
+        }
+      }
+    },
+    "Call History": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریخچه تماس‌ها"
+          }
+        }
+      }
+    },
+    "Saved Data": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های ذخیره‌شده"
+          }
+        }
+      }
+    },
+    "Forget and Keep Data": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطع جفت‌سازی و حفظ داده‌ها"
+          }
+        }
+      }
+    },
+    "Forget and Delete Data": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطع جفت‌سازی و حذف داده‌ها"
+          }
+        }
+      }
+    },
+    "Choose whether to keep calls, messages and contacts on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب کنید سابقهٔ تماس‌ها، پیام‌ها و مخاطبان روی این آیفون بمانند یا حذف شوند."
+          }
+        }
+      }
+    },
+    "Unknown Caller": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌گیرندهٔ ناشناس"
+          }
+        }
+      }
+    },
+    "%@ · Reconnecting…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · در حال اتصال دوباره…"
+          }
+        }
+      }
+    },
+    "A Bluetooth write failed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال داده از طریق بلوتوث انجام نشد."
+          }
+        }
+      }
+    },
+    "Allow Bluetooth in Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دادن دسترسی بلوتوث در تنظیمات"
+          }
+        }
+      }
+    },
+    "Allow Microphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دادن دسترسی میکروفون"
+          }
+        }
+      }
+    },
+    "Allow Microphone in Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دادن دسترسی میکروفون در تنظیمات"
+          }
+        }
+      }
+    },
+    "Allow Send SMS from the receiving phone in SBridge on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در SBridge روی گوشی سیم‌کارت‌دار، «ارسال پیامک» را روشن کنید."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Send SMS in SBridge on the sending phone."
+          }
+        }
+      }
+    },
+    "Allow call control in SBridge on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در SBridge روی گوشی سیم‌کارت‌دار، «کنترل تماس» را فعال کنید."
+          }
+        }
+      }
+    },
+    "Allow camera access to scan the pairing code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای اسکن کد جفت‌سازی، به دوربین دسترسی بدهید."
+          }
+        }
+      }
+    },
+    "Allow the microphone for SBridge in iPhone Settings to talk on calls.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای صحبت در تماس‌ها، در تنظیمات آیفون به SBridge دسترسی میکروفون بدهید."
+          }
+        }
+      }
+    },
+    "Allow the microphone so callers can hear you on calls you answer or place through your Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به میکروفون دسترسی بدهید تا در تماس‌هایی که از طریق اندروید پاسخ می‌دهید یا برقرار می‌کنید، طرف مقابل صدایتان را بشنود."
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجاز"
+          }
+        }
+      }
+    },
+    "Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android"
+          }
+        }
+      }
+    },
+    "Android could not confirm the SMS. Check Android before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال پیامک تأیید نشد. پیش از تلاش دوباره گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Android could not send the SMS. Check the SIM and permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار نتوانست پیامک را بفرستد. سیم‌کارت و دسترسی‌ها را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Android couldn't answer the call. You can still answer on Android if it's ringing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاسخ از راه دور انجام نشد. اگر تماس هنوز زنگ می‌خورد، از گوشی سیم‌کارت‌دار پاسخ دهید."
+          }
+        }
+      }
+    },
+    "Android couldn't move call audio to the receiving phone. Use the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید نتوانست صدای تماس را به گیرنده منتقل کند. مکالمه را روی گوشی سیم‌کارت‌دار ادامه دهید."
+          }
+        }
+      }
+    },
+    "Android couldn't place the call.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار نتوانست تماس را برقرار کند."
+          }
+        }
+      }
+    },
+    "Android couldn't start the Opus codec.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید نتوانست کدک Opus را راه‌اندازی کند. تماس را روی گوشی سیم‌کارت‌دار ادامه دهید."
+          }
+        }
+      }
+    },
+    "Android couldn’t complete sync. Check sharing on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همگام‌سازی کامل نشد. تنظیمات اشتراک‌گذاری را روی اندروید بررسی کنید."
+          }
+        }
+      }
+    },
+    "Android couldn’t complete the call action.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید نتوانست درخواست مربوط به تماس را انجام دهد."
+          }
+        }
+      }
+    },
+    "Android couldn’t send the SMS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید نتوانست پیامک را ارسال کند."
+          }
+        }
+      }
+    },
+    "Android couldn’t use the iPhone microphone for this call. Speak into Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید نتوانست از میکروفون آیفون برای این تماس استفاده کند. با میکروفون گوشی اندرویدی صحبت کنید."
+          }
+        }
+      }
+    },
+    "Android didn’t confirm the SMS. Check Android before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید ارسال پیامک را تأیید نکرد. پیش از ارسال دوباره، گوشی اندرویدی را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Android didn’t finish sync. Previous items were kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید همگام‌سازی را کامل نکرد. موارد قبلی حفظ شدند."
+          }
+        }
+      }
+    },
+    "Android didn’t respond. Looking for it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید پاسخ نداد. دوباره در حال جست‌وجوی گوشی هستیم."
+          }
+        }
+      }
+    },
+    "Android didn’t respond. Move the phones closer and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید پاسخ نداد. گوشی‌ها را نزدیک هم بگذارید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Android didn’t start the call.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید تماس را برقرار نکرد."
+          }
+        }
+      }
+    },
+    "Android isn’t ready to send SMS. Check the connection and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید برای ارسال پیامک آماده نیست. اتصال را بررسی کنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Android isn’t ready to send SMS. Try again when connected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید برای ارسال پیامک آماده نیست. پس از اتصال دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Android stopped capturing call audio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دریافت صدای تماس در اندروید متوقف شد. مکالمه را روی گوشی سیم‌کارت‌دار ادامه دهید."
+          }
+        }
+      }
+    },
+    "Android stopped receiving call audio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اندروید دیگر صدای تماس را از گیرنده دریافت نمی‌کند. مکالمه را روی گوشی سیم‌کارت‌دار ادامه دهید."
+          }
+        }
+      }
+    },
+    "Android’s Bluetooth service didn’t match sbridge.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرویس بلوتوث اندروید با SBridge سازگار نبود."
+          }
+        }
+      }
+    },
+    "Android’s Bluetooth service restarted. Reconnecting…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرویس بلوتوث اندروید دوباره راه‌اندازی شد. در حال اتصال دوباره…"
+          }
+        }
+      }
+    },
+    "Android’s Bluetooth service wasn’t available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرویس بلوتوث اندروید در دسترس نبود."
+          }
+        }
+      }
+    },
+    "Answer and Decline": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاسخ و رد تماس"
+          }
+        }
+      }
+    },
+    "Answering on the Android phone…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال پاسخ به تماس روی گوشی سیم‌کارت‌دار…"
+          }
+        }
+      }
+    },
+    "Call audio unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Audio stopped. Continue the call on the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدا قطع شد. تماس را با گوشی سیم‌کارت‌دار ادامه دهید."
+          }
+        }
+      }
+    },
+    "Back to Calls": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بازگشت به تماس‌ها"
+          }
+        }
+      }
+    },
+    "Bluetooth LE unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلوتوث کم‌مصرف در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Bluetooth access is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دسترسی به بلوتوث غیرفعال است"
+          }
+        }
+      }
+    },
+    "Bluetooth call recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بازیابی تماس بلوتوث"
+          }
+        }
+      }
+    },
+    "Bluetooth disconnected. Reconnecting…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلوتوث قطع شد. در حال اتصال دوباره…"
+          }
+        }
+      }
+    },
+    "Bluetooth is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلوتوث خاموش است"
+          }
+        }
+      }
+    },
+    "Bluetooth scan failed. Trying again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جست‌وجوی بلوتوث ناموفق بود. در حال تلاش دوباره…"
+          }
+        }
+      }
+    },
+    "Call": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس"
+          }
+        }
+      }
+    },
+    "Call %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس با %@"
+          }
+        }
+      }
+    },
+    "Call Audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس"
+          }
+        }
+      }
+    },
+    "Call audio is on the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس روی گوشی سیم‌کارت‌دار است."
+          }
+        }
+      }
+    },
+    "Call audio setup passed. You can hang up.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیم صدا موفق بود. می‌توانید تماس را پایان دهید."
+          }
+        }
+      }
+    },
+    "Listen now. Ask the person on the third phone to speak.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالا گوش کنید. از طرف مقابل بخواهید با گوشی سوم صحبت کند."
+          }
+        }
+      }
+    },
+    "Speak into this phone now. Pause between sentences, then ask the other person to reply.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالا با این گوشی صحبت کنید. بین جمله‌ها مکث کنید و بعد از طرف مقابل بخواهید جواب بدهد."
+          }
+        }
+      }
+    },
+    "Call audio is on this phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس روی این گوشی است."
+          }
+        }
+      }
+    },
+    "Call audio isn't running on Android. Set it up in SBridge on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس در گوشی اندرویدی فعال نیست. آن را در SBridge روی گوشی سیم‌کارت‌دار راه‌اندازی کنید."
+          }
+        }
+      }
+    },
+    "Call audio returned to the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس به گوشی سیم‌کارت‌دار برگشت."
+          }
+        }
+      }
+    },
+    "Call audio stopped on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس روی گوشی اندرویدی قطع شد."
+          }
+        }
+      }
+    },
+    "Call connected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس برقرار شد."
+          }
+        }
+      }
+    },
+    "Call ended.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس پایان یافت."
+          }
+        }
+      }
+    },
+    "Call from iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس از آیفون"
+          }
+        }
+      }
+    },
+    "Call keypad": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحهٔ شماره‌گیری تماس"
+          }
+        }
+      }
+    },
+    "Call options": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزینه‌های تماس"
+          }
+        }
+      }
+    },
+    "Call reconnected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال تماس دوباره برقرار شد."
+          }
+        }
+      }
+    },
+    "Call status was not confirmed. Check the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضعیت تماس تأیید نشد. گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Calling…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال تماس…"
+          }
+        }
+      }
+    },
+    "Calls": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌ها"
+          }
+        }
+      }
+    },
+    "Calls from your Android will appear here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌های گوشی اندرویدی شما اینجا نمایش داده می‌شوند."
+          }
+        }
+      }
+    },
+    "Calls through your Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برقراری تماس از طریق گوشی اندرویدی"
+          }
+        }
+      }
+    },
+    "Camera Unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوربین در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لغو"
+          }
+        }
+      }
+    },
+    "Center the QR code in the camera.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کد QR را در مرکز کادر دوربین قرار دهید."
+          }
+        }
+      }
+    },
+    "Check the Android phone before retrying the unconfirmed SMS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک تأیید نشده است. پیش از ارسال دوباره، گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Choose Contact": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب مخاطب"
+          }
+        }
+      }
+    },
+    "Choose a contact or enter a phone number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبی انتخاب کنید یا شمارهٔ تلفن را وارد کنید."
+          }
+        }
+      }
+    },
+    "Choose what to share and tap **Show QR code**.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موارد اشتراک‌گذاری را انتخاب کنید و روی **نمایش کد QR** بزنید."
+          }
+        }
+      }
+    },
+    "Clear search": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاک کردن جست‌وجو"
+          }
+        }
+      }
+    },
+    "Connect to Android and turn on Call control, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به گوشی اندرویدی وصل شوید، «کنترل تماس» را فعال کنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Connect to your Android to make calls.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای برقراری تماس به گوشی اندرویدی خود وصل شوید."
+          }
+        }
+      }
+    },
+    "Connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل"
+          }
+        }
+      }
+    },
+    "Connected over Bluetooth": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل از طریق بلوتوث"
+          }
+        }
+      }
+    },
+    "Connected over Bluetooth.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال بلوتوث برقرار شد."
+          }
+        }
+      }
+    },
+    "Connecting to Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال اتصال به اندروید"
+          }
+        }
+      }
+    },
+    "Connecting to the Android phone…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال اتصال به گوشی سیم‌کارت‌دار…"
+          }
+        }
+      }
+    },
+    "Connecting…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال اتصال…"
+          }
+        }
+      }
+    },
+    "Connection test passed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آزمایش اتصال موفق بود."
+          }
+        }
+      }
+    },
+    "Contacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبان"
+          }
+        }
+      }
+    },
+    "Contacts shared from your Android will appear here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبانی که از اندروید به اشتراک می‌گذارید اینجا نمایش داده می‌شوند."
+          }
+        }
+      }
+    },
+    "Contacts: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبان: %lld"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادامه"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کپی"
+          }
+        }
+      }
+    },
+    "Could not establish a secure Bluetooth link. Check the pairing code and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال امن بلوتوث برقرار نشد. کد جفت‌سازی را بررسی و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Could not remove the saved link. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف اتصال ذخیره‌شده انجام نشد. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Could not save relayed data on this phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های دریافتی روی این گوشی ذخیره نشدند."
+          }
+        }
+      }
+    },
+    "Could not save the sync. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های همگام‌شده ذخیره نشدند. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t Redial": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شماره‌گیری دوباره انجام نشد"
+          }
+        }
+      }
+    },
+    "Couldn’t change the audio output. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر خروجی صدا ممکن نشد. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t change the microphone state.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر وضعیت میکروفون ممکن نشد."
+          }
+        }
+      }
+    },
+    "Couldn’t end the call. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس پایان نیافت. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t open the saved inbox. Your data was kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صندوق پیام‌های ذخیره‌شده باز نشد. داده‌های شما حفظ شد."
+          }
+        }
+      }
+    },
+    "Couldn’t remove the link. Unlock this iPhone and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال حذف نشد. قفل این آیفون را باز کنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t save recent activity on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذخیرهٔ فعالیت‌های اخیر روی این آیفون ممکن نشد."
+          }
+        }
+      }
+    },
+    "Couldn’t save the link securely. Unlock this iPhone and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذخیرهٔ امن اتصال ممکن نشد. قفل آیفون را باز کنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t save the update. Previous items were kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به‌روزرسانی ذخیره نشد. موارد قبلی حفظ شدند."
+          }
+        }
+      }
+    },
+    "Couldn’t send the tone. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال بوق شماره‌گیری ممکن نشد. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Couldn’t start a secure link.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برقراری اتصال امن ممکن نشد."
+          }
+        }
+      }
+    },
+    "Couldn’t start call audio on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس روی این آیفون راه‌اندازی نشد."
+          }
+        }
+      }
+    },
+    "Couldn’t start call audio on this iPhone. Use your Android for audio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای تماس روی آیفون راه‌اندازی نشد. مکالمه را با گوشی اندرویدی ادامه دهید."
+          }
+        }
+      }
+    },
+    "Couldn’t subscribe to Android’s Bluetooth stream.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دریافت داده از بلوتوث اندروید ممکن نشد."
+          }
+        }
+      }
+    },
+    "Couldn’t verify the Bluetooth link. Keep the phones nearby.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال بلوتوث تأیید نشد. گوشی‌ها را نزدیک هم نگه دارید."
+          }
+        }
+      }
+    },
+    "Couldn’t verify the secure link. Check the code on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال امن تأیید نشد. کد را روی گوشی اندرویدی بررسی کنید."
+          }
+        }
+      }
+    },
+    "Delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف"
+          }
+        }
+      }
+    },
+    "Delete Message": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف پیام"
+          }
+        }
+      }
+    },
+    "Details": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزئیات"
+          }
+        }
+      }
+    },
+    "Dialing from the Android phone…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال شماره‌گیری از گوشی سیم‌کارت‌دار…"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انجام شد"
+          }
+        }
+      }
+    },
+    "End": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پایان"
+          }
+        }
+      }
+    },
+    "End Call": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پایان تماس"
+          }
+        }
+      }
+    },
+    "Ending the call…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال پایان تماس…"
+          }
+        }
+      }
+    },
+    "Enter Plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وارد کردن علامت مثبت"
+          }
+        }
+      }
+    },
+    "Enter a phone number and a message of up to 1,024 UTF-8 bytes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شمارهٔ تلفن و متنی با حداکثر ۱۰۲۴ بایت UTF-8 وارد کنید."
+          }
+        }
+      }
+    },
+    "Enter a phone number and a shorter message.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شمارهٔ تلفن و متن کوتاه‌تری وارد کنید."
+          }
+        }
+      }
+    },
+    "Enter a phone number or choose a contact.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شمارهٔ تلفن وارد کنید یا مخاطبی انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Enter a valid phone number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یک شمارهٔ تلفن معتبر وارد کنید."
+          }
+        }
+      }
+    },
+    "FaceTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FaceTime"
+          }
+        }
+      }
+    },
+    "Finish the current call on Android first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابتدا تماس فعلی را روی گوشی اندرویدی پایان دهید."
+          }
+        }
+      }
+    },
+    "Forget Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف اتصال اندروید"
+          }
+        }
+      }
+    },
+    "Forget this Android?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال این گوشی اندرویدی حذف شود؟"
+          }
+        }
+      }
+    },
+    "Get Call and Text Alerts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دریافت اعلان تماس و پیامک"
+          }
+        }
+      }
+    },
+    "Incoming call": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس ورودی"
+          }
+        }
+      }
+    },
+    "Incoming call on Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس ورودی روی اندروید"
+          }
+        }
+      }
+    },
+    "Incoming calls": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌های ورودی"
+          }
+        }
+      }
+    },
+    "Incoming messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌های دریافتی"
+          }
+        }
+      }
+    },
+    "Keep Bluetooth on and SBridge running on your Android. The phones reconnect automatically when they’re nearby.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلوتوث و SBridge را روی گوشی اندرویدی روشن نگه دارید. وقتی گوشی‌ها نزدیک هم باشند، خودکار دوباره وصل می‌شوند."
+          }
+        }
+      }
+    },
+    "Keep both phones nearby while they connect.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تا برقراری اتصال، هر دو گوشی را نزدیک هم نگه دارید."
+          }
+        }
+      }
+    },
+    "Keypad": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحهٔ شماره‌گیری"
+          }
+        }
+      }
+    },
+    "Language": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زبان"
+          }
+        }
+      }
+    },
+    "Link Your Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال به گوشی اندروید"
+          }
+        }
+      }
+    },
+    "Link timed out. Tap Start pairing on Android and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهلت اتصال تمام شد. روی اندروید «شروع جفت‌سازی» را بزنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Link unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Link your Android to SBridge, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی اندرویدی را به SBridge وصل کنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Listen only": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فقط شنیدن"
+          }
+        }
+      }
+    },
+    "Listening on this phone. Speak into the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدا از این گوشی پخش می‌شود. با گوشی سیم‌کارت‌دار صحبت کنید."
+          }
+        }
+      }
+    },
+    "Loading tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال بارگذاری گزینهٔ حمایت مالی"
+          }
+        }
+      }
+    },
+    "Looking for Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال جست‌وجوی گوشی اندرویدی"
+          }
+        }
+      }
+    },
+    "Looking for the Android phone…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال جست‌وجوی گوشی سیم‌کارت‌دار…"
+          }
+        }
+      }
+    },
+    "Matching Contacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبان مطابق شماره"
+          }
+        }
+      }
+    },
+    "Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام‌ها"
+          }
+        }
+      }
+    },
+    "Messages and contacts are up to date.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک‌ها و مخاطبان به‌روز هستند."
+          }
+        }
+      }
+    },
+    "Messages and contacts are up to date. Showing the 5,000 most recently updated contacts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک‌ها و مخاطبان به‌روز هستند. ۵٬۰۰۰ مخاطب با تازه‌ترین به‌روزرسانی نشان داده می‌شوند."
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میکروفون"
+          }
+        }
+      }
+    },
+    "Minimize call": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوچک‌کردن صفحهٔ تماس"
+          }
+        }
+      }
+    },
+    "More": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیشتر"
+          }
+        }
+      }
+    },
+    "Mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطع میکروفون"
+          }
+        }
+      }
+    },
+    "New Message": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام جدید"
+          }
+        }
+      }
+    },
+    "New message on Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام جدید روی اندروید"
+          }
+        }
+      }
+    },
+    "New relayed message": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک جدید از گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "No Contacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبی وجود ندارد"
+          }
+        }
+      }
+    },
+    "No Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامی وجود ندارد"
+          }
+        }
+      }
+    },
+    "No Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون نام"
+          }
+        }
+      }
+    },
+    "No Calls": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماسی وجود ندارد"
+          }
+        }
+      }
+    },
+    "No SMS confirmation received. Check the Android phone before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأیید ارسال پیامک دریافت نشد. پیش از تلاش دوباره گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "No number entered": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شماره‌ای وارد نشده"
+          }
+        }
+      }
+    },
+    "No phone linked": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنوز گوشی‌ای جفت نشده"
+          }
+        }
+      }
+    },
+    "Not Delivered": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحویل داده نشد"
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعلاً نه"
+          }
+        }
+      }
+    },
+    "Not set up on Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روی اندروید راه‌اندازی نشده"
+          }
+        }
+      }
+    },
+    "SMS Alert Sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای اعلان پیامک"
+          }
+        }
+      }
+    },
+    "System Default": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیش‌فرض سیستم"
+          }
+        }
+      }
+    },
+    "Soft Chime": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زنگ ملایم"
+          }
+        }
+      }
+    },
+    "Double Chime": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زنگ دوتایی"
+          }
+        }
+      }
+    },
+    "Bright Ping": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پینگ روشن"
+          }
+        }
+      }
+    },
+    "Digital Chime": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زنگ دیجیتال"
+          }
+        }
+      }
+    },
+    "Echo Chime": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زنگ پژواک"
+          }
+        }
+      }
+    },
+    "Glass Tap": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضربهٔ شیشه‌ای"
+          }
+        }
+      }
+    },
+    "Pluck": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زخمه"
+          }
+        }
+      }
+    },
+    "Soft Pop": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تق ملایم"
+          }
+        }
+      }
+    },
+    "Retro Blip": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیپ قدیمی"
+          }
+        }
+      }
+    },
+    "Bell": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناقوس"
+          }
+        }
+      }
+    },
+    "Low Bell": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناقوس بم"
+          }
+        }
+      }
+    },
+    "Shimmer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طنین درخشان"
+          }
+        }
+      }
+    },
+    "Melodic Chime": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زنگ آهنگین"
+          }
+        }
+      }
+    },
+    "Sparkle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرقه"
+          }
+        }
+      }
+    },
+    "Digital Pulse": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پالس دیجیتال"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعلان‌ها"
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأیید"
+          }
+        }
+      }
+    },
+    "Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خاموش"
+          }
+        }
+      }
+    },
+    "On": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روشن"
+          }
+        }
+      }
+    },
+    "On Call": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال مکالمه"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن تنظیمات"
+          }
+        }
+      }
+    },
+    "Open SBridge on an iPhone to scan the pairing code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای اسکن کد جفت‌سازی، SBridge را روی آیفون باز کنید."
+          }
+        }
+      }
+    },
+    "Open SBridge on your Android and tap **Start pairing**.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge را روی اندروید باز کنید و روی **شروع جفت‌سازی** بزنید."
+          }
+        }
+      }
+    },
+    "Open SBridge to read it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای خواندن پیامک، SBridge را باز کنید."
+          }
+        }
+      }
+    },
+    "Open SBridge to view the call.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای دیدن تماس، SBridge را باز کنید."
+          }
+        }
+      }
+    },
+    "Opens Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیمات را باز می‌کند"
+          }
+        }
+      }
+    },
+    "Pairing removed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جفت‌سازی حذف شد."
+          }
+        }
+      }
+    },
+    "Pairing timed out. Show a new QR code on the Android phone and scan again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهلت جفت‌سازی تمام شد. کد QR تازه‌ای روی گوشی سیم‌کارت‌دار باز کنید و دوباره اسکن کنید."
+          }
+        }
+      }
+    },
+    "Phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلفن"
+          }
+        }
+      }
+    },
+    "Receiver connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال گیرنده"
+          }
+        }
+      }
+    },
+    "Recents": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌های اخیر"
+          }
+        }
+      }
+    },
+    "Reconnecting…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال اتصال دوباره…"
+          }
+        }
+      }
+    },
+    "Return to call": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بازگشت به تماس"
+          }
+        }
+      }
+    },
+    "Ringing": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال زنگ‌خوردن"
+          }
+        }
+      }
+    },
+    "Round-trip verified · %lld ms": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال رفت‌وبرگشت در %lld میلی‌ثانیه تأیید شد"
+          }
+        }
+      }
+    },
+    "SMS alerts show the sender and message according to your iPhone’s Show Previews setting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمایش گوشی سیم‌کارت‌دار و متن در اعلان پیامک تابع تنظیم «نمایش پیش‌نمایش‌ها» در آیفون است."
+          }
+        }
+      }
+    },
+    "SMS is sent from your Android’s SIM. Carrier charges may apply.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک از سیم‌کارت گوشی اندرویدی ارسال می‌شود و ممکن است هزینهٔ اپراتور داشته باشد."
+          }
+        }
+      }
+    },
+    "SMS sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک ارسال شد."
+          }
+        }
+      }
+    },
+    "SMS shared from your Android will appear here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک‌هایی که از گوشی اندرویدی به اشتراک می‌گذارید اینجا نمایش داده می‌شوند."
+          }
+        }
+      }
+    },
+    "Scan QR Code": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسکن کد QR"
+          }
+        }
+      }
+    },
+    "Search": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جست‌وجو"
+          }
+        }
+      }
+    },
+    "Search messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جست‌وجوی پیام‌ها"
+          }
+        }
+      }
+    },
+    "Securing the Bluetooth link…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال برقراری اتصال امن بلوتوث…"
+          }
+        }
+      }
+    },
+    "Securing the link": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال برقراری اتصال امن"
+          }
+        }
+      }
+    },
+    "See calls and texts from your Android on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌ها و پیامک‌های گوشی اندرویدی را روی این آیفون ببینید."
+          }
+        }
+      }
+    },
+    "Send": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال"
+          }
+        }
+      }
+    },
+    "Send Message": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال پیام"
+          }
+        }
+      }
+    },
+    "Sending SMS…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال ارسال پیامک…"
+          }
+        }
+      }
+    },
+    "Sending…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال ارسال…"
+          }
+        }
+      }
+    },
+    "Sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال شد"
+          }
+        }
+      }
+    },
+    "Sent from Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "از گوشی اندرویدی ارسال شد"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیمات"
+          }
+        }
+      }
+    },
+    "Shows contact details": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزئیات مخاطب را نشان می‌دهد"
+          }
+        }
+      }
+    },
+    "Shows details": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزئیات را نشان می‌دهد"
+          }
+        }
+      }
+    },
+    "Shows options to send the message again": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزینه‌های ارسال دوبارهٔ پیام را نشان می‌دهد"
+          }
+        }
+      }
+    },
+    "Some or all of the SMS could not be sent. Check Android before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همه یا بخشی از پیامک ارسال نشد. قبل از تلاش دوباره گوشی سیم‌کارت‌دار را بررسی کنید."
+          }
+        }
+      }
+    },
+    "Speaker": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلندگو"
+          }
+        }
+      }
+    },
+    "Starting Bluetooth": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال راه‌اندازی بلوتوث"
+          }
+        }
+      }
+    },
+    "Status": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضعیت"
+          }
+        }
+      }
+    },
+    "Support SBridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمایت از SBridge"
+          }
+        }
+      }
+    },
+    "Sync Messages and Contacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همگام‌سازی پیام‌ها و مخاطبان"
+          }
+        }
+      }
+    },
+    "Sync could not finish. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همگام‌سازی کامل نشد. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Sync failed. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همگام‌سازی ناموفق بود. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Sync timed out. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهلت همگام‌سازی تمام شد. دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "Sync was interrupted. Previous items were kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همگام‌سازی قطع شد. موارد قبلی حفظ شدند."
+          }
+        }
+      }
+    },
+    "Syncing messages and contacts…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال همگام‌سازی پیام‌ها و مخاطبان…"
+          }
+        }
+      }
+    },
+    "Syncing…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال همگام‌سازی…"
+          }
+        }
+      }
+    },
+    "Talk Through iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مکالمه با آیفون"
+          }
+        }
+      }
+    },
+    "Phone settings": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیمات گوشی"
+          }
+        }
+      }
+    },
+    "Bluetooth discovery": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جست‌وجوی بلوتوث"
+          }
+        }
+      }
+    },
+    "Bluetooth connection": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برقراری اتصال بلوتوث"
+          }
+        }
+      }
+    },
+    "Bluetooth service": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرویس بلوتوث"
+          }
+        }
+      }
+    },
+    "Secure pairing": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأیید اتصال امن"
+          }
+        }
+      }
+    },
+    "Test message": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال و دریافت پیام آزمایشی"
+          }
+        }
+      }
+    },
+    "Bluetooth permission is missing": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجوز بلوتوث داده نشده است"
+          }
+        }
+      }
+    },
+    "No phone is paired": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی دیگری جفت نشده است"
+          }
+        }
+      }
+    },
+    "The connection is paused": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال موقتاً متوقف است"
+          }
+        }
+      }
+    },
+    "Bluetooth could not connect": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال بلوتوث برقرار نشد"
+          }
+        }
+      }
+    },
+    "The Bluetooth service did not respond": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرویس بلوتوث پاسخ نداد"
+          }
+        }
+      }
+    },
+    "Secure pairing failed": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأیید اتصال امن ناموفق بود"
+          }
+        }
+      }
+    },
+    "The Bluetooth link dropped": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال بلوتوث قطع شد"
+          }
+        }
+      }
+    },
+    "Timed out": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهلت انتظار تمام شد"
+          }
+        }
+      }
+    },
+    "Attempt %lld · %@: %@ (%lld ms)": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاش %1$lld · %2$@: %3$@ (%4$lld میلی‌ثانیه)"
+          }
+        }
+      }
+    },
+    "Testing: %@": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال آزمایش: %@"
+          }
+        }
+      }
+    },
+    "Send test report": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال گزارش آزمایش"
+          }
+        }
+      }
+    },
+    "Send the phone model, app and system versions, Bluetooth and power settings, and test results to SBridge to improve connection reliability? The report contains no contacts, numbers, messages, Bluetooth addresses or pairing secrets.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدل گوشی، نسخهٔ برنامه و سیستم‌عامل، وضعیت بلوتوث و باتری و نتیجهٔ آزمایش برای بهبود اتصال به SBridge ارسال شوند؟ گزارش شامل مخاطبان، شماره‌ها، پیام‌ها، نشانی بلوتوث یا کلید جفت‌سازی نیست."
+          }
+        }
+      }
+    },
+    "Send your phone model, software versions, recent connection events and, when available, audio diagnostics from your last call to SBridge?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدل گوشی، نسخه‌های نرم‌افزار، رویدادهای اخیر اتصال و در صورت وجود آمار فنی صدای آخرین تماس به SBridge ارسال شوند؟"
+          }
+        }
+      }
+    },
+    "Test report sent.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزارش آزمایش ارسال شد."
+          }
+        }
+      }
+    },
+    "Could not send the test report. Please try again.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزارش آزمایش ارسال نشد. دوباره تلاش کنید."
+          }
+        }
+      }
+    },
+    "Test Connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آزمایش اتصال"
+          }
+        }
+      }
+    },
+    "Testing the connection…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال آزمایش اتصال…"
+          }
+        }
+      }
+    },
+    "Testing…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال آزمایش…"
+          }
+        }
+      }
+    },
+    "Text Message · SMS": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک · SMS"
+          }
+        }
+      }
+    },
+    "Thank you for supporting sbridge.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "از حمایت شما از SBridge سپاسگزاریم."
+          }
+        }
+      }
+    },
+    "That code does not belong to sbridge.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این کد متعلق به SBridge نیست."
+          }
+        }
+      }
+    },
+    "That number can't be dialed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شماره‌گیری این شماره امکان‌پذیر نیست."
+          }
+        }
+      }
+    },
+    "The Bluetooth link was interrupted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال بلوتوث قطع شد."
+          }
+        }
+      }
+    },
+    "The Bluetooth stream was interrupted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتقال داده از طریق بلوتوث قطع شد."
+          }
+        }
+      }
+    },
+    "The Bluetooth write timed out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمان ارسال داده از طریق بلوتوث به پایان رسید."
+          }
+        }
+      }
+    },
+    "The call is no longer available on the receiving phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این تماس دیگر روی گوشی گیرنده در دسترس نیست."
+          }
+        }
+      }
+    },
+    "The call is no longer ringing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس دیگر در حال زنگ خوردن نیست."
+          }
+        }
+      }
+    },
+    "The link dropped. Check Android before sending again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال قطع شد. پیش از ارسال دوباره، گوشی اندرویدی را بررسی کنید."
+          }
+        }
+      }
+    },
+    "The relay did not respond.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار پاسخ نداد."
+          }
+        }
+      }
+    },
+    "The saved pairing cannot be opened. Forget it and scan a fresh code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جفت‌سازی ذخیره‌شده باز نشد. اتصال را حذف و کد جدید را اسکن کنید."
+          }
+        }
+      }
+    },
+    "The secure link was interrupted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال امن قطع شد."
+          }
+        }
+      }
+    },
+    "The Android phone could not complete the call action.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار نتوانست درخواست تماس را انجام دهد."
+          }
+        }
+      }
+    },
+    "The Android phone could not send this SMS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار نتوانست این پیامک را بفرستد."
+          }
+        }
+      }
+    },
+    "The Android phone did not answer the test.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار به آزمایش اتصال پاسخ نداد."
+          }
+        }
+      }
+    },
+    "The Android phone removed this link.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی سیم‌کارت‌دار این اتصال را حذف کرد."
+          }
+        }
+      }
+    },
+    "The tip couldn’t be completed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پرداخت حمایت مالی انجام نشد."
+          }
+        }
+      }
+    },
+    "The tip couldn’t be verified.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پرداخت حمایت مالی تأیید نشد."
+          }
+        }
+      }
+    },
+    "This SMS is too long to send.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این پیامک برای ارسال بیش از حد طولانی است."
+          }
+        }
+      }
+    },
+    "This message is too long to send as SMS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این پیام برای ارسال به‌صورت پیامک بیش از حد طولانی است."
+          }
+        }
+      }
+    },
+    "This recent call doesn’t have a phone number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای این تماس اخیر شماره‌ای ثبت نشده است."
+          }
+        }
+      }
+    },
+    "This removes the link and the synced calls, messages and contacts from this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال و تماس‌ها، پیام‌ها و مخاطبان همگام‌شده از این آیفون حذف می‌شوند."
+          }
+        }
+      }
+    },
+    "Tip %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمایت مالی به مبلغ %@"
+          }
+        }
+      }
+    },
+    "Tips are currently unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمایت مالی فعلاً در دسترس نیست."
+          }
+        }
+      }
+    },
+    "To": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گیرنده"
+          }
+        }
+      }
+    },
+    "To:": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گیرنده:"
+          }
+        }
+      }
+    },
+    "Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امروز"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاش دوباره"
+          }
+        }
+      }
+    },
+    "Turn On Notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روشن‌کردن اعلان‌ها"
+          }
+        }
+      }
+    },
+    "Turn On Notifications in Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روشن‌کردن اعلان‌ها در تنظیمات"
+          }
+        }
+      }
+    },
+    "Turn on Bluetooth to receive calls and messages.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای دریافت تماس‌ها و پیامک‌ها بلوتوث را روشن کنید."
+          }
+        }
+      }
+    },
+    "Turn on Call control and set up call audio in SBridge on your Android. Incoming calls use the iPhone call screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روی گوشی اندرویدی، در SBridge «کنترل تماس» را روشن کنید و صدای تماس را راه‌اندازی کنید. تماس‌های ورودی در صفحهٔ تماس آیفون نمایش داده می‌شوند."
+          }
+        }
+      }
+    },
+    "Turn on Call control in SBridge on Android to call from iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای تماس از آیفون، «کنترل تماس» را در SBridge روی گوشی اندرویدی روشن کنید."
+          }
+        }
+      }
+    },
+    "Turn on Send SMS in SBridge on the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در SBridge روی گوشی سیم‌کارت‌دار، «ارسال پیامک» را روشن کنید."
+          }
+        }
+      }
+    },
+    "Two-way": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوطرفه"
+          }
+        }
+      }
+    },
+    "Unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناشناس"
+          }
+        }
+      }
+    },
+    "Unlock this iPhone to read the saved link.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای خواندن اطلاعات اتصال ذخیره‌شده، قفل آیفون را باز کنید."
+          }
+        }
+      }
+    },
+    "Use the code shown by SBridge on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کدی را اسکن کنید که SBridge روی گوشی اندرویدی نشان می‌دهد."
+          }
+        }
+      }
+    },
+    "Wait for Android to finish sending the previous SMS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صبر کنید ارسال پیامک قبلی روی گوشی سیم‌کارت‌دار کامل شود."
+          }
+        }
+      }
+    },
+    "Waiting for the Android phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در انتظار گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "Waiting for your Android to connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در انتظار اتصال گوشی اندرویدی"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دیروز"
+          }
+        }
+      }
+    },
+    "You": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شما"
+          }
+        }
+      }
+    },
+    "Your message was not delivered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامتان تحویل داده نشد."
+          }
+        }
+      }
+    },
+    "Your tip is pending.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پرداخت حمایت مالی در انتظار تأیید است."
+          }
+        }
+      }
+    },
+    "SBridge Audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای SBridge"
+          }
+        }
+      }
+    },
+    "SBridge can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge می‌تواند دریافت تماس یا پیامک روی اندروید را به شما اطلاع دهد. نمایش گوشی سیم‌کارت‌دار و متن در اعلان پیامک تابع تنظیم «نمایش پیش‌نمایش‌ها» در آیفون است."
+          }
+        }
+      }
+    },
+    "SBridge is free. A tip is optional.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge رایگان است و حمایت مالی اختیاری است."
+          }
+        }
+      }
+    },
+    "iPhone couldn’t start the call.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیفون نتوانست تماس را برقرار کند."
+          }
+        }
+      }
+    },
+    "%lld more": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مورد دیگر"
+          }
+        }
+      }
+    },
+    "Call Through Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس از طریق گوشی اندرویدی"
+          }
+        }
+      }
+    },
+    "Send Android SMS": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال پیامک از گوشی اندرویدی"
+          }
+        }
+      }
+    },
+    "Recipient": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گیرنده"
+          }
+        }
+      }
+    },
+    "Message": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیام"
+          }
+        }
+      }
+    },
+    "Who would you like to call?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "می‌خواهید با چه کسی تماس بگیرید؟"
+          }
+        }
+      }
+    },
+    "Who would you like to text?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "می‌خواهید به چه کسی پیامک بفرستید؟"
+          }
+        }
+      }
+    },
+    "What should the message say?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متن پیام چه باشد؟"
+          }
+        }
+      }
+    },
+    "Call ${recipient} through Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس با ${recipient} از طریق گوشی اندرویدی"
+          }
+        }
+      }
+    },
+    "Send ${message} to ${recipient} through Android": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال ${message} به ${recipient} از طریق گوشی اندرویدی"
+          }
+        }
+      }
+    },
+    "Choose a phone number to call.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شماره‌ای برای تماس انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Finish your current call first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابتدا تماس فعلی را پایان دهید."
+          }
+        }
+      }
+    },
+    "Call requested through Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درخواست تماس به گوشی اندرویدی فرستاده شد."
+          }
+        }
+      }
+    },
+    "Choose a valid phone number for the SMS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ارسال پیامک، شمارهٔ تلفن معتبری انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Enter a message of up to 1,024 bytes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متنی با حداکثر ۱۰۲۴ بایت وارد کنید."
+          }
+        }
+      }
+    },
+    "Send this SMS to %@ from Android? %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این پیامک از گوشی اندرویدی به %@ فرستاده شود؟ %@"
+          }
+        }
+      }
+    },
+    "SMS canceled.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال پیامک لغو شد."
+          }
+        }
+      }
+    },
+    "SBridge couldn’t start sending this SMS. Check the recipient and try again in SBridge.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge نتوانست ارسال این پیامک را شروع کند. گیرنده را بررسی کنید و در SBridge دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "SBridge is already sending an SMS. Try again when it finishes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge در حال ارسال پیامک دیگری است. پس از پایان ارسال دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "SMS sent from Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیامک از گوشی اندرویدی ارسال شد."
+          }
+        }
+      }
+    },
+    "Link your Android to SBridge first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابتدا گوشی اندرویدی را با SBridge جفت کنید."
+          }
+        }
+      }
+    },
+    "Check Bluetooth in SBridge and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلوتوث را در SBridge بررسی کنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "SBridge couldn’t connect to your Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge نتوانست به گوشی اندرویدی وصل شود."
+          }
+        }
+      }
+    },
+    "Android didn’t confirm the call. Check Android before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گوشی اندرویدی تماس را تأیید نکرد. پیش از شماره‌گیری دوباره، آن گوشی را بررسی کنید."
+          }
+        }
+      }
+    },
+    "iPhone Contacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطبان آیفون"
+          }
+        }
+      }
+    },
+    "Siri Calling": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس با Siri"
+          }
+        }
+      }
+    },
+    "Default SIM": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیم‌کارت پیش‌فرض"
+          }
+        }
+      }
+    },
+    "Choose SIM": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب سیم‌کارت"
+          }
+        }
+      }
+    },
+    "SIM unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیم‌کارت در دسترس نیست"
+          }
+        }
+      }
+    },
+    "Android default": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیش‌فرض اندروید"
+          }
+        }
+      }
+    },
+    "Choose an available SIM on the Android phone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیم‌کارت فعالی را روی گوشی سیم‌کارت‌دار انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Choose Who to Call": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب مخاطب تماس"
+          }
+        }
+      }
+    },
+    "Choose a contact to call in SBridge.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در SBridge یک مخاطب برای تماس انتخاب کن."
+          }
+        }
+      }
+    },
+    "Choose a recipient and write your message in SBridge.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در SBridge گیرنده را انتخاب کن و پیامت را بنویس."
+          }
+        }
+      }
+    },
+    "Missed Calls": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌های بی‌پاسخ"
+          }
+        }
+      }
+    },
+    "No Missed Calls": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس بی‌پاسخی نیست"
+          }
+        }
+      }
+    },
+    "All Calls": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همهٔ تماس‌ها"
+          }
+        }
+      }
+    },
+    "Call Back Last Missed Call": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس برگشتی به آخرین تماس بی‌پاسخ"
+          }
+        }
+      }
+    },
+    "SBridge hasn’t recorded any missed calls yet.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنوز تماس بی‌پاسخی در SBridge ثبت نشده است."
+          }
+        }
+      }
+    },
+    "Call back %@?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به %@ زنگ بزنم؟"
+          }
+        }
+      }
+    },
+    "Contact": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخاطب"
+          }
+        }
+      }
+    },
+    "Find Contact": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیدا کردن مخاطب"
+          }
+        }
+      }
+    },
+    "Which contact would you like to find?": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دنبال کدام مخاطب می‌گردی؟"
+          }
+        }
+      }
+    },
+    "Confirm the phone number in SBridge.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شمارهٔ تلفن را در SBridge تأیید کنید."
+          }
+        }
+      }
+    },
+    "Pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنجاق کردن"
+          }
+        }
+      }
+    },
+    "Unpin": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برداشتن سنجاق"
+          }
+        }
+      }
+    },
+    "Pinned": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنجاق‌شده"
+          }
+        }
+      }
+    },
+    "Hide Alerts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بی‌صدا کردن اعلان‌ها"
+          }
+        }
+      }
+    },
+    "Show Alerts": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعال کردن اعلان‌ها"
+          }
+        }
+      }
+    },
+    "Alerts Hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعلان‌ها بی‌صدا هستند"
+          }
+        }
+      }
+    },
+    "Connection": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال"
+          }
+        }
+      }
+    },
+    "Share Diagnostic Report": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک‌گذاری گزارش عیب‌یابی"
+          }
+        }
+      }
+    },
+    "General": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمومی"
+          }
+        }
+      }
+    },
+    "Sharing": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک‌گذاری"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیشرفته"
+          }
+        }
+      }
+    },
+    "About": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دربارهٔ برنامه"
+          }
+        }
+      }
+    },
+    "Connected to your Android phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به گوشی سیم‌کارت‌دار شما وصل شد"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحلهٔ %lld از %lld"
+          }
+        }
+      }
+    },
+    "The QR code expires after about two minutes. If it expires, show a new code on your Android phone and scan again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کد QR حدود دو دقیقه اعتبار دارد. اگر منقضی شد، روی گوشی سیم‌کارت‌دار کد تازه‌ای نشان دهید و دوباره اسکن کنید."
+          }
+        }
+      }
+    },
+    "Pairing is local: calls, messages and contacts stay between your two phones over Bluetooth and your local Wi-Fi. Nothing goes through a server, and there is no account.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جفت‌سازی محلی است: تماس‌ها، پیامک‌ها و مخاطبان از طریق بلوتوث و وای‌فای محلی فقط بین دو گوشی شما می‌مانند. هیچ‌چیز از سرور عبور نمی‌کند و حسابی در کار نیست."
+          }
+        }
+      }
+    },
+    "Without the microphone, callers may not hear you on calls through your Android phone. You can allow it later in iPhone Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون میکروفون، ممکن است طرف مقابل در تماس‌های گوشی سیم‌کارت‌دار صدای شما را نشنود. بعداً می‌توانید آن را در تنظیمات آیفون فعال کنید."
+          }
+        }
+      }
+    },
+    "If you skip this, calls and texts still arrive in SBridge, but your iPhone will not alert you. You can turn alerts on later in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اگر این مرحله را رد کنید، تماس‌ها و پیامک‌ها همچنان به SBridge می‌رسند، اما آیفون به شما هشدار نمی‌دهد. بعداً می‌توانید هشدارها را در تنظیمات روشن کنید."
+          }
+        }
+      }
+    },
+    "After setup, make a short test call to check that both sides can hear each other.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پس از راه‌اندازی، یک تماس آزمایشی کوتاه بگیرید تا مطمئن شوید هر دو طرف صدای هم را می‌شنوند."
+          }
+        }
+      }
+    },
+    "Connected via Wi-Fi": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل از طریق وای‌فای"
+          }
+        }
+      }
+    },
+    "Wi-Fi connection path": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسیر اتصال وای‌فای"
+          }
+        }
+      }
+    },
+    "Wi-Fi standby is ready if Bluetooth drops": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وای‌فای آمادهٔ جایگزینی است اگر بلوتوث قطع شود"
+          }
+        }
+      }
+    },
+    "Bluetooth is preferred. On the same local Wi-Fi network, SBridge also keeps a Wi-Fi connection ready and switches to it if Bluetooth drops. There is no internet relay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلوتوث ترجیح داده می‌شود. در همان شبکهٔ وای‌فای محلی، SBridge یک اتصال وای‌فای را نیز آماده نگه می‌دارد و اگر بلوتوث قطع شود به آن سوییچ می‌کند. رلهٔ اینترنتی وجود ندارد."
+          }
+        }
+      }
+    },
+    "Bluetooth can wake SBridge in the background. iOS may suspend the Wi-Fi path while SBridge is in the background, and it cannot restart SBridge after you force-quit the app, so keep Bluetooth on for incoming calls.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلوتوث می‌تواند SBridge را در پس‌زمینه بیدار کند. iOS ممکن است مسیر وای‌فای را وقتی SBridge در پس‌زمینه است معلق کند و پس از بستن اجباری برنامه نمی‌تواند SBridge را دوباره راه‌اندازی کند؛ پس برای تماس‌های ورودی بلوتوث را روشن نگه دارید."
+          }
+        }
+      }
+    },
+    "Sending Phone Wi-Fi": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وای‌فای گوشی سیم‌کارت‌دار"
+          }
+        }
+      }
+    },
+    "No Wi-Fi networks found.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شبکهٔ وای‌فای پیدا نشد."
+          }
+        }
+      }
+    },
+    "Secured network": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شبکهٔ رمزدار"
+          }
+        }
+      }
+    },
+    "Wi-Fi controls require updated SBridge on Android and network setup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کنترل وای‌فای به نسخهٔ به‌روز SBridge روی اندروید و تنظیمات شبکه نیاز دارد."
+          }
+        }
+      }
+    },
+    "Scan for Wi-Fi Networks": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جست‌وجوی شبکه‌های وای‌فای"
+          }
+        }
+      }
+    },
+    "Turn on Wi-Fi to view networks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای دیدن شبکه‌ها وای‌فای را روشن کنید."
+          }
+        }
+      }
+    },
+    "Wi-Fi Password": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز وای‌فای"
+          }
+        }
+      }
+    },
+    "Password": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز عبور"
+          }
+        }
+      }
+    },
+    "Unknown caller": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس‌گیرندهٔ ناشناس"
+          }
+        }
+      }
+    },
+    "Join": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال"
+          }
+        }
+      }
+    },
+    "Sending status unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضعیت ارسال نامشخص است"
+          }
+        }
+      }
+    },
+    "Hide message text in notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پنهان کردن متن پیام در اعلان‌ها"
+          }
+        }
+      }
+    },
+    "Notifications show a generic placeholder instead of the message text. Copy Code still works.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در اعلان‌ها به‌جای متن پیام، متن عمومی نمایش داده می‌شود. «کپی کد» همچنان کار می‌کند."
+          }
+        }
+      }
+    },
+    "Require Face ID or Passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل با Face ID یا رمز گوشی"
+          }
+        }
+      }
+    },
+    "Ask for Face ID or your passcode when SBridge opens and after it goes to the background. Incoming calls can still be answered from the system call screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنگام باز شدن SBridge و پس از رفتن آن به پس‌زمینه، Face ID یا رمز گوشی خواسته می‌شود. تماس‌های ورودی همچنان از صفحهٔ تماس سیستم قابل پاسخ‌گویی‌اند."
+          }
+        }
+      }
+    },
+    "SBridge is locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SBridge قفل است"
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن قفل"
+          }
+        }
+      }
+    },
+    "Unlock SBridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل SBridge را باز کنید"
+          }
+        }
+      }
+    },
+    "Turn on app lock": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل برنامه را فعال کنید"
+          }
+        }
+      }
+    },
+    "Authentication failed. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احراز هویت ناموفق بود. دوباره تلاش کنید."
+          }
+        }
+      }
+    },
+    "Set a Passcode First": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اول رمز گوشی را تنظیم کنید"
+          }
+        }
+      }
+    },
+    "App lock needs Face ID, Touch ID, or an iPhone passcode. Set one up in iPhone Settings, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل برنامه به Face ID، Touch ID یا رمز آیفون نیاز دارد. یکی را در تنظیمات آیفون تنظیم کنید و دوباره تلاش کنید."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

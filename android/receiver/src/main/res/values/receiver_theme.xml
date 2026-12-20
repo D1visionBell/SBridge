@@ -1,0 +1,20 @@
+<resources>
+    <style name="Theme.sbridge.Receiver" parent="Theme.sbridge">
+        <item name="android:colorBackground">@color/receiver_surface</item>
+        <item name="android:windowBackground">@color/receiver_surface</item>
+        <item name="colorSurface">@color/receiver_surface</item>
+    </style>
+    <style name="ThemeOverlay.sbridge.Receiver.CallKeypad" parent="">
+        <item name="materialButtonOutlinedStyle">@style/Widget.sbridge.Receiver.CallKey</item>
+    </style>
+    <style name="Widget.sbridge.Receiver.CallKey" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:textAppearance">@style/TextAppearance.sbridge.TitleLarge</item>
+        <item name="cornerRadius">20dp</item>
+    </style>
+    <color name="receiver_surface">#F5F6FA</color>
+    <color name="receiver_call_surface">#E9EDFC</color>
+    <color name="receiver_call_end">#B3261E</color>
+    <color name="receiver_pairing_body">#EDF2FF</color>
+    <color name="receiver_pairing_settings">#EDF2FF</color>
+    <color name="receiver_pairing_settings_ink">@color/sbridge_on_surface</color>
+</resources>

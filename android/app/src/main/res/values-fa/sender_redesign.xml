@@ -1,0 +1,25 @@
+<resources>
+    <string name="s_ui_welcome_title">یک سیم‌کارت.\nدو گوشی.</string>
+    <string name="s_ui_welcome_detail">تماس‌ها و پیامک‌های این گوشی اندرویدی را روی گوشی دوم دریافت کنید.</string>
+    <string name="s_ui_start_guide">شروع راهنمای راه‌اندازی</string>
+    <string name="s_ui_skip_setup">رد کردن راه‌اندازی</string>
+    <string name="s_ui_connection_intro">با SBridge روی گوشی دوم اسکن کنید.</string>
+    <string name="s_ui_guide_progress">مرحلهٔ %1$d از %2$d</string>
+    <string name="s_ui_welcome_steps">۱. با کد QR جفت شوید\n۲. انتخاب کنید چه چیزی به اشتراک گذاشته شود\n۳. صدای تماس را آزمایش کنید</string>
+    <string name="s_ui_pairing_local">جفت‌سازی محلی است: هیچ‌چیز از سرور عبور نمی‌کند و حسابی در کار نیست. اگر کد منقضی شد، کد تازه‌ای نشان دهید.</string>
+    <string name="s_ui_app_group">برنامه</string>
+    <string name="s_ui_settings_audio">صدا را راه‌اندازی کنید، روش‌ها را ببینید یا آزمایش کنید.</string>
+    <string name="s_ui_wireless_method">اشکال‌زدایی بی‌سیم</string>
+    <string name="s_ui_wireless_method_detail">از وای‌فای و گزینه‌های توسعه‌دهندهٔ همین گوشی استفاده کنید.</string>
+    <string name="s_ui_usb_method">USB</string>
+    <string name="s_ui_call_controls_group">کنترل تماس</string>
+    <string name="s_ui_call_control_detail">در بخش اشتراک‌گذاری مشخص کنید گیرنده چه کارهایی می‌تواند انجام دهد.</string>
+    <string name="s_ui_help_sharing_title">چه چیزهایی را به اشتراک بگذارم؟</string>
+    <string name="s_ui_help_pairing_title">کد را کجا اسکن کنم؟</string>
+    <string name="s_ui_help_audio_title">صدای تماس چه کاری انجام می‌دهد؟</string>
+    <string name="s_ui_help_done">متوجه شدم</string>
+    <string name="s_ui_shizuku_inactive_title">اجرای Shizuku</string>
+    <string name="s_ui_shizuku_unsupported_title">Shizuku پشتیبانی نمی‌شود</string>
+    <string name="s_ui_shizuku_denied_title">مجوز رد شد</string>
+    <string name="s_ui_audio_unavailable">صدای تماس در دسترس نیست</string>
+</resources>

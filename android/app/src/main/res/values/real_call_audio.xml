@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_real_audio_title">Pezhvak audio test</string>
+    <string name="s_real_audio_redirect">Redirect</string>
+    <string name="s_real_audio_dial">From a third phone, call this Sender’s SIM number and answer on the paired Receiver.</string>
+    <string name="s_real_audio_setup">Connect the receiving phone and enable Call alerts, Call control, and two-way call audio before testing.</string>
+    <string name="s_real_audio_end_first">End the current call before starting a new audio test.</string>
+    <string name="s_real_audio_cancel">Cancel test</string>
+</resources>

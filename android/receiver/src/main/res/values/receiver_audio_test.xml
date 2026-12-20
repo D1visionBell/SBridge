@@ -1,0 +1,16 @@
+<resources>
+    <string name="r_share_call_audio_report">Share last call audio report</string>
+    <string name="r_call_audio_report_empty">Make a call with SBridge audio first. You can share the report here after the call.</string>
+    <string name="r_pair_connecting">Connecting…</string>
+    <string name="r_pair_keep_nearby">Keep both phones nearby with Bluetooth on.</string>
+    <string name="r_pair_invalid_code">QR code not recognized</string>
+    <string name="r_pair_scan_sender">Scan the QR code shown in SBridge Sender.</string>
+    <string name="r_pair_scan_again">Scan again</string>
+    <string name="r_pair_timed_out">Pairing timed out</string>
+    <string name="r_pair_back">Back to pairing</string>
+    <string name="r_connection_lost">Connection lost</string>
+    <string name="r_connection_reconnecting">Reconnecting…</string>
+    <string name="r_connection_stay_near">Stay near the sending phone.</string>
+    <string name="r_connection_syncing">Syncing…</string>
+    <string name="r_connection_syncing_detail">Getting recent messages and contacts.</string>
+</resources>

@@ -1,0 +1,23 @@
+<resources>
+    <string name="r_reconnect_now">اتصال دوباره</string>
+    <string name="r_reconnect_detail">بلوتوث را روشن بگذارید و دو گوشی را نزدیک هم قرار دهید.</string>
+    <string name="r_enable_bluetooth">روشن کردن بلوتوث</string>
+    <string name="r_link_while_syncing">تا پایان همگام‌سازی نزدیک گوشی فرستنده بمانید.</string>
+    <string name="r_camera_unavailable">دوربین باز نشد. تصویر کد QR جفت‌سازی را انتخاب کنید.</string>
+    <string name="r_settings_connection">اتصال و همگام‌سازی</string>
+    <string name="r_settings_alerts">اعلان‌ها</string>
+    <string name="r_manage_notifications">مدیریت اعلان‌ها</string>
+    <string name="r_settings_unavailable">اندروید نتوانست این تنظیمات را باز کند.</string>
+    <string name="r_dial_zero">۰، برای علامت مثبت لمس کنید و نگه دارید</string>
+    <string name="r_compose_empty">شروع گفتگو</string>
+    <string name="r_compose_empty_detail">شماره وارد کنید یا یک مخاطب همگام‌شده را انتخاب کنید.</string>
+    <string name="r_conversation_empty">این گفتگو هنوز پیامی ندارد</string>
+    <string name="r_conversation_empty_detail">پیام‌های این شماره اینجا نمایش داده می‌شوند.</string>
+    <string name="r_settings_microphone">میکروفون</string>
+    <string name="r_permission_on">مجاز</string>
+    <string name="r_permission_off">خاموش</string>
+    <string name="r_allow_legacy_location">اجازهٔ دسترسی به مکان</string>
+    <string name="r_enable_legacy_location">روشن کردن مکان</string>
+    <string name="r_legacy_location_detail">برای پیدا کردن گوشی فرستنده از طریق بلوتوث، دسترسی به مکان دقیق را بدهید و مکان را روشن کنید.</string>
+    <string name="r_need_legacy_location">دسترسی به مکان لازم است</string>
+</resources>

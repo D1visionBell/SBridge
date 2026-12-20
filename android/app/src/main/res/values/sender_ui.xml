@@ -1,0 +1,30 @@
+<resources>
+    <string name="s_ui_back">Back</string>
+    <string name="s_ui_audio_tab">Audio</string>
+    <string name="s_ui_audio_setup_methods">Audio setup</string>
+    <string name="s_ui_calls_group">Calls</string>
+    <string name="s_ui_resume_guide">Continue setup guide</string>
+    <string name="s_ui_qr_expired">Pairing code expired</string>
+    <string name="s_qr_high_contrast">High-contrast QR code</string>
+    <string name="s_ui_new_qr">Show a new QR code</string>
+    <string name="s_ui_bluetooth_off">Turn on Bluetooth to continue.</string>
+    <string name="s_ui_sharing_tab">Sharing</string>
+    <string name="s_ui_guide_pairing">Open SBridge on your other phone.\nTap Scan QR.</string>
+    <string name="s_ui_finish_guide">Finish setup</string>
+    <string name="s_ui_guide_qr_expiry">Expires in 2 min</string>
+    <string name="s_ui_guide_help_for">Help for %1$s</string>
+    <string name="s_ui_guide_help_sharing">Choose Call alerts for incoming calls or Text messages for SMS. You can change these choices later in Sharing.</string>
+    <string name="s_ui_guide_help_pairing">Tap Show QR code here and keep the code open. On the other phone, open the receiving app and tap Scan QR.</string>
+    <string name="s_ui_guide_help_audio">Open Set up call audio and choose Shizuku, Wireless debugging, or USB. Follow the steps for the method you choose.</string>
+    <string name="s_audio_two_way_required">Calls need two-way audio.</string>
+    <string name="s_audio_restart">Restart audio</string>
+    <string name="s_audio_handset_only">Phone audio only</string>
+    <string name="s_permission_needed_short">Permission needed</string>
+    <string name="s_phone_app_optional">Hold, waiting &amp; transfer</string>
+    <string name="s_call_alerts_required">Call alerts required</string>
+    <string name="s_open_on_receiver">Open SBridge on the receiver.</string>
+    <string name="s_reconnect_receiver">Reconnect to %1$s</string>
+    <string name="s_guide_choose_access">Choose what to share.</string>
+    <string name="s_guide_skip_audio">Skip call audio</string>
+    <string name="s_audio_unsupported_short">Two-way audio needs Android 13+.</string>
+</resources>

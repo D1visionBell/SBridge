@@ -1,0 +1,56 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Choose Photo": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتخاب عکس"
+          }
+        }
+      }
+    },
+    "Remove Photo": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف عکس"
+          }
+        }
+      }
+    },
+    "Could not read this photo. Try another one.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این عکس خوانده نشد. عکس دیگری انتخاب کنید."
+          }
+        }
+      }
+    },
+    "Sender battery is at %lld%%.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارژ گوشی فرستنده به %lld٪ رسیده است."
+          }
+        }
+      }
+    },
+    "Sender has been disconnected for two minutes. Check Bluetooth, Wi-Fi, and the distance between phones.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دو دقیقه است که ارتباط با فرستنده قطع شده. بلوتوث، وای‌فای و فاصلهٔ دو گوشی را بررسی کنید."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

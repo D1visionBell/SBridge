@@ -1,0 +1,67 @@
+[
+  {
+    "from": "receiver",
+    "json": "{\"type\":\"ready\"}",
+    "sealed": "0300000000000000008a1245c8a8e7912ad2ccaa36dca4af117cff601fec7b37602d6e56b33b8e5a4d"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"ready\"}",
+    "sealed": "0300000000000000009d5d3baeb1ced15982fc23d3a9aea7862392c2082463e9660b4f9a8e67af5ef3"
+  },
+  {
+    "from": "receiver",
+    "json": "{\"type\":\"sync\",\"id\":\"fixture-sync\"}",
+    "sealed": "030000000000000001c3f64fc3deeb9d6fa0feb65fd26072eb0081d647782401f4b701aacb88ff269a297d8e39a71715c0b88e0b1412c28ba006ea37"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"sync_begin\",\"id\":\"fixture-sync\",\"country\":\"us\"}",
+    "sealed": "0300000000000000015a51acdeb3a73476cfae7bfb92e3fb8811059e7d565c08ebf99c5c469f43f29e28bb6e66a493799b1a7f4a9b4d720e618a3b46bccad048bd55e986e340999bf9eb72f90e4687d233"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"contacts_batch\",\"id\":\"fixture-sync\",\"items\":[{\"id\":\"fixture-contact\",\"name\":\"QA contact\",\"numbers\":[\"2025550100\"]}]}",
+    "sealed": "0300000000000000021de4ad354f7ba453be0ae3d0a91a71e088586dded171b1860ae866b07bb453203505fd2dd4eb608c15567e4b2c61718730ea7ef44965e9c290fb4706b1e6225c52b5ad86e67512da2b8388f59a90cf0ea59ed0ebeab3a82c7694259c2a6c40b4c1733db74d27a19aeb28b23681b57888b3c4b1e1c6c0a8da12b6d00925e115e1e0b5a13213de256a6d1bbbac32"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"sms_batch\",\"id\":\"fixture-sync\",\"items\":[{\"id\":\"fixture-sms\",\"address\":\"2025550100\",\"body\":\"Synthetic SMS from QA\",\"date\":1700000001000,\"direction\":\"in\"}]}",
+    "sealed": "0300000000000000038342de2a01e31e9de88a522a15249d5cfe4ed267be7b1a7b897aead3274c7b67c8be4dac4494ac3cdbfbedc06cf4ac23cff61f6c94019de67ea71a3c3d96ef0c39941d4c60671468a0eee20e1bf76fb6342e5289f46935212300b83006a68af9aba10f8f85507baab719152ecf00d02c2283401446bf86f91476001f8c341425bc7fa343895e3db547b37a60ad66c2c4ff499fc1ae326181f33e47e334535d8625c7cd8781291ac37d8ba42ba3d1d0c7d1a623"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"sync_end\",\"id\":\"fixture-sync\",\"smsCursor\":\"1700000001000:1\"}",
+    "sealed": "030000000000000004dc95a36cedf1b7cba829984a1e9064a4fb75220b8664068776cbd28858e5480337a8c5d2d867eeeb1bf53980cfacc66d195a1e3784118a3a3dacba296fcccef6b43428948163e92374961fb95d2fc46804660c4e60"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"call\",\"id\":\"00000000-0000-4000-8000-000000000001\",\"address\":\"2025550100\",\"date\":1700000000000,\"state\":\"ringing\"}",
+    "sealed": "03000000000000000501ac92a598457f6ac78006fd9b80cd860d059ee4c51bae60e154e77ba4c25349f24418589fb986dd694c517ee37f74ca6a31dd87f570750f667263f994224e4e532b5213f0a844b0e1d22adfa4f4c359480b180ca8f8602384f08770fd7294b76a4781a5b340c56245f50e339ca7e2488c13c0e39ac5f1302fa2f6730cc46c8a87d21305891be51b04"
+  },
+  {
+    "from": "receiver",
+    "json": "{\"type\":\"call_answer\",\"id\":\"00000000-0000-4000-8000-000000000001\"}",
+    "sealed": "030000000000000002ac4822177a41b8e70b69b284d7767b87b77221d0f29ac844236d39fc4de77217375d9c48cf3f6abf92f7065d149c2c72de84210a63f3e0eaa357d394e2072d53e3a0ed3beed3f6d218a8b4290b664aa70224"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"call\",\"id\":\"00000000-0000-4000-8000-000000000001\",\"address\":\"2025550100\",\"date\":1700000000000,\"state\":\"active\"}",
+    "sealed": "03000000000000000625094d2274845446bfe05c61ee64500590c355ffb6e50915d70fff4c840f00adbd5745aa9fba75de3794e45dedbcf6bc4e2e7e27d596a88b04ebada81128573bc868f0f7fd17daa3a842a26c538d4119d97ce2a9ec779e2f449e3a3a6cfa0b7e1b2666b89ba3a18164ac7caea2a8132865dfac67afc9b2f997fe27bd4a0f358e8ad8bcd7462bad3b"
+  },
+  {
+    "from": "receiver",
+    "json": "{\"type\":\"call_end\",\"id\":\"00000000-0000-4000-8000-000000000001\"}",
+    "sealed": "030000000000000003de8f235866c1fb37200eef13287305a00a1ae330655f0460314c994f6dc806b4b3cb386a0007b3d278658771fe225f36f09da63051f0379a918f977f60eedab4c88a55f05f202ab2a10b7049ddeb08"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"call\",\"id\":\"00000000-0000-4000-8000-000000000001\",\"address\":\"2025550100\",\"date\":1700000000000,\"state\":\"ended\"}",
+    "sealed": "030000000000000007bc490b4a912f5e71c0a739a46e9664e41a1472376526d54352fd09f2d70b2cac44097c7992ccf87720ea81c264e4eecd756ae40a1f4e56a0577f13559eeb1751229cc1d6a160013b8d64fd6c53476d623af30b63845263d6c80b304b528121cf3b91bfaab4f61576730700c2234390ffce5d7fac9d0f7c2990f1c96a744e678a3f22dd97d8ae1b"
+  },
+  {
+    "from": "sender",
+    "json": "{\"type\":\"sms\",\"id\":\"fixture-sms\",\"address\":\"2025550100\",\"body\":\"Synthetic SMS from QA\",\"date\":1700000001000,\"direction\":\"in\"}",
+    "sealed": "030000000000000008bc6d7feb00560c7313220d50c414be12452da548f207a5fe9c380df7c878abe8de4ad59a7fd016db9a9cd4c4c1c178392501c97639ebf1365286d196154c9fc55f6f1c2ad4c96d8b8aa60fa79e8821d3357cfbeb3276be27082f6ca2347b919a3f9e44ae46787d1091a03d81056a05896a67fa029a54d48f4c513f568be342b76d23f84bdef6c3f7262825cbe0"
+  }
+]

@@ -1,0 +1,22 @@
+<resources>
+    <string name="sb_language">Language</string>
+    <string name="sb_settings">Settings</string>
+    <string name="sb_pair_phones">Pair your phones</string>
+    <string name="sb_cancel_pairing">Cancel pairing</string>
+    <string name="sb_test_passed">Connection test passed.</string>
+    <string name="sb_cancel">Cancel</string>
+    <string name="sb_forget">Forget</string>
+    <string name="sb_close">Close</string>
+    <string name="sb_continue">Continue</string>
+    <string name="sb_contacts">Contacts</string>
+    <string name="sb_brand">SBridge</string>
+    <string name="sb_sim_default">Default SIM</string>
+    <string name="sb_sim_choose">Choose SIM</string>
+    <string name="sb_sim_unavailable">SIM unavailable</string>
+    <string name="sb_sim_slot">SIM %1$d</string>
+    <string name="sb_sim_current">SIM · %1$s</string>
+    <string name="sb_sim_system">Android default</string>
+    <string name="sb_sms_checking">Checking SMS status on the sending phone…</string>
+    <string name="sb_sms_older">Older messages</string>
+    <string name="sb_sms_newer">Newer messages</string>
+</resources>

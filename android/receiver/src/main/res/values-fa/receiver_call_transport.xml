@@ -1,0 +1,4 @@
+<resources>
+    <string name="r_call_audio_wifi">صدای تماس از طریق Wi-Fi</string>
+    <string name="r_call_audio_bluetooth">صدای تماس از طریق بلوتوث</string>
+</resources>

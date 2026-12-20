@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_permissions">مجوزها</string>
+    <string name="r_import_device_contacts">وارد کردن مخاطبان گوشی</string>
+    <string name="r_import_contacts">وارد کردن</string>
+    <string name="r_device_contacts_imported">مخاطبان به SBridge اضافه شدند</string>
+    <string name="r_no_device_contacts">مخاطبی در گوشی پیدا نشد</string>
+    <string name="r_device_contacts_permission">برای وارد کردن مخاطبان، دسترسی مخاطبان را در تنظیمات اندروید فعال کنید.</string>
+    <string name="r_remove_device_contact">حذف مخاطب از SBridge</string>
+    <string name="r_sms_autofill">پر کردن خودکار کد پیامک</string>
+    <string name="r_sms_autofill_detail">کدهای اخیر گوشی فرستندهٔ متصل را پیشنهاد می‌دهد.</string>
+    <string name="r_sms_autofill_use">استفاده از کد %1$s در SBridge</string>
+</resources>

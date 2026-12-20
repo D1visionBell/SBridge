@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_sender_network_group">تلفن و شبکه</string>
+    <string name="s_sender_network_allow">اینترنت</string>
+    <string name="s_sender_network_help">گوشی جفت‌شده می‌تواند دادهٔ همراه، هات‌اسپات و شبکهٔ وای‌فای را کنترل کند. برای دادن دسترسی اندروید، کنترل‌های شبکه را راه‌اندازی کنید.</string>
+    <string name="s_sender_network_setup">راه‌اندازی کنترل‌های شبکه</string>
+    <string name="s_sender_network_setup_detail">برای دسترسی به تنظیمات شبکهٔ اندروید، از شیزوکو، اشکال‌زدایی USB یا در صورت دسترس بودن، اشکال‌زدایی بی‌سیم استفاده کنید. صدای تماس می‌تواند روی همین گوشی بماند.</string>
+    <string name="s_sender_network_starting">در حال راه‌اندازی مؤلفهٔ فرستنده…</string>
+    <string name="s_default_sms_sim">سیم‌کارت پیش‌فرض پیامک</string>
+    <string name="s_default_call_sim_system">برای تماس، سیم‌کارت پیش‌فرض را در تنظیمات اندروید انتخاب کنید.</string>
+</resources>

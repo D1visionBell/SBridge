@@ -1,0 +1,12 @@
+<resources>
+    <string name="sb_section_connection">اتصال</string>
+    <string name="sb_section_sharing">اشتراک‌گذاری</string>
+    <string name="sb_section_notifications">اعلان‌ها</string>
+    <string name="sb_section_advanced">پیشرفته</string>
+    <string name="sb_section_troubleshooting">عیب‌یابی</string>
+    <string name="sb_section_about">درباره برنامه</string>
+    <string name="sb_section_recommended">پیشنهاد برای این گوشی</string>
+    <string name="sb_section_alternatives">روش‌های دیگر</string>
+    <string name="sb_section_tools">شبکه و حالت بی‌صدا</string>
+    <string name="sb_section_test_audio">آزمایش صدای تماس</string>
+</resources>

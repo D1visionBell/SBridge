@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_sender_network_group">Phone and network</string>
+    <string name="s_sender_network_allow">Internet</string>
+    <string name="s_sender_network_help">The paired phone can control mobile data, hotspot, and the Wi-Fi network. Set up network controls to grant Android access.</string>
+    <string name="s_sender_network_setup">Set up network controls</string>
+    <string name="s_sender_network_setup_detail">Use Shizuku, USB or Wireless debugging where available to grant access to Android’s network settings. Call audio can stay on this phone.</string>
+    <string name="s_sender_network_starting">Starting the Sender component…</string>
+    <string name="s_default_sms_sim">Default SMS SIM</string>
+    <string name="s_default_call_sim_system">For calls, choose the default SIM in Android Settings.</string>
+</resources>

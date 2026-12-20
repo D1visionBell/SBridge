@@ -1,0 +1,22 @@
+<resources>
+    <string name="sb_language">زبان برنامه</string>
+    <string name="sb_settings">تنظیمات</string>
+    <string name="sb_pair_phones">جفت‌سازی گوشی‌ها</string>
+    <string name="sb_cancel_pairing">لغو جفت‌سازی</string>
+    <string name="sb_test_passed">آزمایش اتصال موفق بود.</string>
+    <string name="sb_cancel">لغو</string>
+    <string name="sb_forget">حذف اتصال</string>
+    <string name="sb_close">بستن</string>
+    <string name="sb_continue">ادامه</string>
+    <string name="sb_contacts">مخاطبان</string>
+    <string name="sb_brand">SBridge</string>
+    <string name="sb_sim_default">سیم‌کارت پیش‌فرض</string>
+    <string name="sb_sim_choose">انتخاب سیم‌کارت</string>
+    <string name="sb_sim_unavailable">سیم‌کارت در دسترس نیست</string>
+    <string name="sb_sim_slot">سیم‌کارت %1$d</string>
+    <string name="sb_sim_current">سیم‌کارت · %1$s</string>
+    <string name="sb_sim_system">پیش‌فرض اندروید</string>
+    <string name="sb_sms_checking">در حال بررسی وضعیت پیامک روی گوشی فرستنده…</string>
+    <string name="sb_sms_older">پیام‌های قدیمی‌تر</string>
+    <string name="sb_sms_newer">پیام‌های جدیدتر</string>
+</resources>

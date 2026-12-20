@@ -1,0 +1,21 @@
+<resources>
+    <string name="r_contact_search">Search contacts</string>
+    <string name="r_contact_favorites">Favorites</string>
+    <string name="r_contact_favorite">Add to Favorites</string>
+    <string name="r_contact_unfavorite">Remove from Favorites</string>
+    <string name="r_contact_add">Add contact on Sender</string>
+    <string name="r_contact_edit">Edit contact on Sender</string>
+    <string name="r_contact_name">Name</string>
+    <string name="r_contact_numbers">Phone numbers</string>
+    <string name="r_contact_one_per_line">One number per line</string>
+    <string name="r_contact_save">Save</string>
+    <string name="r_contact_no_matches">No matching contacts</string>
+    <string name="r_contact_no_matches_detail">Try another search or choose All contacts.</string>
+    <string name="r_contact_duplicate">A number is already on another contact or appears twice.</string>
+    <string name="r_contact_invalid">Enter valid phone numbers, one per line.</string>
+    <string name="r_contact_stale">This contact changed on Sender. Sync and open it again.</string>
+    <string name="r_contact_read_only">Edit this linked or read-only contact on Sender.</string>
+    <string name="r_contact_denied">Connect and allow contact edits on Sender.</string>
+    <string name="r_contact_failed">Couldn’t save the contact change. Try again.</string>
+    <string name="r_contact_unconfirmed">Sender didn’t confirm the change. Sync before retrying.</string>
+</resources>

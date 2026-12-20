@@ -1,0 +1,258 @@
+name: SBridge Android
+
+# Personal-fork CI: verify on PR/push, and produce installable signed release
+# APKs on push to main and on manual runs. No secrets are required: without a
+# configured keystore an ephemeral one is generated for the run (see the
+# signing warning in the job summary). For a stable signer across runs, set
+# the repository secrets documented in README.md ("Android signing").
+
+on:
+  pull_request:
+    paths: ['android/**', 'tests/**', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', 'tests/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      build_receiver:
+        description: Also build the Android Receiver APK
+        type: boolean
+        default: true
+      provenance:
+        description: Attest the release APKs from the default branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One run per ref at a time: a newer push cancels the older run instead of
+# racing it for the same sbridge-android artifact. Manual runs are grouped
+# separately so they do not cancel (or get cancelled by) push runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # Google's read-only mirror of Maven Central. android/settings.gradle.kts
+  # reads this variable and, when set, points both the plugin-management and
+  # dependency-resolution mavenCentral() repositories at it instead of
+  # repo.maven.apache.org (same artifacts/checksums, Google-hosted CDN).
+  # Unset it (local builds do) to resolve from Maven Central directly.
+  MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
+  # Offline Persian digit Vosk model (~30 MB). Not committed: GitHub's web
+  # upload rejects files over 25 MB. Fetched at build time from the pinned
+  # upstream EZcall commit by android/tools/fetch_vosk_model.sh, which
+  # verifies its SHA-256 (ee738296…adac9) and fails loudly on mismatch.
+  # The cache steps below key on that same hash.
+
+jobs:
+  verify:
+    name: Android verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache Vosk Persian digit model
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: android/app/src/main/assets/vosk-fa-digits-0.42-v1.zip
+          key: vosk-fa-digits-ee738296a864ad93f231782f94927b71a280024542d6d040f038fac1c52adac9
+
+      - name: Fetch Vosk Persian digit model (pinned upstream, SHA-256 verified)
+        run: bash tools/fetch_vosk_model.sh
+
+      - name: Select JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+
+      - name: Install Android SDK 36
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+
+      - name: Build, test and lint Android apps
+        run: |
+          bash ./gradlew --no-daemon \
+            :app:assembleDebug :app:testDebugUnitTest :app:lintDebug \
+            :receiver:assembleDebug :receiver:testDebugUnitTest :receiver:lintDebug
+
+      - name: Report lint errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for report in Path(".").glob("*/build/reports/lint-results-*.xml"):
+              for issue in ET.parse(report).getroot().findall("issue"):
+                  if issue.get("severity") in {"Fatal", "Error"}:
+                      location = issue.find("location")
+                      print(f"{location.get('file')}:{location.get('line')}: {issue.get('id')} {issue.get('message')}")
+          PY
+
+  release:
+    name: Build signed SBridge release APKs
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache Vosk Persian digit model
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: android/app/src/main/assets/vosk-fa-digits-0.42-v1.zip
+          key: vosk-fa-digits-ee738296a864ad93f231782f94927b71a280024542d6d040f038fac1c52adac9
+
+      - name: Fetch Vosk Persian digit model (pinned upstream, SHA-256 verified)
+        run: bash android/tools/fetch_vosk_model.sh
+
+      - name: Select JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+
+      - name: Install Android SDK 36
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+
+      # Signing, in priority order:
+      #   1. SBRIDGE_KEYSTORE_BASE64 secret (+ password secrets) — stable signer.
+      #   2. A committed android/sbridge.jks (+ password secrets) — stable signer.
+      #   3. An ephemeral keystore generated here — installable, but the signer
+      #      changes every run, so Android refuses in-place updates.
+      # The Gradle build signs release with android/sbridge.jks when present.
+      - name: Prepare signing and assemble release APKs
+        env:
+          SBRIDGE_KEYSTORE_BASE64: ${{ secrets.SBRIDGE_KEYSTORE_BASE64 }}
+          SBRIDGE_KEYSTORE_PASSWORD: ${{ secrets.SBRIDGE_KEYSTORE_PASSWORD }}
+          SBRIDGE_KEY_ALIAS: ${{ secrets.SBRIDGE_KEY_ALIAS }}
+          SBRIDGE_KEY_PASSWORD: ${{ secrets.SBRIDGE_KEY_PASSWORD }}
+          BUILD_RECEIVER: ${{ inputs.build_receiver }}
+        run: |
+          set -eu
+          if [ -n "$SBRIDGE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$SBRIDGE_KEYSTORE_BASE64" | base64 --decode > android/sbridge.jks
+            signing_mode="repository secret keystore (stable signer)"
+          elif [ -f android/sbridge.jks ]; then
+            signing_mode="committed android/sbridge.jks (stable signer)"
+          else
+            ephemeral_password="$(openssl rand -base64 24)"
+            echo "::add-mask::$ephemeral_password"
+            keytool -genkeypair -keystore android/sbridge.jks -alias sbridge \
+              -keyalg RSA -keysize 4096 -validity 10950 \
+              -storepass "$ephemeral_password" -keypass "$ephemeral_password" \
+              -dname "CN=SBridge ephemeral CI, O=SBridge"
+            export SBRIDGE_KEYSTORE_PASSWORD="$ephemeral_password"
+            export SBRIDGE_KEY_PASSWORD="$ephemeral_password"
+            export SBRIDGE_KEY_ALIAS="sbridge"
+            signing_mode="ephemeral CI keystore (signer changes every run)"
+            echo "::warning title=DO NOT INSTALL as your real install::No stable signing keystore configured; these APKs use a throwaway per-run key and cannot be updated in place by later builds. Configure SBRIDGE_KEYSTORE_BASE64 + SBRIDGE_KEYSTORE_PASSWORD secrets and re-run. See the job summary and README.md."
+          fi
+          if [ -z "$SBRIDGE_KEYSTORE_PASSWORD" ]; then
+            echo "::error::A keystore is configured but the SBRIDGE_KEYSTORE_PASSWORD secret is empty. Set it (and SBRIDGE_KEY_ALIAS / SBRIDGE_KEY_PASSWORD if they differ from the defaults) in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          {
+            echo "## SBridge Android release"
+            echo ""
+            echo "Signing: **$signing_mode**."
+            case "$signing_mode" in
+              ephemeral*)
+                echo ""
+                echo "> [!CAUTION]"
+                echo "> ## DO NOT INSTALL these APKs as your real SBridge install"
+                echo ">"
+                echo "> No stable signing keystore is configured, so these APKs are signed"
+                echo "> with a throwaway key generated for this run only (the artifact name"
+                echo "> stays \`sbridge-android\`, but treat this build as disposable /"
+                echo "> test-only). Installing one now locks you into uninstalling it —"
+                echo "> losing pairing and app data — before any later build can install."
+                echo "> Configure the signing secrets (below / README.md) and re-run first."
+                echo ""
+                echo "> [!WARNING]"
+                echo "> These APKs are signed with a throwaway key generated for this run."
+                echo "> They install fine, but the next CI build will have a different signer,"
+                echo "> so Android will refuse to update in place — you would have to uninstall"
+                echo "> first, losing pairing and app data. To fix this once, generate a"
+                echo "> keystore, store it base64-encoded in the SBRIDGE_KEYSTORE_BASE64"
+                echo "> repository secret, and set SBRIDGE_KEYSTORE_PASSWORD (plus"
+                echo "> SBRIDGE_KEY_ALIAS / SBRIDGE_KEY_PASSWORD if needed). See README.md."
+                ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          build_receiver=true
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$BUILD_RECEIVER" != true ]; then
+            build_receiver=false
+          fi
+          sender_version="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' android/app/build.gradle.kts | head -n 1)"
+          receiver_version="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' android/receiver/build.gradle.kts | head -n 1)"
+          out="$RUNNER_TEMP/sbridge-apks"
+          mkdir -p "$out"
+          cd android
+          tasks=":app:assembleRelease"
+          if [ "$build_receiver" = true ]; then
+            tasks="$tasks :receiver:assembleRelease"
+          fi
+          # General ARM build (armeabi-v7a + arm64-v8a), then arm64-only.
+          bash ./gradlew --no-daemon $tasks
+          cp app/build/outputs/apk/release/app-release.apk "$out/sbridge-sender-$sender_version.apk"
+          if [ "$build_receiver" = true ]; then
+            cp receiver/build/outputs/apk/release/receiver-release.apk "$out/sbridge-receiver-$receiver_version.apk"
+          fi
+          bash ./gradlew --no-daemon $tasks -PsenderAbi=arm64 -PreceiverAbi=arm64
+          cp app/build/outputs/apk/release/app-release.apk "$out/sbridge-sender-$sender_version-arm64.apk"
+          if [ "$build_receiver" = true ]; then
+            cp receiver/build/outputs/apk/release/receiver-release.apk "$out/sbridge-receiver-$receiver_version-arm64.apk"
+          fi
+          cd "$out"
+          sha256sum ./*.apk > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbridge-android
+          path: ${{ runner.temp }}/sbridge-apks/
+          if-no-files-found: error
+          retention-days: 30
+
+  attest:
+    name: Attest release APKs
+    if: github.event_name == 'workflow_dispatch' && inputs.provenance && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbridge-android
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: '*.apk'

@@ -1,0 +1,4 @@
+<!-- These new strings have English and Persian resources. Other locales use the English fallback. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="s_contact_write">Allow contact edits from Receiver</string>
+</resources>

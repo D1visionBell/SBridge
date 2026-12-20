@@ -1,0 +1,23 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="r_contact_all">همهٔ مخاطبان</string>
+    <string name="r_contact_options">گزینه‌های مخاطب</string>
+    <string name="sms_search">جست‌وجوی پیام‌ها</string>
+    <string name="sms_search_thread">جست‌وجو در گفتگو</string>
+    <string name="sms_search_empty">پیام مطابقی پیدا نشد</string>
+    <string name="sms_search_empty_detail">عبارت جست‌وجو یا فیلتر را تغییر دهید.</string>
+    <string name="sms_search_position">%1$d از %2$d</string>
+    <string name="sms_search_previous">نتیجهٔ قبلی</string>
+    <string name="sms_search_next">نتیجهٔ بعدی</string>
+    <string name="sms_mark_all_read">همه را خوانده‌شده علامت بزن</string>
+    <string name="sms_archive">بایگانی</string>
+    <string name="sms_unarchive">خروج از بایگانی</string>
+    <string name="sms_archived">بایگانی‌شده‌ها</string>
+    <string name="sms_pin">سنجاق کردن گفتگوها</string>
+    <string name="sms_unpin">برداشتن سنجاق گفتگوها</string>
+    <string name="sms_pinned">سنجاق‌شده</string>
+    <string name="sms_changes_failed">به‌روزرسانی گفتگوها انجام نشد.</string>
+    <plurals name="sms_selection_count">
+        <item quantity="one">%d انتخاب‌شده</item>
+        <item quantity="other">%d انتخاب‌شده</item>
+    </plurals>
+</resources>

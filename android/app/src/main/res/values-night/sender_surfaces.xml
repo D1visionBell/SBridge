@@ -1,0 +1,4 @@
+<resources>
+    <color name="sender_surface">@color/sbridge_surface</color>
+    <color name="sender_card">@color/sbridge_surface_container_low</color>
+</resources>

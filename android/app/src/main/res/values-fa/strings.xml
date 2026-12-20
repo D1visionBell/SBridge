@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_nearby_rationale_title">اجازهٔ دسترسی دستگاه‌های نزدیک</string>
+    <string name="s_nearby_rationale">دسترسی دستگاه‌های نزدیک به این گوشی امکان می‌دهد گوشی گیرنده را با بلوتوث پیدا کند و به آن وصل شود. بدون این دسترسی، گوشی‌ها جفت یا دوباره وصل نمی‌شوند.</string>
+    <string name="s_not_now">اکنون نه</string>
+    <string name="s_allow_permission">اجازه دادن</string>
+    <string name="s_call_alerts_title">نمایش تماس‌های ورودی</string>
+    <string name="s_call_notifications_needed">این برنامه به‌عنوان برنامهٔ تلفن، برای نمایش تماس‌های ورودی و در حال انجام به اعلان نیاز دارد. اعلان‌ها را در تنظیمات روشن کنید.</string>
+    <string name="s_full_screen_calls_needed">برای نمایش تماس‌های ورودی روی صفحهٔ قفل و روی برنامه‌های دیگر، اعلان تمام‌صفحه را برای این برنامه در تنظیمات مجاز کنید.</string>
+    <string name="s_call_alerts_needed">اعلان و تماس تمام‌صفحه را مجاز کنید</string>
+    <string name="s_toggle_on">روشن</string>
+    <string name="s_toggle_off">خاموش</string>
+    <string name="s_relay_resume_notice">برای ادامهٔ انتقال، برنامه را باز کنید.</string>
+    <string name="s_relay_resume_channel">توقف انتقال</string>
+    <string name="s_pause_device">توقف موقت</string>
+    <string name="s_resume_device">ادامه</string>
+    <string name="s_pause_device_detail">توقف موقت این دستگاه را جفت‌شده نگه می‌دارد، اما تا وقتی ادامه ندهید انتقال به آن و اتصال دوباره متوقف می‌شود.</string>
+    <string name="s_resume_device_detail">متوقف شده است. تا وقتی ادامه ندهید، تماس‌ها و پیامک‌ها به این دستگاه منتقل نمی‌شوند.</string>
+    <string name="s_permission_tap_to_allow">نیاز به دسترسی – برای اجازه ضربه بزنید</string>
+    <string name="s_audio_recommended">پیشنهادی</string>
+    <string name="s_expanded">باز</string>
+    <string name="s_collapsed">بسته</string>
+    <string name="s_step_of">مرحلهٔ %1$d از %2$d</string>
+</resources>

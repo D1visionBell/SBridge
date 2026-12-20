@@ -1,0 +1,37 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.sbridge.Sender" parent="Theme.sbridge">
+        <item name="android:windowBackground">@color/sender_surface</item>
+        <item name="colorSurface">@color/sender_surface</item>
+        <item name="colorSurfaceContainerLow">@color/sender_card</item>
+        <item name="materialCardViewFilledStyle">@style/Widget.sbridge.SenderCard</item>
+    </style>
+    <color name="sender_surface">#F5F6FA</color>
+    <color name="sender_card">#EEF1F8</color>
+    <color name="sender_welcome_background">#173AA6</color>
+    <color name="sender_welcome_description">#E0E9FF</color>
+    <color name="sender_welcome_button_ink">#15398B</color>
+    <color name="sender_hero_blue">#174AC0</color>
+    <color name="sender_qr_border">#C9D2E3</color>
+    <style name="Widget.sbridge.SenderCard" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+    </style>
+    <style name="Widget.sbridge.SenderWallet" parent="Widget.sbridge.SenderCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="TextAppearance.sbridge.SenderWelcome" parent="TextAppearance.sbridge.HeadlineLarge">
+        <item name="android:textSize">44sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">48sp</item>
+        <item name="android:textFontWeight" tools:targetApi="28">500</item>
+    </style>
+    <style name="TextAppearance.sbridge.SenderWordmark" parent="TextAppearance.sbridge.TitleLarge">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textFontWeight" tools:targetApi="28">500</item>
+    </style>
+    <style name="ThemeOverlay.sbridge.SenderSettingChip" parent="">
+        <item name="chipStyle">@style/Widget.Material3.Chip.Assist</item>
+    </style>
+    <style name="Theme.sbridge.CallAudioOverlay" parent="Theme.sbridge.Sender">
+        <item name="materialButtonStyle">@style/Widget.Material3.Button.ElevatedButton</item>
+    </style>
+</resources>

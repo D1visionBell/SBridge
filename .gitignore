@@ -1,0 +1,39 @@
+# Build outputs
+.gradle/
+**/build/
+**/DerivedData/
+*.apk
+*.aab
+*.ipa
+*.xcresult
+android/releases/
+
+# IDE / local machine state
+.idea/
+**/xcuserdata/
+*.xcuserstate
+.kotlin/
+local.properties
+/ios/xtool/
+/ios/.bsp/
+
+# Signing material and secrets — never commit passwords or private keys.
+# Exception: android/sbridge.jks may be committed intentionally as the fork's
+# stable sideload signer (its password still lives only in CI secrets / local
+# environment). It is not currently committed; CI falls back to an ephemeral
+# keystore or the SBRIDGE_KEYSTORE_BASE64 secret. Think before committing it:
+# anyone with the file plus the password can sign as SBridge.
+*.jks
+!android/sbridge.jks
+*.keystore
+*.p12
+*.mobileprovision
+keystore.properties
+signing.properties
+.env
+.env.*
+
+# Offline Persian digit Vosk model (~30 MB): not committed because GitHub's
+# web upload rejects files over 25 MB. CI fetches it at build time; local
+# builds run android/tools/fetch_vosk_model.sh (or .ps1) once.
+android/app/src/main/assets/vosk-fa-digits-0.42-v1.zip

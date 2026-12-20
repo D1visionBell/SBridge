@@ -1,0 +1,20 @@
+<resources>
+    <string name="sb_tools_wifi_title">Sending Phone Wi-Fi</string>
+    <string name="sb_tools_wifi">Wi-Fi</string>
+    <string name="sb_tools_wifi_setup">Wi-Fi controls require an updated Sender and network setup.</string>
+    <string name="sb_tools_wifi_scan">Scan for Wi-Fi networks</string>
+    <string name="sb_tools_wifi_empty">No Wi-Fi networks found.</string>
+    <string name="sb_tools_wifi_password">Wi-Fi password</string>
+    <string name="sb_tools_wifi_join">Join</string>
+    <string name="sb_tools_wifi_off">Turn on Wi-Fi on the sending phone first.</string>
+    <string name="sb_tools_wifi_missing">This Wi-Fi network is no longer available. Scan again.</string>
+    <string name="sb_tools_wifi_password_error">Check the Wi-Fi password.</string>
+    <string name="sb_tools_wifi_join_failed">The sending phone couldn’t join this Wi-Fi network.</string>
+    <string name="sb_tools_wifi_current">Currently connected</string>
+    <string name="sb_tools_wifi_saved">Saved network</string>
+    <string name="sb_tools_wifi_open">Open network</string>
+    <string name="sb_tools_wifi_on_status">Sender Wi-Fi on</string>
+    <string name="sb_tools_wifi_off_status">Sender Wi-Fi off</string>
+    <string name="sb_tools_tile">SBridge Phone Tools</string>
+    <string name="r_status_widget">Status Widget</string>
+</resources>

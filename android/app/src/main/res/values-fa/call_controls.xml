@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_native_calls">برنامهٔ تلفن</string>
+    <string name="s_native_incoming">تماس ورودی</string>
+    <string name="s_native_ongoing">تماس در جریان</string>
+    <string name="s_native_waiting">تماس پشت خط</string>
+    <string name="s_native_held">در انتظار</string>
+    <string name="s_native_answer">پاسخ</string>
+    <string name="s_native_decline">رد تماس</string>
+    <string name="s_native_end">پایان تماس</string>
+    <string name="s_native_hold">نگه‌داشتن تماس</string>
+    <string name="s_native_resume">ادامهٔ تماس</string>
+    <string name="s_native_keypad">صفحه‌کلید تماس</string>
+    <string name="s_native_mute">قطع میکروفون</string>
+    <string name="s_native_unmute">وصل میکروفون</string>
+    <string name="s_native_speaker">بلندگو</string>
+    <string name="s_native_phone">صدای گوشی</string>
+    <string name="s_native_sim">انتخاب سیم‌کارت</string>
+    <string name="s_native_number">شمارهٔ تلفن</string>
+    <string name="s_native_delete_digit">پاک کردن رقم</string>
+    <string name="s_native_dial_zero">۰. برای علامت مثبت نگه دارید.</string>
+    <string name="s_native_place">تماس</string>
+    <string name="s_native_invalid">شمارهٔ تلفن معتبری وارد کنید.</string>
+    <string name="s_native_failed">برقراری تماس ممکن نشد.</string>
+    <string name="s_native_recent">تماس‌های اخیر</string>
+    <string name="s_native_no_recent">تماس اخیری وجود ندارد.</string>
+    <string name="s_native_unknown">تماس‌گیرندهٔ ناشناس</string>
+    <string name="s_native_role_on">پیش‌فرض</string>
+    <string name="s_native_open">باز کردن شماره‌گیر</string>
+    <string name="s_native_swap">جابه‌جایی تماس‌ها</string>
+</resources>
