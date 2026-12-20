@@ -217,7 +217,11 @@ final class CallAudio: @unchecked Sendable {
                 }
             }
             voiceProcessingEnabled = input.isVoiceProcessingEnabled
+            #if os(iOS)
             let route = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portType.rawValue).joined(separator: ",")
+            #else
+            let route = "macos"
+            #endif
             if voiceProcessingEnabled {
                 Self.logger.notice("Voice processing enabled (route: \(route, privacy: .public))")
             } else {

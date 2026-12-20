@@ -112,7 +112,7 @@ internal class LanControl(
         val queueLock = Any()
         val closed = AtomicBoolean()
         val notified = AtomicBoolean()
-        lateinit var setupDeadline: Runnable
+        var setupDeadline: Runnable? = null
         @Volatile var session: Wire.Session? = null
         @Volatile var credential: ReceiverCredential? = null
         @Volatile var link: ReceiverLink? = null
@@ -193,7 +193,7 @@ internal class LanControl(
                 socket.keepAlive = true
             }
             peer.setupDeadline = Runnable { if (!peer.ready) closePeer(peer) }
-            handler.postDelayed(peer.setupDeadline, HELLO_TIMEOUT_MS)
+            peer.setupDeadline?.let { handler.postDelayed(it, HELLO_TIMEOUT_MS) }
             thread(name = "sbridge-lan-write", isDaemon = true) { writeLoop(peer) }
             thread(name = "sbridge-lan-read", isDaemon = true) { readLoop(peer) }
         }
@@ -307,7 +307,7 @@ internal class LanControl(
         require(accepted)
         peer.link = link
         peer.ready = true
-        handler.removeCallbacks(peer.setupDeadline)
+        peer.setupDeadline?.let { handler.removeCallbacks(it) }
         check(enqueueJson(peer, JSONObject().put("type", "ready"), highPriority = true))
         Log.i(TAG, "LAN control link authenticated")
     }
@@ -361,7 +361,7 @@ internal class LanControl(
     private fun closePeer(peer: Peer) {
         if (!peer.closed.compareAndSet(false, true)) return
         synchronized(lock) { peers.remove(peer) }
-        if (peer::setupDeadline.isInitialized) handler.removeCallbacks(peer.setupDeadline)
+        peer.setupDeadline?.let { handler.removeCallbacks(it) }
         peer.credential?.key?.fill(0)
         peer.credential = null
         runCatching { peer.socket.close() }

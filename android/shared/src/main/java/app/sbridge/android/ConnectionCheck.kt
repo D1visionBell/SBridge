@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
