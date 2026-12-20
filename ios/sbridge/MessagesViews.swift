@@ -787,41 +787,47 @@ struct ConversationView: View {
         }
     }
 
+    @ViewBuilder
+    private func bubbleContent(_ row: Row, unattachedReaction: (SMSReaction, String)?,
+                               text: AttributedString, url: URL?, webLink: Bool) -> some View {
+        if let (reaction, quoted) = unattachedReaction {
+            HStack(spacing: 8) {
+                reactionIcon(reaction, size: 18)
+                Text(verbatim: quoted).foregroundStyle(.secondary)
+            }
+        } else if webLink, let url {
+            Link(destination: url) {
+                HStack(spacing: 10) {
+                    Text(verbatim: row.body)
+                    Image(systemName: "safari.fill").accessibilityHidden(true)
+                }
+                .padding(.vertical, 6)
+            }
+            .foregroundStyle(.secondary)
+        } else {
+            Text(text)
+                .foregroundStyle(row.received ? Color.primary : Color.white)
+                .tint(row.received ? Color.accentColor : Color.white)
+        }
+    }
+
     private func messageBubble(_ row: Row) -> some View {
         let unattachedReaction = row.pending ? nil : SMSReaction.parse(row.body)
         let text = Self.linked(row.body)
         let url = text.runs.count == 1 ? text.runs.first?.link : nil
         let webLink = url?.scheme?.lowercased() == "https" || url?.scheme?.lowercased() == "http"
         let shape = BubbleShape(received: row.received)
-        return Group {
-                if let (reaction, quoted) = unattachedReaction {
-                    HStack(spacing: 8) {
-                        reactionIcon(reaction, size: 18)
-                        Text(verbatim: quoted).foregroundStyle(.secondary)
-                    }
-                } else if webLink, let url {
-                    Link(destination: url) {
-                        HStack(spacing: 10) {
-                            Text(verbatim: row.body)
-                            Image(systemName: "safari.fill").accessibilityHidden(true)
-                        }
-                        .padding(.vertical, 6)
-                    }
-                    .foregroundStyle(.secondary)
-                } else {
-                    Text(text)
-                        .foregroundStyle(row.received ? Color.primary : Color.white)
-                        .tint(row.received ? Color.accentColor : Color.white)
-                }
-            }
-                .frame(minWidth: 14)
-                .padding(.horizontal, 15)
-                .padding(.vertical, 9)
-                .background(shape.fill(row.received || webLink || unattachedReaction != nil ?
-                                       Color(uiColor: .systemGray5) : Color(uiColor: .systemGreen)))
-                .contentShape(.contextMenuPreview, shape)
-                .accessibilityLabel((row.received ? relay.name(for: address) : sbText("You")) + ", " +
-                                    (unattachedReaction.map { sbText($0.0.label) + ", " + $0.1 } ?? row.body))
+        let background: Color = row.received || webLink || unattachedReaction != nil
+            ? Color(uiColor: .systemGray5) : Color(uiColor: .systemGreen)
+        let sender = row.received ? relay.name(for: address) : sbText("You")
+        let spoken = unattachedReaction.map { sbText($0.0.label) + ", " + $0.1 } ?? row.body
+        return bubbleContent(row, unattachedReaction: unattachedReaction, text: text, url: url, webLink: webLink)
+            .frame(minWidth: 14)
+            .padding(.horizontal, 15)
+            .padding(.vertical, 9)
+            .background(shape.fill(background))
+            .contentShape(.contextMenuPreview, shape)
+            .accessibilityLabel(sender + ", " + spoken)
     }
 
     private func bubbleRow(_ row: Row) -> some View {

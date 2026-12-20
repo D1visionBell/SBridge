@@ -386,14 +386,14 @@ final class LanControl {
 
     private func receiveFrame(generation: Int) {
         receiveExact(4, generation: generation) { [weak self] header in
-            guard let self, let header else { return }
+            guard let self else { return }
             let size = header.reduce(0) { ($0 << 8) | Int($1) }
             guard (1...RelayWire.limit).contains(size) else {
                 self.failConnection(generation: generation)
                 return
             }
             self.receiveExact(size, generation: generation) { [weak self] body in
-                guard let self, let body else { return }
+                guard let self else { return }
                 self.process(body, generation: generation)
                 if !self.closed, self.connectionGeneration == generation,
                    self.connection != nil, self.phase != .idle {
