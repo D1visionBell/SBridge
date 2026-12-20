@@ -41,6 +41,40 @@ class DeviceProfileTest {
         assertTrue(result.decodeToString().contains("\"receiver_reports\""))
     }
 
+    @Test fun receiverReportStatusAlwaysExplainsEmptyReports() {
+        assertEquals("no_active_link", DeviceProfile.receiverReportStatus(null, 0))
+        assertEquals("ok", DeviceProfile.receiverReportStatus(null, 1))
+        assertEquals("timeout", DeviceProfile.receiverReportStatus("timeout", 0))
+        assertEquals("no_role", DeviceProfile.receiverReportStatus("no_role", 0))
+        assertEquals("no_active_link", DeviceProfile.receiverReportStatus("private", 0))
+    }
+
+    @Test fun setupMissingNamesUnprovenSteps() {
+        assertEquals(listOf("uplink_confirmation", "remembered_route", "calibration"),
+            DeviceProfile.setupMissing("WIRELESS", true, false, null, false))
+        assertEquals(emptyList<String>(),
+            DeviceProfile.setupMissing("WIRELESS", true, true, "normal", true))
+        assertEquals(listOf("call_audio_method", "call_audio_disabled"),
+            DeviceProfile.setupMissing(null, false, true, "normal", true))
+    }
+
+    @Test fun trimmingShedsAttemptsBeforeReceiverReportsAndSaysSo() {
+        val attempts = (1..8).map { mapOf("attempt" to it, "fixture" to "x".repeat(2500)) }
+        val report = mapOf<String, Any?>("audio_attempts" to attempts,
+            "receiver_reports" to listOf("r".repeat(3000)), "receiver_report_status" to "ok")
+        val result = DeviceProfile.encodeLocalReport(report, emptyList(), emptyList()).decodeToString()
+        assertTrue(result.toByteArray().size <= 16 * 1024)
+        assertTrue(result.contains("\"receiver_reports\":[\"${"r".repeat(3000)}\"]"))
+        assertTrue(result.contains("\"receiver_report_status\":\"ok\""))
+        // A report that cannot fit even after shedding everything else keeps an
+        // explicit empty list with status trimmed, never a silent omission.
+        val huge = mapOf<String, Any?>("receiver_reports" to listOf("r".repeat(20_000)),
+            "receiver_report_status" to "ok")
+        val trimmed = DeviceProfile.encodeLocalReport(huge, emptyList(), emptyList()).decodeToString()
+        assertTrue(trimmed.contains("\"receiver_reports\":[]"))
+        assertTrue(trimmed.contains("\"receiver_report_status\":\"trimmed\""))
+    }
+
     @Test fun relaySupportNeedsBluetoothOnToJudgeAdvertising() {
         assertEquals(Support.UNSUPPORTED, DeviceProfile.relaySupport(false, null, null).support)
         assertEquals(Support.UNKNOWN, DeviceProfile.relaySupport(true, false, null).support)

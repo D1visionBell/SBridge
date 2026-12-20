@@ -67,6 +67,19 @@ class ConnectionJournalTest {
         assertEquals(setOf("code", "elapsed_ms"), events[2].keys)
     }
 
+    @Test fun linkEventsKeepBoundedMtu() {
+        val events = ConnectionJournal.reportEvents(listOf(
+            Entry(10, Code.BLE_CONNECTED, "mtu=517"),
+            Entry(11, Code.BLE_AUTHENTICATED, "mtu=247, links=1, audio=true"),
+            Entry(12, Code.BLE_CONNECTED, "mtu=9999")), 10)
+        assertEquals(517, events[0]["mtu"])
+        assertEquals(247, events[1]["mtu"])
+        assertEquals(1, events[1]["links"])
+        assertEquals(true, events[1]["audio"])
+        assertNull(events[2]["mtu"])
+        assertEquals("stack_disconnected", ConnectionJournal.dropReason("Gatt closed by stack"))
+    }
+
     @Test fun encodesAndDecodesEntries() {
         val entry = Entry(1_700_000_000_000, Code.BLE_DROPPED, "Gatt closed by stack, status=8")
         assertEquals(entry, ConnectionJournal.decode(ConnectionJournal.encode(entry)))
@@ -138,7 +151,8 @@ class ConnectionJournalTest {
         assertEquals(listOf(
             mapOf("code" to "BLE_DROPPED", "elapsed_ms" to 0L, "reason" to "stack_disconnected",
                 "source" to "stack", "status" to 8, "screen_on" to false, "relay_running" to true),
-            mapOf("code" to "BLE_LINK_ENDED", "elapsed_ms" to 80L, "reason" to "frame_failed", "source" to "sender"),
+            mapOf("code" to "BLE_LINK_ENDED", "elapsed_ms" to 80L, "reason" to "frame_failed_in",
+                "source" to "sender", "direction" to "in"),
             mapOf("code" to "AUDIO_TRANSPORT", "elapsed_ms" to 120L, "route" to "normal", "path" to "bluetooth",
                 "direction" to "downlink_sent", "fallback" to true, "media" to "coc"),
             mapOf("code" to "AUDIO_GUIDED_RESULT", "elapsed_ms" to 120L, "route" to "redirect", "guided" to true,
@@ -181,6 +195,43 @@ class ConnectionJournalTest {
         assertNull(AudioDiagnostics.attempt(detail.replace("tx_hz=8000", "tx_hz=8888")))
         assertNull(AudioDiagnostics.attempt("$detail attempt=5"))
         assertNull(AudioDiagnostics.attempt(detail.replace("voiced_ms=500", "voiced_ms=900")))
+    }
+
+    @Test fun frameFailuresExportDirectionAndExceptionNameOnly() {
+        val events = ConnectionJournal.reportEvents(listOf(
+            Entry(10, Code.BLE_DROPPED, "Incoming frame failed, direction=in, error=IllegalStateException, screen_on=true"),
+            Entry(20, Code.BLE_DROPPED, "Outgoing frame failed, direction=out, error=AEADBadTagException"),
+            Entry(30, Code.BLE_LINK_ENDED, "Outgoing frame failed: SecurityException"),
+            Entry(40, Code.BLE_LINK_ENDED, "Incoming frame failed, direction=in, error=private")
+        ), since = 10)
+        assertEquals("frame_failed_in", events[0]["reason"])
+        assertEquals("in", events[0]["direction"])
+        assertEquals("IllegalStateException", events[0]["error"])
+        assertEquals("frame_failed_out", events[1]["reason"])
+        assertEquals("out", events[1]["direction"])
+        assertEquals("AEADBadTagException", events[1]["error"])
+        assertEquals("frame_failed_out", events[2]["reason"])
+        assertEquals("SecurityException", events[2]["error"])
+        assertEquals("frame_failed_in", events[3]["reason"])
+        assertNull(events[3]["error"])
+    }
+
+    @Test fun callEventsExportOnlyFixedTokens() {
+        val events = ConnectionJournal.reportEvents(listOf(
+            Entry(10, Code.CALL_DETECTED, "source=callback, state=ringing, sim=known"),
+            Entry(20, Code.CALL_DROPPED, "source=broadcast, state=ringing, sim=aggregate, reason=no_sim_resolved"),
+            Entry(30, Code.CALL_PUBLISHED, "source=publish, state=ringing, result=sent"),
+            Entry(40, Code.CALL_DROPPED, "source=incall, state=ringing, reason=not_shareable_not_sim_account"),
+            Entry(50, Code.CALL_DETECTED, "source=private, state=ringing, reason=+12025550123, number=+12025550123")
+        ), since = 10)
+        assertEquals(mapOf("code" to "CALL_DETECTED", "elapsed_ms" to 0L, "source" to "callback",
+            "state" to "ringing", "sim" to "known"), events[0])
+        assertEquals("no_sim_resolved", events[1]["reason"])
+        assertEquals("aggregate", events[1]["sim"])
+        assertEquals("sent", events[2]["result"])
+        assertEquals("not_shareable_not_sim_account", events[3]["reason"])
+        // Unknown sources/reasons and any number-shaped detail never export.
+        assertEquals(mapOf("code" to "CALL_DETECTED", "elapsed_ms" to 40L, "state" to "ringing"), events[4])
     }
 
     @Test fun exportsOnlyKnownComponentFields() {

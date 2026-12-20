@@ -37,6 +37,15 @@ internal class SenderInCallService : InCallService() {
         current = this
         live[call] = UUID.randomUUID().toString()
         call.registerCallback(callback, handler)
+        // Detection evidence for the native path; state token only, never the number.
+        ConnectionJournal.record(this, ConnectionJournal.Code.CALL_DETECTED,
+            "source=incall, state=${when (call.stateCompat) {
+                Call.STATE_RINGING -> "ringing"
+                Call.STATE_DIALING, Call.STATE_CONNECTING -> "dialing"
+                Call.STATE_ACTIVE -> "active"
+                Call.STATE_HOLDING -> "held"
+                else -> "unknown"
+            }}")
         changed()
     }
 

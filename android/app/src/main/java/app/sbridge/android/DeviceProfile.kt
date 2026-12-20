@@ -1,5 +1,6 @@
 package app.sbridge.android
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.NotificationManager
@@ -88,20 +89,47 @@ internal object DeviceProfile {
         ))
     }
 
-    /** The save-to-file report uses diagnostic fields and event codes without raw log lines or local timestamps. It is never uploaded. */
-    fun localReport(context: Context, test: JSONObject? = null, receiverReports: List<JSONObject> = emptyList()): ByteArray {
+    /** Why [localReport]'s receiver_reports may be empty; always emitted so absence is never ambiguous. */
+    val receiverReportStatuses = setOf("ok", "no_active_link", "no_role", "busy", "enqueue_failed",
+        "timeout", "invalid", "too_large", "trimmed")
+
+    fun receiverReportStatus(reported: String?, receiverCount: Int): String = when {
+        reported in receiverReportStatuses -> reported!!
+        receiverCount > 0 -> "ok"
+        else -> "no_active_link"
+    }
+
+    /** Setup steps a working call still lacks, as fixed tokens for the report's call_audio section. */
+    fun setupMissing(method: String?, enabled: Boolean?, uplinkConfirmed: Boolean,
+                     rememberedRoute: String?, calibrated: Boolean): List<String> = buildList {
+        if (method == null) add("call_audio_method")
+        if (enabled == false) add("call_audio_disabled")
+        if (!uplinkConfirmed) add("uplink_confirmation")
+        if (rememberedRoute == null) add("remembered_route")
+        if (!calibrated) add("calibration")
+    }
+
+    /** Save-to-file report: diagnostic fields and event codes, no raw log lines. Never uploaded. */
+    fun localReport(context: Context, test: JSONObject? = null, receiverReports: List<JSONObject> = emptyList(),
+                    receiverReportStatus: String? = null): ByteArray {
         val allEntries = ConnectionJournal.entries(context)
         val entries = allEntries.filter { it.code != ConnectionJournal.Code.AUDIO_EVIDENCE && it.code != ConnectionJournal.Code.AUDIO_CALIBRATION }
         val component = runCatching { CallAudio.Setup.diagnostics(context) }.getOrNull()
         val relay = RelayState.current
         val receivers = runCatching { PairedReceivers(context).records() }.getOrNull()
-        val journal = summary(ConnectionJournal.summarize(entries)) -
-            listOf("since", "drop_reasons", "audio_failures")
+        // Keep drop_reasons (classified tokens only, never raw journal text); drop the
+        // wall-clock start and free-text audio failure clauses.
+        val rawJournal = summary(ConnectionJournal.summarize(entries))
+        @Suppress("UNCHECKED_CAST")
+        val dropReasons = (rawJournal["drop_reasons"] as? Map<String, Int>).orEmpty().entries
+            .groupingBy { ConnectionJournal.dropReason(it.key) }.fold(0) { total, entry -> total + entry.value }
+        val journal = (rawJournal - listOf("since", "audio_failures")) + ("drop_reasons" to dropReasons)
         val since = allEntries.firstOrNull()?.at
         val events = ConnectionJournal.reportEvents(entries, since)
         val audio = ConnectionJournal.reportEvents(entries.filter { it.code in ConnectionJournal.audioCodes }, since)
-        val report = linkedMapOf(
+        val report = linkedMapOf<String, Any?>(
             "schema" to SCHEMA,
+            "collected_at" to System.currentTimeMillis(),
             "profile" to (collect(context, component, redacted = true) + ("relay" to linkedMapOf(
                 "running" to relay.running, "connected" to relay.connected,
                 "waiting_for_bluetooth" to relay.waitingForBluetooth, "paired_receivers" to receivers?.size,
@@ -120,15 +148,15 @@ internal object DeviceProfile {
         val probes = ConnectionJournal.reportCalibration(allEntries)
         if (probes.isNotEmpty()) report["audio_tests"] = probes
         test?.let { report["connection_test"] = boundedTest(it) }
-        if (receiverReports.isNotEmpty()) {
-            val latest = probes.lastOrNull()?.get("diagnostic_id") as? String
-            report["receiver_reports"] = receiverReports.take(2).sortedByDescending { receiver ->
-                val observed = receiver.optJSONArray("audio_probes")
-                latest != null && observed != null && (0 until observed.length()).any {
-                    observed.optJSONObject(it)?.optString("diagnostic_id") == latest
-                }
-            }.map(::boundedTest)
-        }
+        // Always present, even when empty: receiver_report_status says why.
+        val latest = probes.lastOrNull()?.get("diagnostic_id") as? String
+        report["receiver_reports"] = receiverReports.take(2).sortedByDescending { receiver ->
+            val observed = receiver.optJSONArray("audio_probes")
+            latest != null && observed != null && (0 until observed.length()).any {
+                observed.optJSONObject(it)?.optString("diagnostic_id") == latest
+            }
+        }.map(::boundedTest)
+        report["receiver_report_status"] = receiverReportStatus(receiverReportStatus, receiverReports.size)
         return encodeLocalReport(report, events, audio)
     }
 
@@ -163,7 +191,8 @@ internal object DeviceProfile {
                 reduced = encode(fields)
             }
         }
-        // Keep the latest attempt and the matching receiver even for large bundled reports.
+        // Receiver reports are the hardest evidence to re-collect, so they are trimmed
+        // last: attempts, tests and timelines give up their space first.
         fun trim(key: String, keep: Int, newest: Boolean = true) {
             val items = fields[key] as? List<*> ?: return
             var count = items.size
@@ -173,13 +202,27 @@ internal object DeviceProfile {
                 reduced = encode(fields)
             }
         }
-        trim("receiver_reports", 1, newest = false)
         trim("audio_attempts", 1)
         trim("audio_tests", 1)
         trim("recent_events", 0)
+        if (reduced.size > 16 * 1024 && fields.remove("connection_test") != null) reduced = encode(fields)
+        trim("audio_attempts", 0)
+        trim("audio_tests", 0)
         trim("audio_details", 1)
-        for (key in listOf("connection_test", "receiver_reports")) {
-            if (reduced.size > 16 * 1024 && fields.remove(key) != null) reduced = encode(fields)
+        trim("event_details", 0)
+        // Only now may receiver evidence shrink; say so in the status instead of
+        // silently presenting a partial or empty list as complete.
+        val receiversBefore = (fields["receiver_reports"] as? List<*>)?.size ?: 0
+        trim("receiver_reports", 1, newest = false)
+        trim("audio_details", 0)
+        if (reduced.size > 16 * 1024 && fields["receiver_reports"] is List<*>) {
+            fields["receiver_reports"] = emptyList<Any>()
+            reduced = encode(fields)
+        }
+        val receiversAfter = (fields["receiver_reports"] as? List<*>)?.size ?: 0
+        if (receiversAfter < receiversBefore && "receiver_report_status" in fields) {
+            fields["receiver_report_status"] = "trimmed"
+            reduced = encode(fields)
         }
         return reduced
     }
@@ -219,11 +262,18 @@ internal object DeviceProfile {
         val normalModeOnly = runCatching { CallAudio.Setup.normalCallMode(context) }.getOrNull()
         val peer = runCatching { PairedReceivers(context).records().singleOrNull { !it.paused }?.id }.getOrNull()
         val rememberedRoute = UplinkHealth.lastAutomaticRouteIsNormal(context, peer)
+        val calibration = peer?.let { UplinkHealth.calibration(context, it) }
+        val callAudioEnabled = runCatching { CallAudio.Setup.enabled(context) }.getOrNull()
+        val uplinkConfirmedNormal = UplinkHealth.confirmed(context, redirect = false)
+        val uplinkConfirmedRedirect = UplinkHealth.confirmed(context, redirect = true)
+        val rememberedRouteName = when (rememberedRoute) {
+            true -> "normal"; false -> "redirect"; null -> null
+        }
         val manual = peer?.let { UplinkHealth.overrides(context, it).mode }
         val next = CallAudioRoute.initial("report",
             !supportsHandsetAudioIsolation() || (normalModeOnly == true && manual == null),
             Build.MODEL, Build.VERSION.INCREMENTAL, UplinkHealth.preferredAutomaticRouteIsNormal(context, peer),
-            peer?.let { UplinkHealth.calibration(context, it)?.normal }, manual?.let { it == CallAudioMode.NORMAL },
+            calibration?.normal, manual?.let { it == CallAudioMode.NORMAL },
             manufacturer = Build.MANUFACTURER)
 
         return linkedMapOf<String, Any?>(
@@ -255,20 +305,43 @@ internal object DeviceProfile {
             ),
             "call_audio" to linkedMapOf(
                 "pstn_audio_api" to supportsPstnCallAudio(), "handset_isolation_api" to supportsHandsetAudioIsolation(),
-                "method" to method, "enabled" to runCatching { CallAudio.Setup.enabled(context) }.getOrNull(),
+                "method" to method, "enabled" to callAudioEnabled,
                 "normal_mode_only" to normalModeOnly,
                 "root_available" to runCatching { CallAudio.Setup.offersRoot() }.getOrNull(),
                 "shizuku_running" to runCatching { Shizuku.pingBinder() }.getOrNull(),
                 "shizuku_supported" to runCatching { Shizuku.pingBinder() && ShizukuAudioLauncher.supported() }.getOrNull(),
                 "shizuku_authorized" to ShizukuAudioLauncher.authorized(),
                 "interceptable" to intercept,
-                "remembered_route" to when (rememberedRoute) {
-                    true -> "normal"; false -> "redirect"; null -> null
-                },
+                "remembered_route" to rememberedRouteName,
                 "next_route" to if (next.normal) "normal" else "redirect",
-                "uplink_confirmed_normal" to UplinkHealth.confirmed(context, redirect = false),
-                "uplink_confirmed_redirect" to UplinkHealth.confirmed(context, redirect = true)
+                "uplink_confirmed_normal" to uplinkConfirmedNormal,
+                "uplink_confirmed_redirect" to uplinkConfirmedRedirect,
+                "setup_missing" to setupMissing(method, callAudioEnabled,
+                    uplinkConfirmedNormal || uplinkConfirmedRedirect, rememberedRouteName, calibration != null)
             ),
+            // Sharing opt-in vs actually-active (opted in and a permission granted),
+            // the individual call/Bluetooth permissions, and the default-dialer role:
+            // together these say whether an incoming call could be seen and answered.
+            // Booleans only; no numbers, names or addresses.
+            "sharing" to Feature.entries.associate { feature ->
+                feature.name.lowercase() to linkedMapOf(
+                    "opted_in" to runCatching { feature.optedIn(context) }.getOrNull(),
+                    "active" to runCatching { feature.active(context) }.getOrNull()
+                )
+            },
+            "permissions" to linkedMapOf<String, Boolean?>(
+                "READ_PHONE_STATE" to context.hasPermission(Manifest.permission.READ_PHONE_STATE),
+                "READ_CALL_LOG" to context.hasPermission(Manifest.permission.READ_CALL_LOG),
+                "ANSWER_PHONE_CALLS" to context.hasPermission(Manifest.permission.ANSWER_PHONE_CALLS),
+                "CALL_PHONE" to context.hasPermission(Manifest.permission.CALL_PHONE),
+                // Runtime Bluetooth permissions exist from Android 12; null before that
+                // rather than a misleading false.
+                "BLUETOOTH_ADVERTISE" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                    context.hasPermission(Manifest.permission.BLUETOOTH_ADVERTISE) else null,
+                "BLUETOOTH_CONNECT" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                    context.hasPermission(Manifest.permission.BLUETOOTH_CONNECT) else null
+            ),
+            "default_dialer_role_held" to runCatching { SenderInCallService.roleHeld(context) }.getOrNull(),
             "power" to linkedMapOf(
                 "ignoring_battery_optimizations" to ignoring, "background_restricted" to restricted,
                 "standby_bucket" to bucket, "power_save" to runCatching { power.isPowerSaveMode }.getOrNull(),
@@ -279,7 +352,9 @@ internal object DeviceProfile {
         ).apply {
             if (!redacted) {
                 put("firmware_profile", SenderFirmware.profile(Build.MODEL, Build.VERSION.INCREMENTAL).name.lowercase())
-                put("permissions", info?.let { permissions(pm, it) })
+                @Suppress("UNCHECKED_CAST")
+                put("permissions", (get("permissions") as? Map<String, Boolean?>).orEmpty() +
+                    info?.let { permissions(pm, it) }.orEmpty())
                 put("recent_exits", recentExits(context, activity))
                 put("verdict", linkedMapOf(
                     "relay" to relaySupport(adapter != null, bluetoothOn, peripheral).toString(),

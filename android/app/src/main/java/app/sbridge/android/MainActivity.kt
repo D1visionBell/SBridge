@@ -159,7 +159,10 @@ class MainActivity : AppCompatActivity() {
     }
     private var setupAudioReady: CallAudio.Status? = null
     private var setupAudioError: Int? = null
-    private val selectedSharing = linkedSetOf<Feature>()
+    // Call sharing is the point of pairing, so the guide pre-selects it instead of
+    // leaving it silently off. onCreate prunes any of these the user already chose
+    // against (or that are already active), and a restored selection replaces this.
+    private val selectedSharing = linkedSetOf(Feature.CALLS, Feature.CONTROL, Feature.CALLER)
     private val setupChanges = linkedMapOf<SetupPermission, Boolean>()
     private var setupSettingInFlight: SetupPermission? = null
     private var setupNotApplied = false
@@ -212,7 +215,14 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addRequestPermissionResultListener(shizukuPermission)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-        savedInstanceState?.getStringArrayList("selectedSharing")?.mapTo(selectedSharing, Feature::valueOf)
+        val restoredSharing = savedInstanceState?.getStringArrayList("selectedSharing")
+        if (restoredSharing != null) {
+            // A restored selection is the user's, including deselecting a pre-selected feature.
+            selectedSharing.clear()
+            restoredSharing.mapTo(selectedSharing, Feature::valueOf)
+        } else {
+            selectedSharing.removeAll { it.active(this) || it.hasOptInChoice(this) && !it.optedIn(this) }
+        }
         savedInstanceState?.getBundle("setupChanges")?.let { changes ->
             SetupPermission.entries.filter { changes.containsKey(it.name) }.forEach {
                 setupChanges[it] = changes.getBoolean(it.name)
@@ -755,6 +765,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (state.connected) {
             if (inGuide || state.receivers.none { it.connected }) panel.addView(connectedCard(state), space())
+            addCallSharingWarning(panel, paired, state.connected)
             if (!inGuide && RelayState.handsetAudioCallId != null) {
                 panel.addView(outlineButton(getString(R.string.s_relay_open_call_audio)) {
                     if (RelayState.handsetAudioCallId != null) {
@@ -1174,10 +1185,23 @@ class MainActivity : AppCompatActivity() {
         else -> R.string.s_show_qr
     }
 
+    /**
+     * Paired and connected but call alerts are off: incoming calls will never reach
+     * the receiver, and nothing else on screen says so. Say it where the user is.
+     */
+    private fun addCallSharingWarning(panel: LinearLayout, paired: Boolean, connected: Boolean) {
+        if (!paired || !connected || Feature.CALLS.active(this)) return
+        panel.addView(relayStatusCard(R.drawable.ic_call, getString(R.string.s_call_sharing_off_title),
+            getString(R.string.s_call_sharing_off_detail), error = true,
+            action = if (detail == Detail.GUIDE) null
+                else R.string.s_ui_sharing_tab to { openSenderPage(Page.SHARING) }), space(top = 12))
+    }
+
     private fun renderSharing() {
         val panel = sharingPanel ?: return
         panel.removeAllViews()
         val inGuide = detail == Detail.GUIDE
+        addCallSharingWarning(panel, PairedReceivers.exists(this), RelayState.current.connected)
         val callsEnabled = Feature.CALLS.active(this) || Feature.CALLS in selectedSharing
         val sections = listOf(
             R.string.s_ui_calls_group to listOf(Feature.CALLS, Feature.CALLER, Feature.CALL_HISTORY, Feature.CONTROL),
@@ -1526,6 +1550,9 @@ class MainActivity : AppCompatActivity() {
             setGuideAction(label, canContinue = sharingRequestFromGuide == null) { applySharing(fromGuide = true) }
             if (sharingDenied && needsPermission && sharingRequestFromGuide == null) {
                 guideAction.addView(textButton(getString(R.string.sb_continue)) {
+                    // Continuing without is a choice: record it so the guide does
+                    // not pre-select these again on the next launch.
+                    selectedSharing.filterNot { it.active(this) }.forEach { it.allow(this, false) }
                     selectedSharing.clear()
                     sharingDenied = false
                     continueAfterSharing()
@@ -2692,16 +2719,18 @@ class MainActivity : AppCompatActivity() {
         SenderTasks.connectionReport.start {
             val collected = java.util.concurrent.CountDownLatch(1)
             var receivers = emptyList<JSONObject>()
+            var receiverStatus: String? = null
             main.post {
-                RelayService.collectDiagnosticReports {
-                    receivers = it
+                RelayService.collectDiagnosticReports { reports, status ->
+                    receivers = reports
+                    receiverStatus = status
                     collected.countDown()
                 }
             }
-            collected.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            if (!collected.await(10, java.util.concurrent.TimeUnit.SECONDS)) receiverStatus = "timeout"
             val test = ConnectionCheck.latestReport(context)?.let { JSONObject(it.toString()) }
             val saved = runCatching {
-                val data = DeviceProfile.localReport(context, test, receivers)
+                val data = DeviceProfile.localReport(context, test, receivers, receiverStatus)
                 checkNotNull(context.contentResolver.openOutputStream(destination, "wt")).use { it.write(data) }
             }
             if (saved.isSuccess) SenderTasks.ReportResult.SAVED else SenderTasks.ReportResult.SAVE_FAILED
@@ -2739,6 +2768,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
         sharingRequestFromGuide = fromGuide
+        // Persist the opt-in intent before asking Android: Feature.active still
+        // requires every permission, so nothing is shared until they are granted,
+        // but a denial (or process death in the prompt) no longer silently turns
+        // the choice back off — the row stays visibly pending instead.
+        selectedSharing.forEach { it.allow(this, true) }
         if (missing.isEmpty()) {
             finishSharingRequest()
             return

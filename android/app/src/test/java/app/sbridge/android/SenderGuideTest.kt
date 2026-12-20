@@ -60,6 +60,21 @@ class SenderGuideTest {
         val selected = setOf(Feature.CALLS, Feature.CONTROL, Feature.CONTACTS)
         val granted = setOf(permission.CALL_PHONE, permission.READ_CONTACTS)
         assertEquals(setOf(Feature.CONTACTS), SharingPermissions.granted(selected, false, granted::contains))
-        assertEquals(setOf(Feature.CONTROL, Feature.CONTACTS), SharingPermissions.granted(selected, true, granted::contains))
+        // CONTROL also needs ANSWER_PHONE_CALLS: CALL_PHONE alone cannot answer,
+        // so it stays ungranted even when call alerts are already active.
+        assertEquals(setOf(Feature.CONTACTS), SharingPermissions.granted(selected, true, granted::contains))
+        val fullyGranted = granted + permission.ANSWER_PHONE_CALLS
+        assertEquals(setOf(Feature.CONTROL, Feature.CONTACTS),
+            SharingPermissions.granted(selected, true, fullyGranted::contains))
+        assertEquals(setOf(Feature.CONTACTS),
+            SharingPermissions.granted(selected, false, fullyGranted::contains))
+    }
+
+    @Test fun multiPermissionFeaturesNeedEveryPermission() {
+        val sms = setOf(Feature.SMS)
+        assertEquals(emptySet<Feature>(), SharingPermissions.granted(sms, true,
+            setOf(permission.READ_SMS)::contains))
+        assertEquals(sms, SharingPermissions.granted(sms, true,
+            setOf(permission.READ_SMS, permission.RECEIVE_SMS)::contains))
     }
 }

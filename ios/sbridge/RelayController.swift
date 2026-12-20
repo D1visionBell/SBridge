@@ -846,13 +846,19 @@ final class RelayController: NSObject, ObservableObject {
     private var bleConnecting = false
     private static let diagnosticEventsKey = "sbridge.receiverDiagnosticEvents"
 
-    private enum DiagnosticEvent: String {
+    /// Internal (not private) so CallBridge can record CallKit outcomes.
+    enum DiagnosticEvent: String {
         case disconnected = "ble_disconnected"
         case linkReset = "ble_link_reset"
         case authenticated = "ble_authenticated"
         case lanAuthenticated = "lan_authenticated"
         case lanDisconnected = "lan_disconnected"
         case audioActive = "call_audio_active"
+        case ringReceived = "ring_received"
+        case callKitReported = "callkit_reported"
+        case callKitRefused = "callkit_refused"
+        case fallbackPosted = "fallback_posted"
+        case ringSuppressed = "ring_suppressed"
     }
     private var discoveringRelay = false
     private var discoveredRelayService: CBService?
@@ -1137,6 +1143,10 @@ final class RelayController: NSObject, ObservableObject {
         }
         tryConnect()
         updateLanControl(nudge: true)
+        // A ring that arrived while suspended/backgrounded (or whose CallKit
+        // report was refused) must surface when the person opens the app,
+        // not wait for a capabilities packet that may never be resent.
+        presentRingingCallsIfNeeded()
         if needsSync || lastSyncedAt.map({ Date().timeIntervalSince($0) >= 60 }) != false {
             checkForUpdates()
         }
@@ -1720,6 +1730,37 @@ final class RelayController: NSObject, ObservableObject {
         retainConnectionTestReport()
     }
 
+    /// Bounded, identifier-free state snapshot attached to diagnostic events
+    /// and reports so a missing ring can be attributed to transport,
+    /// handshake, or app state after the fact.
+    private func diagnosticStateFields() -> [String: Any] {
+        let handshakeName: String
+        switch handshake {
+        case .idle: handshakeName = "idle"
+        case .serverHello: handshakeName = "server_hello"
+        case .ready: handshakeName = "ready"
+        case .authenticated: handshakeName = "authenticated"
+        }
+        let appState: String
+        switch UIApplication.shared.applicationState {
+        case .active: appState = "active"
+        case .inactive: appState = "inactive"
+        case .background: appState = "background"
+        @unknown default: appState = "unknown"
+        }
+        let ringing = managedCalls.values.contains { $0.state == .ringing } || activeCall?.state == .ringing
+        return [
+            "transport": activeTransport.map { $0 == .wifi ? "wifi" : "bluetooth" } ?? "none",
+            "handshake": handshakeName,
+            "app_state": appState,
+            "lan_authenticated": lanAuthenticated,
+            "ble_connecting": bleConnecting,
+            "control_subscribed": controlSubscribed,
+            "received_capabilities": receivedCapabilities,
+            "ringing_call": ringing,
+        ]
+    }
+
     private func connectionTestProfile() -> [String: Any] {
         var device = utsname()
         uname(&device)
@@ -1737,6 +1778,7 @@ final class RelayController: NSObject, ObservableObject {
                 "power_save": ProcessInfo.processInfo.isLowPowerModeEnabled,
                 "background_restricted": UIApplication.shared.backgroundRefreshStatus != .available]
         if hasFirmware { fields["firmware"] = String(decoding: firmware.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self) }
+        fields.merge(diagnosticStateFields()) { _, new in new }
         return fields
     }
 
@@ -1791,6 +1833,11 @@ final class RelayController: NSObject, ObservableObject {
         guard Self.validDiagnosticID(id) else { return }
         var fields = connectionTestFields()
         fields["audio_probes"] = audioProbes
+        // Recent ring/transport events plus the live state: the stored test
+        // profile can predate the ring that went missing. Bounded to the
+        // last 20 events (storage keeps 40) so the report stays small.
+        fields["events"] = Array(recentDiagnostics(for: diagnosticIdentity(connectionTestProfile())).suffix(20))
+        fields["state"] = diagnosticStateFields()
         let message: [String: Any] = ["type": "diagnostic_report", "id": id, "report": fields]
         guard let payload = try? JSONSerialization.data(withJSONObject: message) else { return }
         if activeTransport == .wifi {
@@ -1812,14 +1859,19 @@ final class RelayController: NSObject, ObservableObject {
         return error.code
     }
 
-    private func recordDiagnostic(_ event: DiagnosticEvent, error: Error? = nil, isReconnecting: Bool? = nil) {
+    /// Internal so CallBridge can record CallKit reported/refused outcomes.
+    func recordDiagnostic(_ event: DiagnosticEvent, error: Error? = nil, isReconnecting: Bool? = nil,
+                          code: Int? = nil, reason: String? = nil) {
         let identity = diagnosticIdentity(connectionTestProfile())
         let recent = recentDiagnostics(for: identity)
         var entry: [String: Any] = [
             "code": event.rawValue, "at_ms": Int64(Date().timeIntervalSince1970 * 1000),
             "during_call": activeCall != nil || sentOutgoingCall != nil || audioCallID != nil || callReconnecting
         ]
+        entry.merge(diagnosticStateFields()) { _, new in new }
         if let status = bluetoothErrorCode(error) { entry["status"] = status }
+        if let code { entry["error_code"] = code }
+        if let reason { entry["reason"] = String(reason.prefix(48)) }
         if let isReconnecting { entry["system_reconnecting"] = isReconnecting }
         UserDefaults.standard.set(["device": identity, "events": Array(recent.suffix(39)) + [entry]],
                                   forKey: Self.diagnosticEventsKey)
@@ -2982,6 +3034,10 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func callsReset() {
+        // Provider reset wiped every CallKit entry; a call still ringing on
+        // Android must be re-presented, not silently lost. Deferred so the
+        // outgoing-dial early return below re-presents too.
+        defer { presentRingingCallsIfNeeded() }
         callAudioSession(false)
         stopAudio()
         // Android can still finish a dial after CallKit resets.
@@ -3219,6 +3275,9 @@ final class RelayController: NSObject, ObservableObject {
         } else {
             reconcileTransports()
         }
+        // Even as standby: if a ring was missed while no transport was
+        // active, LAN authenticating is a chance to surface it.
+        presentRingingCallsIfNeeded()
         logger.info("LAN control \(self.activeTransport == .wifi ? "active" : "standby", privacy: .public)")
     }
 
@@ -3282,6 +3341,9 @@ final class RelayController: NSObject, ObservableObject {
     private func promoteLanNow() {
         cancelLanPromotion()
         reconcileTransports()
+        // Reconcile presents on a transport transition; promotion with no
+        // transition (already active) must still surface a missed ring.
+        presentRingingCallsIfNeeded()
     }
 
     /// An explicit user action (dial, answer, hangup, SMS, Siri/widget control)
@@ -3367,6 +3429,10 @@ final class RelayController: NSObject, ObservableObject {
             if callReconnecting { requestCallRecovery() }
             if UIApplication.shared.applicationState == .active { checkForUpdates() }
         }
+        // A transport just became active: Android may not resend the ringing
+        // packet, so surface any ring that has no (presented) CallKit entry
+        // instead of waiting for the capabilities packet.
+        presentRingingCallsIfNeeded()
     }
 
     private func fallbackStatus() -> Status {
@@ -4420,6 +4486,7 @@ final class RelayController: NSObject, ObservableObject {
             }
             let wasRingingDuringRecovery = outgoing == nil && callReconnecting &&
                 activeCall?.id == call.id && activeCall?.state == .ringing
+            let previousActiveCall = activeCall
             if callReconnecting, outgoing == nil, activeCall?.id != call.id, call.state != .ended { expireCallRecovery() }
             if call.state == .ended {
                 if callReconnecting, matchesOutgoing || (outgoing == nil && activeCall?.id == call.id) {
@@ -4434,7 +4501,23 @@ final class RelayController: NSObject, ObservableObject {
                 if queuedAnswer == id { queuedAnswer = nil }
                 if audioCallID == id { stopAudio() }
                 calls.ended(id, reason: .answeredElsewhere)
-                removeNotifications([notificationID("call", call.id)], deliveredOnly: true)
+                if call.state == .ringing {
+                    // Legacy/no-control ring: iPhone cannot answer it, but it
+                    // must never vanish silently — at minimum the person sees
+                    // a time-sensitive incoming-call notification and can
+                    // answer on Android. Post once per transition into this
+                    // state, not on every duplicate ringing packet.
+                    let alreadyNotified = previousActiveCall?.id == call.id &&
+                        previousActiveCall?.state == .ringing &&
+                        previousActiveCall?.call_control == false
+                    if !alreadyNotified {
+                        recordDiagnostic(.ringReceived)
+                        recordDiagnostic(.ringSuppressed, reason: "call_control_false")
+                        postIncomingCallFallback(call)
+                    }
+                } else {
+                    removeNotifications([notificationID("call", call.id)], deliveredOnly: true)
+                }
                 return
             }
             if wasRingingDuringRecovery, let id = UUID(uuidString: call.id) {
@@ -4850,9 +4933,21 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
-    /// Re-presents any still-ringing call that has no CallKit entry (its first
-    /// report was refused, or it arrived before capabilities/transport
-    /// settled). route() is idempotent for calls already in CallKit.
+    /// The plain-notification fallback for a ring CallKit did not present
+    /// (refused/timed-out report, or legacy call_control == false). It is
+    /// time-sensitive and says what to do; tapping it opens SBridge, whose
+    /// becameActive re-presents the ring.
+    private func postIncomingCallFallback(_ call: RelayCall, replyCall: String? = nil) {
+        alert(sbText("Incoming call on Android. Tap to open SBridge, or answer on Android."),
+              title: name(for: call.address), id: notificationID("call", call.id),
+              replyCall: replyCall, timeSensitive: true)
+        recordDiagnostic(.fallbackPosted)
+    }
+
+    /// Re-presents any still-ringing call with no CallKit entry, or with an
+    /// entry whose incoming report never presented (refused, timed out, or
+    /// arrived before capabilities/transport settled). A report still in
+    /// flight inside its watchdog window is left to CallBridge.
     private func presentRingingCallsIfNeeded() {
         var ringing = managedCalls.values.filter { $0.state == .ringing }
         if let activeCall, activeCall.state == .ringing,
@@ -4860,8 +4955,13 @@ final class RelayController: NSObject, ObservableObject {
             ringing.append(activeCall)
         }
         for call in ringing {
-            guard let id = UUID(uuidString: call.id), !calls.has(id),
-                  !silencedRings.contains(id), sentOutgoingCall?.id != id else { continue }
+            guard let id = UUID(uuidString: call.id),
+                  !silencedRings.contains(id), sentOutgoingCall?.id != id,
+                  // Legacy no-control rings are owned by the notification
+                  // path in the call handler; a control-restored packet
+                  // re-routes them into CallKit.
+                  call.call_control != false,
+                  calls.needsIncomingPresentation(id) else { continue }
             route(call, isNew: false)
         }
     }
@@ -4870,9 +4970,18 @@ final class RelayController: NSObject, ObservableObject {
         let id = UUID(uuidString: call.id)
         switch call.state {
         case .ringing:
-            if let id, sentOutgoingCall?.id == id { return }
+            if let id, sentOutgoingCall?.id == id {
+                recordDiagnostic(.ringSuppressed, reason: "outgoing_call")
+                return
+            }
             // The person dismissed this ring on iPhone while only Android could decline it.
-            if let id, silencedRings.contains(id) { return }
+            if let id, silencedRings.contains(id) {
+                recordDiagnostic(.ringSuppressed, reason: "silenced")
+                return
+            }
+            if isNew || id.map({ !calls.has($0) }) == true {
+                recordDiagnostic(.ringReceived)
+            }
             if isNew { logger.info("Authenticated ringing event received") }
             if callTrafficHasPriority { armSyncDeadline() }
             if isNew && audioMode == .twoWay {
@@ -4889,20 +4998,25 @@ final class RelayController: NSObject, ObservableObject {
             // notification is only the fallback when CallKit itself refuses
             // the report (see CallBridge.reportIncoming).
             if let id, call.call_control != false {
-                let alertID = notificationID("call", call.id)
                 calls.reportIncoming(id, address: call.address, name: name(for: call.address),
                                      hold: call.hold == true) { [weak self] in
-                    guard let self, !calls.has(id), activeCall?.id == call.id, activeCall?.state == .ringing,
-                          activeCall?.call_control != false else { return }
+                    // Managed calls may not be activeCall (call waiting), so
+                    // the fallback must look there first, not only at
+                    // activeCall, or a refused report rings nowhere.
+                    guard let self, !calls.has(id) else { return }
+                    let current = managedCalls[id] ?? activeCall
+                    guard current?.id == call.id, current?.state == .ringing,
+                          current?.call_control != false else { return }
                     if callAvailableToDeclineWithSMS?.id == call.id {
                         callReplyNotifications.insert(call.id)
-                        alert(sbText("Incoming call on Android"), id: alertID, replyCall: call.id)
+                        postIncomingCallFallback(call, replyCall: call.id)
                     } else {
-                        alert(sbText("Incoming call on Android"), id: alertID)
+                        postIncomingCallFallback(call)
                     }
                 }
             } else if isNew {
-                alert(sbText("Incoming call on Android"), id: notificationID("call", call.id))
+                recordDiagnostic(.ringSuppressed, reason: "call_control_false")
+                postIncomingCallFallback(call)
             }
         case .dialing:
             guard let id, sentOutgoingCall?.id == id else { return }
@@ -5747,10 +5861,17 @@ final class RelayController: NSObject, ObservableObject {
 
     private func alert(_ body: String, title: String = "", id: String, messageID: String? = nil,
                        codeExpiry: Date? = nil, canReply: Bool = false, replyCall: String? = nil,
-                       thread: String? = nil) {
+                       thread: String? = nil, timeSensitive: Bool = false) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        if timeSensitive {
+            // Incoming-call fallback: break through Focus/summary delivery
+            // like the call it stands in for (still subject to the person's
+            // notification settings for SBridge).
+            content.interruptionLevel = .timeSensitive
+            content.relevanceScore = 1
+        }
         if replyCall == nil && (messageID == nil || activeCall?.state != .active) {
             content.sound = (messageID == nil ? SMSAlertTone.system : SMSAlertTone.selected()).notificationSound
         }
@@ -6027,6 +6148,9 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
                 case .connected:
                     // The live GATT link still belongs to the old process's encryption session.
                     peripheral = restored
+                    // Delegate first, so any peripheral callback racing the
+                    // cancellation is routed (and guarded) here, not lost.
+                    restored.delegate = self
                     setBluetoothStatus(.connecting)
                     cancelConnection(restored)
                 case .connecting:
@@ -6062,6 +6186,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
         let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? []
         for candidate in restored {
             if shouldConnect && candidate.identifier == pairing?.peripheralID {
+                candidate.delegate = self
                 restoredPeripheral = candidate
                 logger.info("Restored Bluetooth state for linked Android")
             } else {
@@ -6090,7 +6215,26 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
             central.cancelPeripheralConnection(candidate)
             return
         }
-        if !cancellingConnection, bleConnecting {
+        guard !cancellingConnection else { return }
+        if !bleConnecting && handshake == .authenticated {
+            // A fresh GATT connection for a session we still believe is
+            // authenticated (Android restarted its GATT server / cancelled
+            // and reconnected under a surviving ACL): the old subscription
+            // and keys are dead even though our state says otherwise.
+            // Tear the session down and rediscover/re-subscribe, or Android
+            // times out waiting for a subscription that never comes.
+            recordDiagnostic(.disconnected, reason: "did_connect_authenticated")
+            clearSession()
+            discoveringRelay = false
+            discoveredRelayService = nil
+            controlOutput = nil
+            controlSubscribed = false
+            bleConnecting = true
+            setBluetoothStatus(.connecting)
+            beginDiscovery(candidate)
+            return
+        }
+        if bleConnecting {
             beginDiscovery(candidate)
         }
     }
@@ -6125,26 +6269,42 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
             if candidate.identifier == pairing?.peripheralID { tryConnect() }
             return
         }
+        // Never return silently for the current peripheral, and record
+        // first: Android cancelling GATT while the ACL survives reports a
+        // disconnect with state still .connected and isReconnecting false.
+        // The old guard swallowed exactly that, leaving an authenticated
+        // session that never re-subscribed (Android: subscribed=false,
+        // hello=false after its subscribe timeout).
+        recordDiagnostic(.disconnected, error: error, isReconnecting: isReconnecting,
+                         reason: cancellingConnection ? "cancelling"
+                             : candidate.state == .connected ? "acl_survived" : nil)
         if cancellingConnection {
             finishCancellation()
             return
         }
-        guard isReconnecting || candidate.state != .connected else { return }
-        recordDiagnostic(.disconnected, error: error, isReconnecting: isReconnecting)
         if testing { recordConnectionTest(connectionTestStage, issue: .linkLost, error: error) }
+        // A disconnect callback is session death whatever the ACL state:
+        // clear the session and all discovery/subscription state, then
+        // rediscover on the surviving link or reconnect from scratch.
         clearSession()
-        if isReconnecting && shouldConnect && candidate.state != .disconnected {
-            bleConnecting = true
+        discoveringRelay = false
+        discoveredRelayService = nil
+        controlOutput = nil
+        controlSubscribed = false
+        bleConnecting = true
+        if shouldConnect && candidate.state == .connected {
             setBluetoothStatus(.connecting)
-            if candidate.state == .connected {
-                beginDiscovery(candidate)
-            } else {
-                // Core Bluetooth keeps its reconnect pending even while the app is suspended.
-                scanForRelay(using: central)
-            }
+            beginDiscovery(candidate)
+            return
+        }
+        if isReconnecting && shouldConnect && candidate.state != .disconnected {
+            setBluetoothStatus(.connecting)
+            // Core Bluetooth keeps its reconnect pending even while the app is suspended.
+            scanForRelay(using: central)
             return
         }
         peripheral = nil
+        bleConnecting = false
         // Keep a Bluetooth request pending before iOS can suspend the app again.
         tryConnect()
     }

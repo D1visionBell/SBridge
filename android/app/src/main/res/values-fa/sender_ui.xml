@@ -21,6 +21,8 @@
     <string name="s_permission_needed_short">مجوز لازم است</string>
     <string name="s_phone_app_optional">نگه‌داشتن، انتظار و انتقال تماس</string>
     <string name="s_call_alerts_required">اعلان تماس لازم است</string>
+    <string name="s_call_sharing_off_title">تماس‌های ورودی به اشتراک گذاشته نمی‌شوند</string>
+    <string name="s_call_sharing_off_detail">گیرنده متصل است، اما «اعلان تماس» خاموش است یا مجوز آن داده نشده؛ بنابراین تماس‌های ورودی آنجا زنگ نمی‌خورند. «اعلان تماس» را در بخش اشتراک‌گذاری روشن کنید.</string>
     <string name="s_open_on_receiver">SBridge را روی گیرنده باز کنید.</string>
     <string name="s_reconnect_receiver">اتصال دوباره به %1$s</string>
     <string name="s_guide_choose_access">موارد اشتراک را انتخاب کنید.</string>

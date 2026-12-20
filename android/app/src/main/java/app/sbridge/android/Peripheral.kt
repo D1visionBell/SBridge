@@ -474,7 +474,7 @@ internal class Peripheral(
                         Log.i(ConnectionCheck.PONG_LOG_TAG, "pending_attempt=$it gatt_control_frame_failed error=${error.javaClass.simpleName}")
                     }
                     if (!connection.ready) ConnectionCheck.signal(LinkStage.AUTHENTICATION, LinkIssue.AUTH_FAILED)
-                    disconnect(connection, "Incoming frame failed: ${error.javaClass.simpleName}")
+                    disconnect(connection, "Incoming frame failed, direction=in, error=${error.javaClass.simpleName}")
                 }
             }
         }
@@ -1185,6 +1185,13 @@ internal class Peripheral(
         handler.postDelayed({
             if (disconnecting[connection.device] === connection) disconnecting.remove(connection.device)
         }, GATT_TIMEOUT_MS)
+        // Close the link-timeout GATT client and the CoC channel first: while either
+        // is open the stack can keep the ACL up after cancelConnection, so the peer
+        // never sees a drop and reconnect stalls on the carried link. Closing the
+        // client is what makes Android actually drop the physical link.
+        runCatching { connection.linkClient?.close() }
+        connection.linkClient = null
+        closeCoC(connection)
         runCatching { server?.cancelConnection(connection.device) }
         remove(connection)
     }
@@ -1372,7 +1379,7 @@ internal class Peripheral(
             connection.offset = end
             watch(connection, "Gatt indication timed out at offset $end, bulk=${connection.outputIsSnapshot}")
         } catch (error: Exception) {
-            disconnect(connection, "Outgoing frame failed: ${error.javaClass.simpleName}")
+            disconnect(connection, "Outgoing frame failed, direction=out, error=${error.javaClass.simpleName}")
         }
     }
 
@@ -1447,7 +1454,9 @@ internal class Peripheral(
         const val MAX_PENDING_LINKS = 3
         // Every paired receiver, one joining with a pairing code, and the unauthenticated slots.
         const val MAX_LINKS = PairedReceivers.LIMIT + 1 + MAX_PENDING_LINKS
-        const val SUBSCRIBE_TIMEOUT_MS = 8_000L
+        // iOS can take ~12 s to discover/subscribe after connecting; an 8 s deadline
+        // tore down links that were still on their way up and forced a reconnect loop.
+        const val SUBSCRIBE_TIMEOUT_MS = 15_000L
         const val MTU_HISTORY = 32
         const val RECENT_MTU_KEY = "@recent"
         const val MAX_QUEUE = 5 * 1024 * 1024

@@ -5,6 +5,7 @@ import android.os.Build
 import android.telecom.Call
 import android.telecom.TelecomManager
 import android.telecom.PhoneAccount
+import android.util.Log
 import org.json.JSONObject
 
 /** All access is on the main looper with Telecom callbacks and relay commands. */
@@ -27,6 +28,9 @@ internal class SenderCallControls(private val context: Context) {
     private var swap: Swap? = null
     private data class Published(val snapshot: Snapshot, val takeover: Boolean)
     private val announced = mutableMapOf<String, MutableMap<String, Published>>()
+    // Last exclusion/publish journal signature per call id, so refresh loops do not flood the journal.
+    private val loggedExclusions = mutableMapOf<String, String>()
+    private val loggedPublishes = mutableMapOf<String, String>()
 
     data class Snapshot(val call: RelayService.Call, val owner: String?, val hold: Boolean,
                         val incoming: Boolean, val sim: Int?) {
@@ -54,6 +58,8 @@ internal class SenderCallControls(private val context: Context) {
         ownership.clear()
         swap = null
         announced.clear()
+        loggedExclusions.clear()
+        loggedPublishes.clear()
     }
     fun clearReceiver(receiver: String, except: String? = null): Boolean {
         swap?.takeIf { it.receiver == receiver }?.let { expireSwap(it.target) }
@@ -73,7 +79,21 @@ internal class SenderCallControls(private val context: Context) {
 
     fun refresh(pendingDecline: Call?, matchDial: (String, String?) -> Pair<String, String>?): List<Snapshot> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return emptyList()
-        val calls = if (enabled()) SenderInCallService.calls() else emptyMap()
+        val live = SenderInCallService.calls()
+        val isEnabled = enabled()
+        val calls = if (isEnabled) live else emptyMap()
+        // A native call that never reaches the receiver must leave a reason behind:
+        // sharing off, or shareable() excluding it. Logged once per call+reason.
+        loggedExclusions.keys.retainAll(live.values.toSet())
+        for ((native, id) in live) {
+            val state = state(native) ?: continue
+            val reason = when {
+                !isEnabled ->
+                    if (SenderInCallService.roleHeld(context)) "calls_inactive" else "role_not_held"
+                else -> shareableReason(native)?.let { "not_shareable_$it" }
+            }
+            if (reason == null) loggedExclusions.remove(id) else logExclusion(id, state, reason)
+        }
         fun reportedState(native: Call) = state(native) ?: "ringing".takeIf {
             native === pendingDecline && native.stateCompat == Call.STATE_DISCONNECTING
         }
@@ -120,14 +140,18 @@ internal class SenderCallControls(private val context: Context) {
         for (ended in previous.values.map { it.snapshot }.filter { it.call.id !in nextIds }) {
             val packet = ended.copy(call = ended.call.copy(state = "ended"), hold = false).packet(receiver, false)
             if (ended.call.id == rejected) packet.put("disposition", "rejected")
-            if (!send(packet)) return
+            val sent = send(packet)
+            journalPublish(ended.call.id, "ended", sent)
+            if (!sent) return
             previous.remove(ended.call.id)
         }
         for (snapshot in snapshots.sortedBy { when (it.call.state) { "held" -> 0; "active" -> 2; else -> 1 } }) {
             val id = snapshot.call.id
             val presented = Published(snapshot, takeover && snapshot.owner == null && snapshot.call.state == "active")
             if (force || previous[id] != presented) {
-                if (!send(snapshot.packet(receiver, presented.takeover))) return
+                val sent = send(snapshot.packet(receiver, presented.takeover))
+                journalPublish(id, snapshot.call.state, sent)
+                if (!sent) return
                 previous[id] = presented
             }
         }
@@ -217,16 +241,43 @@ internal class SenderCallControls(private val context: Context) {
 
     private fun call(id: String) = entries.values.firstOrNull { it.id == id }?.native?.takeIf(::shareable)
     private fun number(call: Call) = call.details.handle?.takeIf { it.scheme == "tel" }?.schemeSpecificPart.orEmpty().take(80)
-    private fun shareable(call: Call): Boolean {
+    private fun shareable(call: Call): Boolean = shareableReason(call) == null
+
+    /** Why [call] is excluded from sharing, as a fixed token, or null when it is shareable. */
+    private fun shareableReason(call: Call): String? {
         val details = call.details
-        val account = details.accountHandle ?: return false
+        val account = details.accountHandle ?: return "no_account"
+        if (details.hasProperty(Call.Details.PROPERTY_EMERGENCY_CALLBACK_MODE)) return "emergency_callback"
+        if (details.hasProperty(Call.Details.PROPERTY_NETWORK_IDENTIFIED_EMERGENCY_CALL)) return "network_emergency"
+        if (details.hasProperty(Call.Details.PROPERTY_CONFERENCE)) return "conference"
+        if (SenderInCallService.emergency(context, number(call))) return "emergency_number"
         val telecom = context.getSystemService(TelecomManager::class.java)
-        return !details.hasProperty(Call.Details.PROPERTY_EMERGENCY_CALLBACK_MODE) &&
-            !details.hasProperty(Call.Details.PROPERTY_NETWORK_IDENTIFIED_EMERGENCY_CALL) &&
-            !details.hasProperty(Call.Details.PROPERTY_CONFERENCE) &&
-            !SenderInCallService.emergency(context, number(call)) &&
-            runCatching { telecom.getPhoneAccount(account)?.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION) }
-                .getOrNull() == true
+        val simAccount = runCatching {
+            telecom.getPhoneAccount(account)?.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION)
+        }
+        return when {
+            simAccount.isFailure -> "account_lookup_failed"
+            simAccount.getOrNull() != true -> "not_sim_account"
+            else -> null
+        }
+    }
+
+    private fun logExclusion(id: String, state: String, reason: String) {
+        if (loggedExclusions[id] == reason) return
+        loggedExclusions[id] = reason
+        Log.i("SBridgeRelay", "Native call not shared: state=$state reason=$reason")
+        ConnectionJournal.record(context, ConnectionJournal.Code.CALL_DROPPED,
+            "source=incall, state=$state, reason=$reason")
+    }
+
+    private fun journalPublish(id: String, state: String, sent: Boolean) {
+        val signature = "$state/${if (sent) "sent" else "failed"}"
+        if (loggedPublishes[id] == signature) return
+        loggedPublishes[id] = signature
+        if (sent) ConnectionJournal.record(context, ConnectionJournal.Code.CALL_PUBLISHED,
+            "source=publish, state=$state, result=sent, managed=true")
+        else ConnectionJournal.record(context, ConnectionJournal.Code.CALL_DROPPED,
+            "source=publish, state=$state, result=failed, reason=publish_failed, managed=true")
     }
 
     companion object {

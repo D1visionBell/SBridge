@@ -4331,6 +4331,17 @@
         }
       }
     },
+    "Incoming call on Android. Tap to open SBridge, or answer on Android.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماس ورودی روی اندروید است. برای باز کردن SBridge ضربه بزنید یا روی اندروید پاسخ دهید."
+          }
+        }
+      }
+    },
     "Incoming calls": {
       "extractionState": "manual",
       "localizations": {

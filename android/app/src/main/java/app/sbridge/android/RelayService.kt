@@ -33,6 +33,7 @@ import android.provider.Telephony
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Base64
 import android.util.Log
@@ -160,12 +161,24 @@ internal class RelayService : Service() {
     private val snapshots = mutableMapOf<ReceiverLink, Snapshot>()
     private var connectionTestLink: ReceiverLink? = null
     private data class DiagnosticRequest(val id: String, val waiting: MutableSet<ReceiverLink>,
-                                         val reports: MutableList<JSONObject>, val finish: () -> Unit)
+                                         val reports: MutableList<JSONObject>,
+                                         val finish: (timedOut: Boolean) -> Unit) {
+        // First rejection reason ("invalid"/"too_large") from a receiver that did reply.
+        var rejection: String? = null
+    }
     private var diagnosticRequest: DiagnosticRequest? = null
     private var calibrationDiagnosticId: String? = null
     private var registered = false
     private var failure: String? = null
     private var call: Call? = null
+    // Per-subscription TelephonyCallback.CallStateListeners (key -1 = default/aggregate
+    // when no active subscription is known). Primary legacy call detection on API 31+;
+    // the phone-state broadcast is the backup and is deduped against these.
+    private val callStateListeners = mutableMapOf<Int, Pair<TelephonyManager, TelephonyCallback>>()
+    private var subscriptionsListener: SubscriptionManager.OnSubscriptionsChangedListener? = null
+    private data class LegacyCallEvent(val sim: Int, val state: String, val number: String, val at: Long)
+    private var lastLegacyCallEvent: LegacyCallEvent? = null
+    private var lastPublishJournal: String? = null
     private val nativeCalls = SenderCallControls(this)
     private var usingNativeCalls = false
     private val nativeCallListener: () -> Unit = { refreshNativeCalls() }
@@ -249,6 +262,8 @@ internal class RelayService : Service() {
     private var completingCalibration: String? = null
     private var learningRoute: RouteStability? = null
     private var automaticUplinkConfirmed = false
+    // Attempt whose normal-call two-way audio already saved its uplink confirmation.
+    private var uplinkRouteSavedAttempt = -1
     private var liveHealth: LiveCallHealth? = null
     private var audioRetry: ScheduledAudioRetry? = null
     private val audioRetryBudget = AudioRetryBudget(maxRetries = 2)
@@ -1083,14 +1098,96 @@ internal class RelayService : Service() {
         val callActions = IntentFilter(ACTION_SUBSCRIPTION_PHONE_STATE).apply {
             addAction(TelephonyManager.ACTION_PHONE_STATE_CHANGED)
         }
-        ContextCompat.registerReceiver(this, events, callActions, permission.MODIFY_PHONE_STATE, null,
-            ContextCompat.RECEIVER_EXPORTED)
+        // No MODIFY_PHONE_STATE sender-permission gate: on some stacks (Samsung
+        // Android 17) the subscription phone-state broadcast is sent by a process
+        // without it, so the gate silently dropped every legacy call event.
+        // ACTION_PHONE_STATE_CHANGED is a protected broadcast, and subscription
+        // broadcasts are cross-checked against legacyCallStates() on API 31+,
+        // where the TelephonyCallback below is the primary detection path anyway.
+        ContextCompat.registerReceiver(this, events, callActions, ContextCompat.RECEIVER_EXPORTED)
         val status = IntentFilter(ACTION_SMS_SENT).apply {
             addDataScheme("xcall-sms")
         }
         ContextCompat.registerReceiver(this, smsSent, status, ContextCompat.RECEIVER_NOT_EXPORTED)
         smsReceiverRegistered = true
         runCatching { smsOutbox.arm() }
+        registerCallStateListeners()
+    }
+
+    /**
+     * Primary legacy call detection on API 31+: one CallStateListener per active
+     * subscription, feeding the same handleCallState logic as the broadcast.
+     * Idempotent — only missing subscriptions are added and vanished ones removed,
+     * so refreshSharing/listen can call it whenever permissions or SIMs change.
+     * The callback carries no caller number; the broadcast backup may still fill
+     * it in (dedup lets a number-bearing repeat through).
+     */
+    private fun registerCallStateListeners() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || stopped) return
+        if (!hasPermission(permission.READ_PHONE_STATE)) {
+            // CallStateListener needs READ_PHONE_STATE; the broadcast remains.
+            stopCallStateListeners()
+            return
+        }
+        val telephony = getSystemService(TelephonyManager::class.java) ?: return
+        val sims = SenderSim(this).routes.lines.map { it.id }.distinct()
+        val wanted = if (sims.isEmpty()) setOf(-1) else sims.toSet()
+        callStateListeners.keys.filter { it !in wanted }.forEach { key ->
+            callStateListeners.remove(key)?.let { (manager, callback) ->
+                runCatching { manager.unregisterTelephonyCallback(callback) }
+            }
+        }
+        for (key in wanted) {
+            if (key in callStateListeners) continue
+            val manager = if (key >= 0) {
+                runCatching { telephony.createForSubscriptionId(key) }.getOrNull() ?: continue
+            } else telephony
+            var initial = true
+            val callback = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
+                override fun onCallStateChanged(state: Int) {
+                    val first = initial
+                    initial = false
+                    if (stopped) return
+                    val token = callStateToken(state) ?: return
+                    handleCallState(token, key.takeIf { it >= 0 }, "", source = "callback", initial = first)
+                }
+            }
+            runCatching {
+                manager.registerTelephonyCallback(ContextCompat.getMainExecutor(this), callback)
+            }.onSuccess {
+                callStateListeners[key] = manager to callback
+            }.onFailure {
+                Log.w("SBridgeRelay", "CallStateListener registration failed for subscription=$key", it)
+            }
+        }
+        if (subscriptionsListener == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val listener = object : SubscriptionManager.OnSubscriptionsChangedListener() {
+                override fun onSubscriptionsChanged() {
+                    handler.post { if (!stopped) registerCallStateListeners() }
+                }
+            }
+            val registered = runCatching {
+                getSystemService(SubscriptionManager::class.java)
+                    ?.addOnSubscriptionsChangedListener(ContextCompat.getMainExecutor(this), listener)
+            }.isSuccess
+            if (registered) subscriptionsListener = listener
+        }
+    }
+
+    private fun stopCallStateListeners() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            callStateListeners.values.forEach { (manager, callback) ->
+                runCatching { manager.unregisterTelephonyCallback(callback) }
+            }
+        }
+        callStateListeners.clear()
+        subscriptionsListener?.let { listener ->
+            runCatching {
+                getSystemService(SubscriptionManager::class.java)
+                    ?.removeOnSubscriptionsChangedListener(listener)
+            }
+        }
+        subscriptionsListener = null
     }
 
     private fun unlisten() {
@@ -1128,6 +1225,10 @@ internal class RelayService : Service() {
             !hasPermission(permission.READ_PHONE_STATE)) return
         val ringing = legacyCallStates().entries.singleOrNull { it.value == TelephonyManager.CALL_STATE_RINGING }
             ?.key ?: return
+        journalCall(ConnectionJournal.Code.CALL_DETECTED, "restore", "ringing", simToken = "known")
+        // Seed dedup so the callback's initial ringing report does not re-ring.
+        lastLegacyCallEvent = LegacyCallEvent(ringing, TelephonyManager.EXTRA_STATE_RINGING, "",
+            SystemClock.elapsedRealtime())
         sendCall("ringing", "", sim = ringing)
     }
 
@@ -2116,6 +2217,8 @@ internal class RelayService : Service() {
 
     private fun refreshSharing() {
         if (stopped) return
+        // Permissions or SIMs may have changed since listen(): (re)arm call detection.
+        registerCallStateListeners()
         if (!SenderPhoneTools.allowed(this, SenderPhoneTools.PHONE)) {
             phoneTools.stopFinding()
             phoneToolsWorker.execute { phoneTools.endSession() }
@@ -2191,10 +2294,16 @@ internal class RelayService : Service() {
             DiagnosticReportWire.REPLY -> {
                 val request = diagnosticRequest?.takeIf { it.id == id && link in it.waiting } ?: return
                 val role = link.diagnosticRole ?: return
-                message.optJSONObject("report")?.let { DiagnosticReportWire.receiverReport(it, role) }
-                    ?.let(request.reports::add)
+                val body = message.optJSONObject("report")
+                if (body == null) {
+                    if (request.rejection == null) request.rejection = "invalid"
+                } else {
+                    val (report, status) = DiagnosticReportWire.receiverReportChecked(body, role)
+                    if (report != null) request.reports.add(report)
+                    else if (request.rejection == null) request.rejection = status
+                }
                 request.waiting.remove(link)
-                if (request.waiting.isEmpty()) request.finish()
+                if (request.waiting.isEmpty()) request.finish(false)
             }
             "ping" -> {
                 val diagnostic = message.optString("diagnostic") == "1"
@@ -2353,16 +2462,27 @@ internal class RelayService : Service() {
         }
     }
 
-    private fun collectReceiverReports(done: (List<JSONObject>) -> Unit) {
-        val targets = activeLinks().filter { it.diagnosticRole != null }
+    // The status token explains an empty report list in the saved diagnostic file:
+    // ok / no_active_link / no_role / busy / enqueue_failed / timeout / invalid / too_large.
+    private fun collectReceiverReports(done: (List<JSONObject>, String) -> Unit) {
+        if (diagnosticRequest != null) return done(emptyList(), "busy")
+        val links = activeLinks()
+        if (links.isEmpty()) return done(emptyList(), "no_active_link")
+        val targets = links.filter { it.diagnosticRole != null }
             .sortedByDescending { it === connectionTestLink }.take(2)
-        if (targets.isEmpty() || diagnosticRequest != null) return done(emptyList())
+        if (targets.isEmpty()) return done(emptyList(), "no_role")
         val id = UUID.randomUUID().toString()
-        val finish: () -> Unit = {
+        val finish: (Boolean) -> Unit = { timedOut ->
             val request = diagnosticRequest
             if (request?.id == id) {
                 diagnosticRequest = null
-                done(request.reports.toList())
+                val status = when {
+                    request.reports.isNotEmpty() -> "ok"
+                    request.rejection != null -> request.rejection!!
+                    timedOut -> "timeout"
+                    else -> "enqueue_failed"
+                }
+                done(request.reports.toList(), status)
             }
         }
         val request = DiagnosticRequest(id, targets.toMutableSet(), mutableListOf(), finish)
@@ -2372,7 +2492,7 @@ internal class RelayService : Service() {
                 request.waiting.remove(link)
             }
         }
-        if (request.waiting.isEmpty()) finish() else handler.postDelayed(finish, 4_000)
+        if (request.waiting.isEmpty()) finish(false) else handler.postDelayed({ finish(true) }, 4_000)
     }
 
     @Suppress("DEPRECATION")
@@ -3304,6 +3424,38 @@ internal class RelayService : Service() {
         val path = ConnectionJournal.audioPath(evidence.media, evidence.stage)
         ConnectionJournal.record(this, ConnectionJournal.Code.AUDIO_TRANSPORT,
             "route=$route, $path, direction=${evidence.direction}, attempt=$audioAttempt")
+        saveNormalCallUplink(route)
+    }
+
+    /**
+     * A normal answered call with authenticated uplink frames arriving and downlink
+     * frames going out on the active route proves that route end to end. Save it like
+     * a calibration pass does. Without this, locked-normal phones (Samsung: the route
+     * plan can never "learn", so [learningRoute] stays null) and calls whose uplink
+     * check stays undecided never recorded uplink_confirmed_* or a remembered route,
+     * however many calls worked. Calibration calls keep their own saving paths.
+     */
+    private fun saveNormalCallUplink(route: String) {
+        val id = audioCall ?: return
+        if (uplinkRouteSavedAttempt == audioAttempt || relayedCall != id) return
+        if (calibration.running && calibration.callId == id) return
+        if (completingCalibration == id) return
+        val twoWay = audioPathEvidence.any { it.direction == "uplink_received" } &&
+            audioPathEvidence.any { it.direction == "downlink_sent" }
+        if (!twoWay) return
+        val receiver = owner.claim?.takeIf { it.call == id }?.receiver ?: return
+        uplinkRouteSavedAttempt = audioAttempt
+        automaticUplinkConfirmed = true
+        val normal = route == "normal"
+        UplinkHealth.save(this, AudioBridge.CHECK_REACHED,
+            if (normal) AudioBridge.MODE_IN_CALL else AudioBridge.MODE_REDIRECT)
+        // A calibrated automatic plan already remembered its route at calibration time;
+        // every other plan (learnable, locked-normal, manual) records what just worked.
+        val plan = routePlan?.takeIf { it.callId == id }
+        if (plan == null || plan.canRemember || !plan.canSwitch) {
+            UplinkHealth.rememberAutomaticRoute(this, receiver, normal)
+        }
+        Log.i("SBridgeRelay", "Saved uplink confirmation for $route from two-way call audio")
     }
 
     private fun publishAudioLanOffer() {
@@ -4117,24 +4269,141 @@ internal class RelayService : Service() {
     }
 
     private fun handleCall(intent: Intent) {
-        val sim = carrierCallSubscription(intent) ?: return
+        val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
+        if (state == null) {
+            journalCall(ConnectionJournal.Code.CALL_DROPPED, "broadcast", "unknown",
+                simToken = "unknown", reason = "unknown_state")
+            return
+        }
+        handleCallState(state, carrierCallSubscription(intent),
+            intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER).orEmpty(),
+            source = "broadcast")
+    }
+
+    /** Fixed-token call journal detail; never a phone number or caller name. */
+    private fun journalCall(code: ConnectionJournal.Code, source: String, state: String,
+                            simToken: String? = null, reason: String? = null, result: String? = null) {
+        val detail = buildList {
+            add("source=$source")
+            add("state=${state.lowercase()}")
+            simToken?.let { add("sim=$it") }
+            reason?.let { add("reason=$it") }
+            result?.let { add("result=$it") }
+        }.joinToString(", ")
+        ConnectionJournal.record(this, code, detail)
+    }
+
+    /**
+     * One legacy call-state transition, from the per-subscription TelephonyCallback
+     * (primary, API 31+, no number) or the phone-state broadcast (backup, may carry
+     * the number, may lack a subscription extra). [sim] is null for an aggregate
+     * broadcast; the ringing/off-hook SIM is then resolved from legacyCallStates()
+     * instead of dropping the event, which was the single point of failure that
+     * left incoming calls unanswerable on the receiver.
+     */
+    private fun handleCallState(state: String, sim: Int?, rawNumber: String, source: String,
+                                initial: Boolean = false) {
+        if (state !in setOf(TelephonyManager.EXTRA_STATE_RINGING, TelephonyManager.EXTRA_STATE_OFFHOOK,
+                TelephonyManager.EXTRA_STATE_IDLE)) {
+            journalCall(ConnectionJournal.Code.CALL_DROPPED, source, "unknown",
+                simToken = if (sim == null) "aggregate" else "known", reason = "unknown_state")
+            return
+        }
+        val aggregate = sim == null
+        val states by lazy { legacyCallStates() }
+        var resolvedSim = sim
+        if (resolvedSim == null) {
+            resolvedSim = resolveAggregateSim(state, states, call?.sim)
+                ?: SenderSim(this).routes.default(true).takeIf { states.isEmpty() }
+                ?: SimRoutes.subscriptionID(
+                    runCatching { SubscriptionManager.getDefaultSubscriptionId() }.getOrNull()
+                ).takeIf { states.isEmpty() }
+            if (resolvedSim == null) {
+                // Aggregate idle with every SIM idle still reconciles a stale tracked
+                // call even when its SIM cannot be identified.
+                val tracked = call
+                if (state == TelephonyManager.EXTRA_STATE_IDLE && tracked != null &&
+                    states.isNotEmpty() && states.values.all { it == TelephonyManager.CALL_STATE_IDLE } &&
+                    System.currentTimeMillis() - tracked.date > STALE_LEGACY_MS) {
+                    journalCall(ConnectionJournal.Code.CALL_DROPPED, source, tracked.state,
+                        simToken = "aggregate", reason = "stale_reconciled")
+                    finishLegacyCall("")
+                    return
+                }
+                journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                    simToken = "aggregate", reason = "no_sim_resolved")
+                return
+            }
+        }
+        val simId = checkNotNull(resolvedSim)
+        val simToken = if (aggregate) "aggregate" else "known"
+        // Subscription broadcasts lost their sender-permission gate (see listen());
+        // on API 31+, where the callback is primary, a broadcast that contradicts
+        // every SIM's actual state is stale or spoofed and must not ring the receiver.
+        if (source == "broadcast" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            state != TelephonyManager.EXTRA_STATE_IDLE) {
+            val expected = if (state == TelephonyManager.EXTRA_STATE_RINGING)
+                TelephonyManager.CALL_STATE_RINGING else TelephonyManager.CALL_STATE_OFFHOOK
+            val legacy = states
+            if (legacy.isNotEmpty() && legacy[simId] != expected && legacy.values.none { it == expected }) {
+                journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                    simToken = simToken, reason = "contradicts_legacy")
+                return
+            }
+        }
+        val number = if (Feature.CALLER.active(this)) rawNumber.take(80) else ""
+        val now = SystemClock.elapsedRealtime()
+        val last = lastLegacyCallEvent
+        if (last != null && last.sim == simId && last.state == state &&
+            now - last.at < LEGACY_EVENT_DEDUP_MS &&
+            (number.isBlank() || number == last.number)) {
+            journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                simToken = simToken, reason = "duplicate")
+            return
+        }
+        // The callback reports the current state on registration. A ringing report
+        // restores a ring and an idle report reconciles, but an off-hook report for
+        // a call we never tracked is a handset call already in progress, not a new
+        // relay call.
+        if (initial && state == TelephonyManager.EXTRA_STATE_IDLE &&
+            call == null && pendingDial == null) {
+            lastLegacyCallEvent = LegacyCallEvent(simId, state, number, now)
+            journalCall(ConnectionJournal.Code.CALL_DETECTED, source, state, simToken = simToken)
+            return
+        }
+        if (initial && state == TelephonyManager.EXTRA_STATE_OFFHOOK &&
+            call == null && pendingDial == null) {
+            lastLegacyCallEvent = LegacyCallEvent(simId, state, number, now)
+            journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                simToken = simToken, reason = "initial_offhook")
+            return
+        }
+        journalCall(ConnectionJournal.Code.CALL_DETECTED, source, state, simToken = simToken)
+        lastLegacyCallEvent = LegacyCallEvent(simId, state, number, now)
         if (usingNativeCalls || nativeCalls.enabled()) {
             refreshNativeCalls()
             if (usingNativeCalls) return
         }
         if (!Feature.CALLS.active(this)) {
+            journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                simToken = simToken, reason = "calls_inactive")
             stopOutgoingAnswerMonitor()
             call?.let { restoreHandsetAudio(it.id); releaseCall(it.id) }
             call = null
             return
         }
-        val number = if (Feature.CALLER.active(this))
-            intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER).orEmpty().take(80) else ""
-        if (call?.sim?.let { it != sim } == true) return
-        when (intent.getStringExtra(TelephonyManager.EXTRA_STATE)) {
+        reconcileStaleLegacyCall(state, simId, states, source)
+        if (call?.sim?.let { it != simId } == true) {
+            journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                simToken = simToken, reason = "other_sim")
+            return
+        }
+        when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
                 if (call?.state == "active") {
                     ambiguousLegacyCall = call?.id
+                    journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                        simToken = simToken, reason = "active_ambiguous")
                     return
                 }
                 pendingDial?.let {
@@ -4144,11 +4413,14 @@ internal class RelayService : Service() {
                 pendingDial = null
                 if (number.isNotBlank() || !Feature.CALLER.active(this)) {
                     cancelAnonymousRing()
-                    sendCall("ringing", number, sim = sim)
+                    sendCall("ringing", number, sim = simId)
                 } else if (call?.state != "ringing" && anonymousRing == null) {
+                    // Callback-first ringing has no number; give the broadcast a
+                    // moment to fill it in before ringing anonymously.
                     val delayed = Runnable {
                         anonymousRing = null
-                        if (Feature.CALLS.active(this) && !stopped) sendCall("ringing", "", sim = sim)
+                        if (Feature.CALLS.active(this) && !stopped &&
+                            (call == null || call?.sim == simId)) sendCall("ringing", "", sim = simId)
                     }
                     anonymousRing = delayed
                     handler.postDelayed(delayed, 250)
@@ -4156,7 +4428,11 @@ internal class RelayService : Service() {
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK -> {
                 if (call == null && pendingDial == null &&
-                    (phoneCommand?.startsWith("ussd_") == true || phoneSession != null)) return
+                    (phoneCommand?.startsWith("ussd_") == true || phoneSession != null)) {
+                    journalCall(ConnectionJournal.Code.CALL_DROPPED, source, state,
+                        simToken = simToken, reason = "ussd_session")
+                    return
+                }
                 if (call?.state != "active") Log.i("SBridgeRelay", "Cellular OFFHOOK")
                 cancelAnonymousRing()
                 val dial = pendingDial?.takeIf { call == null && SystemClock.elapsedRealtime() < it.deadline }
@@ -4169,28 +4445,44 @@ internal class RelayService : Service() {
                 if (dial != null) {
                     relayedCall = dial.id
                     val monitorAnswer = owner.claim?.receiver?.let { activeLink(it)?.callProgress } == true && CallAudio.Setup.enabled(this)
-                    sendCall("active", dial.address, dial.id, awaitingAnswer = monitorAnswer, sim = dial.sim ?: sim)
+                    sendCall("active", dial.address, dial.id, awaitingAnswer = monitorAnswer, sim = dial.sim ?: simId)
                     if (monitorAnswer) monitorOutgoingAnswer(dial.id)
                 } else {
-                    sendCall("active", number, sim = sim)
+                    sendCall("active", number, sim = simId)
                 }
                 call?.takeIf { it.id == relayedCall }?.let { startAudio(it.id) }
                 if (dial != null && audioCall != dial.id) releaseCallSetupWakeLock()
             }
             TelephonyManager.EXTRA_STATE_IDLE -> {
                 val current = call
-                if (current != null && current.contradictsLegacyIdle(sim) { subscriptionCallState(sim) }) {
+                if (current != null && current.contradictsLegacyIdle(simId) { subscriptionCallState(simId) }) {
                     Log.i("SBridgeRelay", "Conflicting cellular IDLE while the call's SIM is off-hook")
                     // Allow the subscription state to catch up without closing the existing relay.
                     handler.postDelayed({
                         if (!stopped && !usingNativeCalls && Feature.CALLS.active(this) && call?.id == current.id &&
-                            subscriptionCallState(sim) == TelephonyManager.CALL_STATE_IDLE) finishLegacyCall(number)
+                            subscriptionCallState(simId) == TelephonyManager.CALL_STATE_IDLE) finishLegacyCall(number)
                     }, LEGACY_IDLE_RECHECK_MS)
                 } else {
                     finishLegacyCall(number)
                 }
             }
+            else -> journalCall(ConnectionJournal.Code.CALL_DROPPED, source, "unknown",
+                simToken = simToken, reason = "unknown_state")
         }
+    }
+
+    /**
+     * A tracked legacy call whose SIMs no longer back it up (missed idle) is
+     * finished before the new event is handled, so a new ring gets a new call id
+     * instead of being folded into — or blocked by — the stale call.
+     */
+    private fun reconcileStaleLegacyCall(state: String, sim: Int, states: Map<Int, Int>, source: String) {
+        val tracked = call ?: return
+        if (!isStaleLegacyCall(tracked.state, tracked.sim, sim, state, states,
+                System.currentTimeMillis() - tracked.date)) return
+        journalCall(ConnectionJournal.Code.CALL_DROPPED, source, tracked.state,
+            simToken = "known", reason = "stale_reconciled")
+        finishLegacyCall("")
     }
 
     private fun finishLegacyCall(number: String) {
@@ -4276,13 +4568,23 @@ internal class RelayService : Service() {
                 .forEach { if (update.state == "ringing" || lanPromotionUrgent(it)) promoteLanLink(it) }
         }
         val claim = owner.claim?.takeIf { it.call == update.id }
-        return activeLinks().filter { recipient == null || it.id == recipient }.map { link ->
+        val sent = activeLinks().filter { recipient == null || it.id == recipient }.map { link ->
             val canManage = if (claim == null) update.state == "ringing" else claim.receiver == link.id
             val showCall = claim == null || canManage || link.callOwnership
             val visible = if (showCall) update else update.copy(state = "ended", awaitingAnswer = false)
             controlSendTo(link.id, visible.packet(link.callProgress)
                 .put("call_control", canManage))
         }.any { it }
+        // One journal entry per call/state/result change, not per republish.
+        val signature = "${update.id}/${update.state}/$sent/${recipient ?: "all"}"
+        if (signature != lastPublishJournal) {
+            lastPublishJournal = signature
+            if (sent) journalCall(ConnectionJournal.Code.CALL_PUBLISHED, "publish", update.state,
+                result = "sent")
+            else journalCall(ConnectionJournal.Code.CALL_DROPPED, "publish", update.state,
+                reason = "no_link", result = "no_link")
+        }
+        return sent
     }
 
     private fun preparedWifi(id: String, peer: ReceiverLink?) =
@@ -4470,6 +4772,7 @@ internal class RelayService : Service() {
         credentials.forEach { it.key.fill(0) }
         enrollment?.key?.fill(0)
         enrollment = null
+        stopCallStateListeners()
         unlisten()
         handler.removeCallbacksAndMessages(null)
         worker.shutdownNow()
@@ -4529,8 +4832,8 @@ internal class RelayService : Service() {
             }
         }
 
-        fun collectDiagnosticReports(done: (List<JSONObject>) -> Unit) {
-            val service = instance ?: return done(emptyList())
+        fun collectDiagnosticReports(done: (List<JSONObject>, String) -> Unit) {
+            val service = instance ?: return done(emptyList(), "no_active_link")
             service.collectReceiverReports(done)
         }
 
@@ -4580,6 +4883,10 @@ internal class RelayService : Service() {
         private const val DIAL_TIMEOUT_MS = 15_000L
         private const val LEGACY_END_RECEIPT_MS = 30_000L
         private const val LEGACY_IDLE_RECHECK_MS = 300L
+        // Callback and broadcast report the same transition; collapse repeats inside this window.
+        private const val LEGACY_EVENT_DEDUP_MS = 2_000L
+        internal const val STALE_LEGACY_MS = 5_000L
+        internal const val STALE_RINGING_MS = 75_000L
         private const val AUDIO_SETUP_TIMEOUT_MS = 30_000L
         private const val AUDIO_RECEIVER_TIMEOUT_MS = 15_000L
         // An unreachable Wi-Fi path falls back to Bluetooth after this, once per call.
@@ -4603,6 +4910,58 @@ internal class RelayService : Service() {
         internal fun carrierCallSubscription(intent: Intent) = SimRoutes.subscriptionID(
             intent.getIntExtra(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX, intent.getIntExtra("subscription", -1))
         )
+
+        /** TelephonyCallback call state as the broadcast EXTRA_STATE token handleCallState consumes. */
+        internal fun callStateToken(state: Int): String? = when (state) {
+            TelephonyManager.CALL_STATE_RINGING -> TelephonyManager.EXTRA_STATE_RINGING
+            TelephonyManager.CALL_STATE_OFFHOOK -> TelephonyManager.EXTRA_STATE_OFFHOOK
+            TelephonyManager.CALL_STATE_IDLE -> TelephonyManager.EXTRA_STATE_IDLE
+            else -> null
+        }
+
+        /**
+         * Which SIM an aggregate (no subscription extra) phone-state event belongs
+         * to, from per-subscription call states. Ringing/off-hook resolve to the
+         * single SIM in that state, or the tracked call's SIM when several match;
+         * ambiguous events return null and the per-subscription callback resolves
+         * them instead. Aggregate idle belongs to the tracked call (or the only SIM).
+         */
+        internal fun resolveAggregateSim(state: String, states: Map<Int, Int>, trackedSim: Int?): Int? {
+            if (state == TelephonyManager.EXTRA_STATE_IDLE) {
+                return trackedSim?.takeIf { it in states } ?: states.keys.singleOrNull()
+            }
+            val expected = when (state) {
+                TelephonyManager.EXTRA_STATE_RINGING -> TelephonyManager.CALL_STATE_RINGING
+                TelephonyManager.EXTRA_STATE_OFFHOOK -> TelephonyManager.CALL_STATE_OFFHOOK
+                else -> return null
+            }
+            val matches = states.filterValues { it == expected }.keys
+            return matches.singleOrNull() ?: trackedSim?.takeIf { it in matches }
+        }
+
+        /**
+         * Whether the tracked legacy call is stale: its idle was missed, so a new
+         * event must finish it first (new ring = new call id). A same-SIM ring
+         * repeat is only stale past any plausible ring duration, since it is
+         * indistinguishable from a duplicate report of the same ringing call.
+         */
+        internal fun isStaleLegacyCall(trackedState: String, trackedSim: Int?, eventSim: Int,
+                                       eventState: String, states: Map<Int, Int>, ageMs: Long): Boolean {
+            if (states.isEmpty() || ageMs < 0) return false
+            val allIdle = states.values.all { it == TelephonyManager.CALL_STATE_IDLE }
+            return when {
+                allIdle && ageMs > STALE_LEGACY_MS &&
+                    !(trackedState == "ringing" && eventState == TelephonyManager.EXTRA_STATE_RINGING &&
+                        trackedSim == eventSim && ageMs <= STALE_RINGING_MS) -> true
+                eventState == TelephonyManager.EXTRA_STATE_RINGING && trackedState == "active" &&
+                    ageMs > STALE_LEGACY_MS &&
+                    states.values.none { it == TelephonyManager.CALL_STATE_OFFHOOK } -> true
+                eventState == TelephonyManager.EXTRA_STATE_RINGING && trackedState == "ringing" &&
+                    trackedSim != null && trackedSim != eventSim &&
+                    states[trackedSim] == TelephonyManager.CALL_STATE_IDLE -> true
+                else -> false
+            }
+        }
 
         internal fun sentSmsProviderRow(value: String?): Long? {
             val uri = value?.let(Uri::parse) ?: return null

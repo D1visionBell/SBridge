@@ -13,7 +13,18 @@ final class CallBridge: NSObject {
         var connected = false
         var incomingPresented = false
         var appEndAction: UUID?
+        /// Identifies the current reportNewIncomingCall attempt so a stale
+        /// completion/watchdog from a superseded attempt cannot delete or
+        /// mark presented the entry that replaced it.
+        var reportToken: UUID?
+        var reportStartedAt: Date?
     }
+
+    /// How long reportNewIncomingCall may stay silent before the attempt is
+    /// treated as refused. Without this, a completion that never fires
+    /// strands the entry unpresented: duplicates only update it and the
+    /// notification fallback never runs.
+    private static let incomingReportWatchdog: TimeInterval = 3
 
     weak var relay: RelayController?
     private(set) var audioActive = false
@@ -51,6 +62,17 @@ final class CallBridge: NSObject {
     func has(_ id: UUID) -> Bool { entries[id] != nil }
     func isAnswering(_ id: UUID) -> Bool { answering?.callUUID == id }
 
+    /// Whether a ringing call still needs (re-)presentation: no entry, or an
+    /// entry whose report never presented and is no longer inside its
+    /// watchdog window. A fresh in-flight report is left to its watchdog.
+    func needsIncomingPresentation(_ id: UUID) -> Bool {
+        guard let entry = entries[id] else { return true }
+        guard !entry.outgoing, !entry.incomingPresented,
+              !entry.answered, !entry.connected else { return false }
+        guard let started = entry.reportStartedAt else { return true }
+        return Date().timeIntervalSince(started) >= Self.incomingReportWatchdog
+    }
+
     @discardableResult
     private func finishAnswer(_ id: UUID, connectedAt: Date? = nil) -> Bool {
         guard let action = answering, action.callUUID == id else { return false }
@@ -81,16 +103,42 @@ final class CallBridge: NSObject {
                                 retriesLeft: Int, fallback: @escaping @MainActor () -> Void) {
         let details = update(address: address, name: name, hold: hold, dtmf: relay?.enhancedCalls == true)
         if let entry = entries[id] {
-            provider.reportCall(with: id, updated: details)
-            if entry.incomingPresented { relay?.ringPresented(id) }
-            return
+            let inFlight = entry.reportStartedAt.map {
+                Date().timeIntervalSince($0) < Self.incomingReportWatchdog
+            } ?? false
+            if entry.outgoing || entry.incomingPresented || entry.answered || entry.connected || inFlight {
+                provider.reportCall(with: id, updated: details)
+                if entry.incomingPresented { relay?.ringPresented(id) }
+                return
+            }
+            // Stale unpresented entry: its report completion never fired (or
+            // the watchdog already gave up on it). Fall through and report
+            // afresh; the new token invalidates the old attempt's
+            // completion and watchdog.
+            logger.error("Re-reporting incoming call whose CallKit report never presented")
         }
-        entries[id] = Entry(outgoing: false)
+        let token = UUID()
+        entries[id] = Entry(outgoing: false, reportToken: token, reportStartedAt: Date())
+        // Watchdog: if the completion below never fires, treat the attempt
+        // as refused after ~3s — delete the entry, then retry/fallback —
+        // instead of stranding the ring unpresented forever.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(Self.incomingReportWatchdog))
+            guard let self, let entry = self.entries[id],
+                  entry.reportToken == token, !entry.incomingPresented else { return }
+            self.logger.error("CallKit incoming call report timed out retriesLeft=\(retriesLeft, privacy: .public)")
+            self.relay?.recordDiagnostic(.callKitRefused, reason: "watchdog_timeout")
+            self.entries[id] = nil
+            self.incomingReportRefused(id, address: address, name: name, hold: hold,
+                                       retriesLeft: retriesLeft, fallback: fallback)
+        }
         provider.reportNewIncomingCall(with: id, update: details) { [weak self] error in
             Task { @MainActor in
-                guard let self, self.entries[id] != nil else { return }
+                guard let self, self.entries[id]?.reportToken == token else { return }
                 if error == nil {
                     self.entries[id]?.incomingPresented = true
+                    self.entries[id]?.reportStartedAt = nil
+                    self.relay?.recordDiagnostic(.callKitReported)
                     self.relay?.ringPresented(id)
                 } else if let error {
                     // Never swallow this: a refused report is the difference
@@ -99,24 +147,37 @@ final class CallBridge: NSObject {
                     // call-group limit, Do Not Disturb filtering, …).
                     let nsError = error as NSError
                     self.logger.error("CallKit refused incoming call report domain=\(nsError.domain, privacy: .public) code=\(nsError.code, privacy: .public) retriesLeft=\(retriesLeft, privacy: .public)")
+                    self.relay?.recordDiagnostic(.callKitRefused, code: nsError.code)
                     self.entries[id] = nil
-                    if retriesLeft > 0, self.relay?.isStillRinging(id) == true {
-                        try? await Task.sleep(for: .milliseconds(800))
-                        // A duplicate ringing packet may have re-presented the
-                        // call meanwhile; only fall back to a notification
-                        // when no CallKit entry exists for it.
-                        if self.entries[id] != nil { return }
-                        guard self.relay?.isStillRinging(id) == true else {
-                            fallback()
-                            return
-                        }
-                        self.reportIncoming(id, address: address, name: name, hold: hold,
-                                            retriesLeft: retriesLeft - 1, fallback: fallback)
-                    } else {
-                        fallback()
-                    }
+                    self.incomingReportRefused(id, address: address, name: name, hold: hold,
+                                               retriesLeft: retriesLeft, fallback: fallback)
                 }
             }
+        }
+    }
+
+    /// Shared refusal path for a CallKit error and the watchdog timeout:
+    /// one delayed retry while the call is still ringing, then the
+    /// notification fallback.
+    private func incomingReportRefused(_ id: UUID, address: String, name: String, hold: Bool,
+                                       retriesLeft: Int, fallback: @escaping @MainActor () -> Void) {
+        guard retriesLeft > 0, relay?.isStillRinging(id) == true else {
+            fallback()
+            return
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(800))
+            guard let self else { return }
+            // A duplicate ringing packet may have re-presented the call
+            // meanwhile; only fall back to a notification when no CallKit
+            // entry exists for it.
+            if self.entries[id] != nil { return }
+            guard self.relay?.isStillRinging(id) == true else {
+                fallback()
+                return
+            }
+            self.reportIncoming(id, address: address, name: name, hold: hold,
+                                retriesLeft: retriesLeft - 1, fallback: fallback)
         }
     }
 

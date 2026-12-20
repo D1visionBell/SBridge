@@ -23,7 +23,10 @@ internal object ConnectionJournal {
         BLE_ADVERTISE_FAILED, BLE_UNSUPPORTED, BLE_SERVER_RESTART,
         BLE_CONNECTED, BLE_AUTHENTICATED, BLE_HANDSHAKE_TIMEOUT, BLE_DROPPED, BLE_LINK_ENDED,
         AUDIO_COMPONENT, AUDIO_OFFERED, AUDIO_ACTIVE, AUDIO_FAILED, AUDIO_ROUTE_SWITCH, AUDIO_ENDED, UPLINK_CHECK,
-        AUDIO_ATTEMPT, AUDIO_TRANSPORT, AUDIO_GUIDED_RESULT, AUDIO_INPUT, AUDIO_EVIDENCE, AUDIO_CALIBRATION
+        AUDIO_ATTEMPT, AUDIO_TRANSPORT, AUDIO_GUIDED_RESULT, AUDIO_INPUT, AUDIO_EVIDENCE, AUDIO_CALIBRATION,
+        // Call detection/publish outcomes. Details are fixed tokens only
+        // (source/state/reason/result); never a phone number or caller name.
+        CALL_DETECTED, CALL_PUBLISHED, CALL_DROPPED
     }
 
     data class Entry(val at: Long, val code: Code, val detail: String = "")
@@ -119,6 +122,18 @@ internal object ConnectionJournal {
                     values["status"]?.toIntOrNull()?.takeIf { it in 0..65_535 }?.let { fields["status"] = it }
                     flag("screen_on")
                     flag("relay_running")
+                    if (reason == "frame_failed_in" || reason == "frame_failed_out") {
+                        fields["direction"] = if (reason == "frame_failed_in") "in" else "out"
+                        frameError(entry.detail)?.let { fields["error"] = it }
+                    }
+                }
+                Code.CALL_DETECTED, Code.CALL_PUBLISHED, Code.CALL_DROPPED -> {
+                    choice("source", callSources, "source")
+                    choice("state", callStates, "state")
+                    choice("reason", callDropReasons, "reason")
+                    choice("result", setOf("sent", "no_link", "failed"), "result")
+                    choice("sim", setOf("known", "unknown", "aggregate"), "sim")
+                    flag("managed")
                 }
                 Code.BLE_ADVERTISE_FAILED, Code.BLE_UNSUPPORTED -> {
                     entry.detail.substringAfter("error=", "").toIntOrNull()?.takeIf { it in 0..65_535 }
@@ -127,6 +142,13 @@ internal object ConnectionJournal {
                 Code.BLE_HANDSHAKE_TIMEOUT -> {
                     flag("subscribed")
                     flag("hello")
+                }
+                Code.BLE_CONNECTED, Code.BLE_AUTHENTICATED -> {
+                    values["mtu"]?.toIntOrNull()?.takeIf { it in 23..517 }?.let { fields["mtu"] = it }
+                    if (entry.code == Code.BLE_AUTHENTICATED) {
+                        values["links"]?.toIntOrNull()?.takeIf { it in 0..16 }?.let { fields["links"] = it }
+                        flag("audio")
+                    }
                 }
                 else -> Unit
             }
@@ -198,7 +220,30 @@ internal object ConnectionJournal {
         Code.UPLINK_CHECK)
     val audioCodeNames = audioCodes.map { it.name }.toSet()
 
-    private fun dropReason(detail: String) = when {
+    // Export allowlists for CALL_* details: fixed tokens only, so a stray detail
+    // can never carry a phone number, name, or free-form text into a report.
+    val callSources = setOf("callback", "broadcast", "incall", "publish", "restore")
+    val callStates = setOf("ringing", "offhook", "idle", "active", "dialing", "held", "ended", "unknown")
+    val callDropReasons = setOf(
+        "duplicate", "calls_inactive", "native_calls", "other_sim", "active_ambiguous",
+        "ussd_session", "no_sim_resolved", "unknown_state", "initial_offhook",
+        "contradicts_legacy", "stale_reconciled", "publish_failed", "no_link",
+        "not_shareable_no_account", "not_shareable_emergency_callback",
+        "not_shareable_network_emergency", "not_shareable_conference",
+        "not_shareable_emergency_number", "not_shareable_not_sim_account",
+        "not_shareable_account_lookup_failed", "role_not_held"
+    )
+
+    private val frameErrorName = Regex("[A-Z][A-Za-z0-9]*(Exception|Error)")
+
+    /** Exception simple name from a frame-failure detail, current or legacy format. */
+    internal fun frameError(detail: String): String? {
+        val raw = detail.substringAfter("error=", "").substringBefore(',').trim()
+            .ifEmpty { detail.substringAfter(": ", "").substringBefore(',').trim() }
+        return raw.takeIf { frameErrorName.matches(it) }
+    }
+
+    internal fun dropReason(detail: String) = when {
         detail.startsWith("Gatt closed by stack") -> "stack_disconnected"
         detail.startsWith("Bluetooth link lost") -> "acl_disconnected"
         detail.startsWith("Peer unsubscribed") -> "peer_unsubscribed"
@@ -209,7 +254,8 @@ internal object ConnectionJournal {
         detail.startsWith("Gatt indication timed out") -> "gatt_indication_timeout"
         detail.startsWith("Gatt audio notification timed out") -> "gatt_audio_timeout"
         detail.startsWith("Gatt indication") -> "gatt_indication"
-        detail.startsWith("Incoming frame failed") || detail.startsWith("Outgoing frame failed") -> "frame_failed"
+        detail.startsWith("Incoming frame failed") -> "frame_failed_in"
+        detail.startsWith("Outgoing frame failed") -> "frame_failed_out"
         detail.startsWith("Sharing changed") -> "sharing_changed"
         else -> "unknown"
     }

@@ -573,9 +573,9 @@
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = dwarf;
                 ENABLE_TESTABILITY = YES;
-                CURRENT_PROJECT_VERSION = 190;
+                CURRENT_PROJECT_VERSION = 191;
                 SBRIDGE_BUNDLE_IDENTIFIER = app.sbridge.ios;
-                MARKETING_VERSION = 1.0.7;
+                MARKETING_VERSION = 1.0.8;
                 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
                 SWIFT_OPTIMIZATION_LEVEL = "-Onone";
             };
@@ -586,9 +586,9 @@
             buildSettings = {
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-                CURRENT_PROJECT_VERSION = 190;
+                CURRENT_PROJECT_VERSION = 191;
                 SBRIDGE_BUNDLE_IDENTIFIER = app.sbridge.ios;
-                MARKETING_VERSION = 1.0.7;
+                MARKETING_VERSION = 1.0.8;
                 SWIFT_COMPILATION_MODE = wholemodule;
                 VALIDATE_PRODUCT = YES;
             };

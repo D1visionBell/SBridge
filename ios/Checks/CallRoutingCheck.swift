@@ -194,7 +194,7 @@ precondition(!presentation.contains("callControl") && !presentation.contains("ca
 let reportIncoming = method(bridge, "private func reportIncoming(")
 expectOrder(reportIncoming, "if error == nil", "entries[id]?.incomingPresented = true")
 expect(reportIncoming, "CallKit refused incoming call report")
-expect(reportIncoming, "isStillRinging(id)")
+expect(method(bridge, "private func incomingReportRefused("), "isStillRinging(id)")
 // A ringing call always reaches CallKit: no advisory capability, microphone,
 // or audio-route gate may demote it to a plain notification, and answer /
 // decline / dial are attempted over the active transport for Android to
@@ -214,7 +214,7 @@ precondition(!endAllowed.contains("relayEndAllowed(senderCanEndCall)"))
 precondition(!method(relay, "private func sendHangUp(").contains("relayEndAllowed"))
 precondition(!method(relay, "func dial(_ number: String,").contains(", canDial"))
 precondition(!method(relay, "func callDial(").contains(", canDial"))
-expect(method(relay, "private func presentRingingCallsIfNeeded("), "!calls.has(id)")
+expect(method(relay, "private func presentRingingCallsIfNeeded("), "calls.needsIncomingPresentation(id)")
 // Sibling dial paths must not reintroduce the advisory canDial gate; the
 // Recents redial waits for capabilities/SIM routes instead.
 precondition(!siri.contains("guard relay.canDial"))
@@ -233,7 +233,7 @@ expect(reconcile, "if ContinuousClock.now < pendingHangUp.deadline { sendHangUp(
 // report never duplicates a re-presented ring with a notification, and a
 // capabilities packet never ends a ringing call.
 expect(method(bridge, "func connected("), "entry.answered = true")
-expect(reportIncoming, "if self.entries[id] != nil { return }")
+expect(method(bridge, "private func incomingReportRefused("), "if self.entries[id] != nil { return }")
 expect(ringingRoute, "guard let self, !calls.has(id)")
 let capabilitiesBranch = method(relay, "func handle(_ header:")
 expect(capabilitiesBranch, "activeCall.state != .ringing,")
@@ -475,7 +475,7 @@ let restartRoute = method(relay, "private func scheduleRouteRestart(")
 expectOrder(restartRoute, "relay.audioActivation == activation", "relay.pauseAudioEngine(keepingConnection: connected)")
 expectOrder(restartRoute, "let connected = relay.callAudioActive", "relay.startCallAudioEngine(audio, keepingConnection: connected")
 expect(method(try read("InCallView"), "private func toggleSpeaker("), "relay.callOutputChanged(callID)")
-expectOrder(method(relay, "private func route("), "calls.reportIncoming(", "alert(sbText(")
+expectOrder(method(relay, "private func route("), "calls.reportIncoming(", "postIncomingCallFallback(call")
 expect(hangup, "call_end_status")
 precondition(!audioOffer.contains("callAudioSession(false)"))
 let startEngine = method(relay, "private func startCallAudioEngine(")
@@ -629,5 +629,39 @@ let lanNudge = method(lanControl, "func nudge()")
 expect(lanNudge, "min(lastReceivedAt, ContinuousClock.now.advanced(by: .seconds(-30)))")
 precondition(!lanNudge.contains("lastReceivedAt = .now"))
 precondition((appInfo["NSBonjourServices"] as? [String]) == ["_sbridge._tcp"])
+
+
+// Incoming-call visibility hardening: a BLE disconnect is session death even
+// when the ACL survives, a silent CallKit report times out into retry /
+// fallback, ringing re-presents on every transport/app-state transition,
+// and the fallback notification is time-sensitive and actionable.
+let disconnect = method(relay, "private func handleDisconnect(")
+precondition(!disconnect.contains("guard isReconnecting || candidate.state != .connected else { return }"))
+expectOrder(disconnect, "recordDiagnostic(.disconnected", "clearSession()")
+expect(disconnect, "discoveringRelay = false")
+expect(disconnect, "controlSubscribed = false")
+expect(disconnect, "beginDiscovery(candidate)")
+let didConnect = method(relay, "didConnect candidate: CBPeripheral)")
+expect(didConnect, "!bleConnecting && handshake == .authenticated")
+expectOrder(didConnect, "clearSession()", "beginDiscovery(candidate)")
+expect(relay, "restored.delegate = self")
+expect(reportIncoming, "incomingReportWatchdog")
+expect(reportIncoming, "watchdog_timeout")
+expect(bridge, "func needsIncomingPresentation(")
+precondition(relay.components(separatedBy: "presentRingingCallsIfNeeded()").count >= 8)
+expect(method(relay, "func becameActive()"), "presentRingingCallsIfNeeded()")
+expect(method(relay, "func callsReset()"), "presentRingingCallsIfNeeded()")
+expect(method(relay, "private func reconcileTransports()"), "presentRingingCallsIfNeeded()")
+expect(method(relay, "private func lanControlAuthenticated()"), "presentRingingCallsIfNeeded()")
+expect(method(relay, "private func promoteLanNow()"), "presentRingingCallsIfNeeded()")
+expect(method(relay, "private func alert("), "content.interruptionLevel = .timeSensitive")
+expect(ringingRoute, "let current = managedCalls[id] ?? activeCall")
+expect(relay, "postIncomingCallFallback(call)")
+for event in ["ring_received", "callkit_reported", "callkit_refused", "fallback_posted", "ring_suppressed"] {
+    expect(relay, "\"\(event)\"")
+}
+expect(method(relay, "private func sendConnectionTestReport("), "fields[\"events\"]")
+expect(method(relay, "private func diagnosticStateFields()"), "\"handshake\"")
+expect(method(relay, "private func connectionTestProfile()"), "diagnosticStateFields()")
 
 print("Call routing checks passed.")

@@ -17,7 +17,8 @@ internal object SharingPermissions {
     }.filterNot(hasPermission).toTypedArray()
 
     fun granted(selected: Set<Feature>, alertsActive: Boolean, hasPermission: (String) -> Boolean): Set<Feature> {
-        val granted = selected.filterTo(mutableSetOf()) { it.permissions.any(hasPermission) }
+        // Match Feature.active: a feature is granted only when all of its permissions are.
+        val granted = selected.filterTo(mutableSetOf()) { it.permissions.all(hasPermission) }
         if (!alertsActive && Feature.CALLS !in granted) granted.removeAll { it.needsCallAlerts }
         return granted
     }

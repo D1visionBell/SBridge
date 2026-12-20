@@ -22,6 +22,8 @@
     <string name="s_permission_needed_short">Permission needed</string>
     <string name="s_phone_app_optional">Hold, waiting &amp; transfer</string>
     <string name="s_call_alerts_required">Call alerts required</string>
+    <string name="s_call_sharing_off_title">Incoming calls are not shared</string>
+    <string name="s_call_sharing_off_detail">The receiver is connected, but Call alerts is off or its permission is missing, so incoming calls will not ring there. Turn on Call alerts in Sharing.</string>
     <string name="s_open_on_receiver">Open SBridge on the receiver.</string>
     <string name="s_reconnect_receiver">Reconnect to %1$s</string>
     <string name="s_guide_choose_access">Choose what to share.</string>

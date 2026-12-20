@@ -25,6 +25,10 @@ internal enum class Feature(val title: Int, val permissions: Array<String>) {
     fun optedIn(context: Context): Boolean =
         context.getSharedPreferences("sharing", Context.MODE_PRIVATE).getBoolean(name, false)
 
+    /** True once the user has made (or an apply flow has recorded) an explicit choice. */
+    fun hasOptInChoice(context: Context): Boolean =
+        context.getSharedPreferences("sharing", Context.MODE_PRIVATE).contains(name)
+
     fun allow(context: Context, enabled: Boolean) {
         context.getSharedPreferences("sharing", Context.MODE_PRIVATE).edit().putBoolean(name, enabled).apply {
             if (this@Feature == CONTACTS && !enabled) putBoolean(CONTACT_WRITE.name, false)
@@ -32,7 +36,9 @@ internal enum class Feature(val title: Int, val permissions: Array<String>) {
         if (this == SEND_SMS && !enabled) runCatching { SenderSmsOutbox(context).revokePending() }
     }
 
-    fun active(context: Context): Boolean = optedIn(context) && permissions.any { context.hasPermission(it) }
+    // Every listed permission is required: CONTROL with only CALL_PHONE cannot answer
+    // (that needs ANSWER_PHONE_CALLS), and SMS with only one of read/receive is half a feature.
+    fun active(context: Context): Boolean = optedIn(context) && permissions.all { context.hasPermission(it) }
 }
 
 internal fun Context.hasPermission(name: String): Boolean = checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED

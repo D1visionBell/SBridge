@@ -16,5 +16,7 @@
     <array>
         <string>group.$(SBRIDGE_BUNDLE_IDENTIFIER)</string>
     </array>
+    <key>com.apple.developer.usernotifications.time-sensitive</key>
+    <true/>
 </dict>
 </plist>
