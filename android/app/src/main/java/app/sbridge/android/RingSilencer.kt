@@ -67,7 +67,7 @@ internal object RingSilencer {
     private val poll = object : Runnable {
         override fun run() = synchronized(RingSilencer) {
             val context = appContext ?: return@synchronized
-            val ringing = runCatching { stillRinging?.invoke() }.getOrDefault(false)
+            val ringing = runCatching { stillRinging?.invoke() ?: false }.getOrDefault(false)
             val elapsed = SystemClock.elapsedRealtime() - startedAt
             if (!ringing || elapsed >= MAX_MS) {
                 restore(context)

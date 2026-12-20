@@ -218,7 +218,8 @@ expect(method(relay, "private func presentRingingCallsIfNeeded("), "!calls.has(i
 // Sibling dial paths must not reintroduce the advisory canDial gate; the
 // Recents redial waits for capabilities/SIM routes instead.
 precondition(!siri.contains("guard relay.canDial"))
-precondition(!method(try read("CarPlaySceneDelegate"), "private var callIssue:").contains("relay.canDial"))
+let carPlayDelegate = try read("CarPlaySceneDelegate")
+precondition(!method(carPlayDelegate, "private var callIssue:").contains("relay.canDial"))
 expect(method(app, "func dialRecentIfReady()"), "relay.receivedCapabilities")
 precondition(!method(app, "func dialRecentIfReady()").contains("relay.canDial"))
 // Recovery preserves the CallKit presentation without advisory-flag gates,
