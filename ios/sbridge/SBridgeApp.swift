@@ -2931,7 +2931,7 @@ private struct RelaySettings: View {
         .navigationTitle("Permissions")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $importingDeviceContacts) {
-            ContactImportReview(relay: relay, target: .easyCall)
+            ContactImportReview(relay: relay, target: .sbridge)
         }
     }
 

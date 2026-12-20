@@ -237,7 +237,7 @@ struct ContactImportPicker: UIViewControllerRepresentable {
 @MainActor
 struct ContactImportReview: View {
     @ObservedObject var relay: RelayController
-    enum Target: Equatable { case sender, easyCall }
+    enum Target: Equatable { case sender, sbridge }
     let target: Target
     @Environment(\.dismiss) private var dismiss
     @State private var selection = ContactImportSelection()
@@ -252,7 +252,7 @@ struct ContactImportReview: View {
     @State private var stopRequested = false
     @State private var linkLost = false
 
-    private var canImport: Bool { target == .easyCall || relay.canWriteContacts }
+    private var canImport: Bool { target == .sbridge || relay.canWriteContacts }
 
     var body: some View {
         NavigationStack {
@@ -362,7 +362,7 @@ struct ContactImportReview: View {
         let contacts = selection.selected
         guard !started, !contacts.isEmpty, canImport else { return }
         started = true
-        if target == .easyCall {
+        if target == .sbridge {
             if !relay.importDeviceContacts(contacts) { problem = .failed }
             progress = contacts.count
             return
