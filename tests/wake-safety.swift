@@ -11,7 +11,7 @@ struct WakeSafetyChecks {
         keys.record(first)
         keys.record(Data(repeating: 2, count: 32))
         precondition(keys.contains(first))
-        for value in 0..<300 { keys.record(Data(repeating: UInt8(value % 251), count: 32)) }
+        for value in 0..<300 { var digest = Data(repeating: 0, count: 32); digest[0] = UInt8(value >> 8); digest[1] = UInt8(value & 0xff); digest[2] = 0xAB; keys.record(digest) }
         precondition(!keys.contains(first))
         print("Recent audio key checks passed.")
     }
