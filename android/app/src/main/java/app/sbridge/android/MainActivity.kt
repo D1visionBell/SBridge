@@ -1492,7 +1492,7 @@ class MainActivity : AppCompatActivity() {
         // ACTION_TETHER_SETTINGS lands on Samsung's Mobile Hotspot and Tethering screen;
         // fall back through broader settings screens if a build does not handle it.
         val opened = listOf(
-            Settings.ACTION_TETHER_SETTINGS,
+            "android.settings.TETHER_SETTINGS",
             Settings.ACTION_WIRELESS_SETTINGS,
             Settings.ACTION_SETTINGS
         ).any { action -> runCatching { startActivity(Intent(action)) }.isSuccess }

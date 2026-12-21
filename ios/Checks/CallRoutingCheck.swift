@@ -707,7 +707,7 @@ for event in ["lockscreen_companion_posted", "notification_call_action", "inapp_
               "callkit_mute_action"] {
     expect(relay, "\"\(event)\"")
 }
-precondition(project.components(separatedBy: "MARKETING_VERSION = 1.0.11;").count == 3)
-precondition(project.components(separatedBy: "CURRENT_PROJECT_VERSION = 194;").count == 3)
+precondition(project.components(separatedBy: "MARKETING_VERSION = 1.0.12;").count == 3)
+precondition(project.components(separatedBy: "CURRENT_PROJECT_VERSION = 195;").count == 3)
 
 print("Call routing checks passed.")
