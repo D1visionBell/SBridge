@@ -84,7 +84,7 @@ struct PhoneToolsResult: Decodable {
             }
             return "Bluetooth tethering is on and the Android phone is visible for a few minutes. Open iPhone Settings › Bluetooth, tap the Android phone’s name, and confirm pairing to connect for internet."
         }
-        switch outcome {
+        return switch outcome {
         case "ok": "Confirmed."
         case "unsupported": "This action is unavailable on the Android phone."
         case "invalid": "Enter a valid carrier code or menu option."
