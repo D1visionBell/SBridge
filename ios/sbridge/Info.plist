@@ -98,6 +98,7 @@
         <string>audio</string>
         <string>bluetooth-central</string>
         <string>fetch</string>
+        <string>voip</string>
     </array>
     <key>BGTaskSchedulerPermittedIdentifiers</key>
     <array>

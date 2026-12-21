@@ -147,7 +147,7 @@ final class CallBridge: NSObject {
                     // call-group limit, Do Not Disturb filtering, …).
                     let nsError = error as NSError
                     self.logger.error("CallKit refused incoming call report domain=\(nsError.domain, privacy: .public) code=\(nsError.code, privacy: .public) retriesLeft=\(retriesLeft, privacy: .public)")
-                    self.relay?.recordDiagnostic(.callKitRefused, code: nsError.code)
+                    self.relay?.recordDiagnostic(.callKitRefused, code: nsError.code, reason: nsError.domain)
                     self.entries[id] = nil
                     self.incomingReportRefused(id, address: address, name: name, hold: hold,
                                                retriesLeft: retriesLeft, fallback: fallback)

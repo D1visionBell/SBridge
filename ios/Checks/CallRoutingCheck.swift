@@ -581,7 +581,7 @@ precondition(project.components(separatedBy: "SBRIDGE_CALLING_APP_ENTITLEMENTS =
 precondition(project.components(separatedBy: "SBRIDGE_BUNDLE_IDENTIFIER = app.sbridge.ios;").count == 3)
 precondition(!project.contains("WebRTC") && !project.contains("InternetLink"))
 let backgroundModes = appInfo["UIBackgroundModes"] as! [String]
-precondition(!backgroundModes.contains("voip"))
+precondition(backgroundModes.contains("voip")) // CallKit refuses incoming reports (CXError code 0) without the VoIP background mode, even with no PushKit/server
 precondition(appInfo["CFBundleDisplayName"] as? String == "SBridge")
 
 // LAN Wi-Fi control transport: Bonjour discovery, BLE-mirrored handshake without

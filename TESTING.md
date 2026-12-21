@@ -294,3 +294,8 @@
 ۳. رد تماس از آیفون؛ تماس روی A54 هم رد شود.
 ۴. شماره‌گیری خروجی از SBridge آیفون به گوشی سوم.
 ۵. بعد از تست، گزارش تازه بگیر و بفرست: حالا باید رویدادهای `CALL_DETECTED`/`CALL_PUBLISHED` در ژورنال، بخش `receiver_reports` با نسخه آیفون و رویدادهای `ring_received`/`callkit_reported` (یا `callkit_refused` با کد خطا) و `receiver_report_status` دیده شود. اگر تماس باز هم نیامد، همین گزارش دقیقاً مشخص می‌کند کجا متوقف شده: تشخیص در اندروید، ارسال، یا نمایش CallKit.
+
+
+## 22. CallKit VoIP background mode (iOS 1.0.9)
+
+Install iOS 1.0.9 (192); Sender stays 0.1.85. Call the SIM: iPhone must show the system CallKit screen with answer/decline (foreground, then locked). Answer, check two-way audio, hang up from iPhone. Export a fresh report: expect `callkit_reported`, no `callkit_refused`.
