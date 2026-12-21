@@ -859,6 +859,9 @@ final class RelayController: NSObject, ObservableObject {
         case callKitRefused = "callkit_refused"
         case fallbackPosted = "fallback_posted"
         case ringSuppressed = "ring_suppressed"
+        case callKitEndAction = "callkit_end_action"
+        case callKitMuteAction = "callkit_mute_action"
+        case callKitAnswerAction = "callkit_answer_action"
     }
     private var discoveringRelay = false
     private var discoveredRelayService: CBService?
@@ -2820,7 +2823,7 @@ final class RelayController: NSObject, ObservableObject {
 
     var canPlayKeypadTones: Bool { !calls.hasOngoingCall }
 
-    var canMutePhoneCall: Bool { callAudioActive && callAudio?.uplink == true }
+    var canMutePhoneCall: Bool { phoneCall?.connectedAt != nil && !callReconnecting }
 
     var canChangeCallOutput: Bool { calls.audioActive && callAudioEngineRunning && !callReconnecting }
 

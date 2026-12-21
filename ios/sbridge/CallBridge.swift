@@ -90,7 +90,7 @@ final class CallBridge: NSObject {
         guard entries[id] != nil else { return }
         let details = CXCallUpdate()
         details.localizedCallerName = reconnecting ? sbText("%@ · Reconnecting…", name) : name
-        details.supportsHolding = false
+        details.supportsHolding = true
         provider.reportCall(with: id, updated: details)
     }
 
@@ -296,7 +296,7 @@ final class CallBridge: NSObject {
         update.remoteHandle = address.isEmpty ? CXHandle(type: .generic, value: name) : CXHandle(type: .phoneNumber, value: address)
         if !name.isEmpty { update.localizedCallerName = name }
         update.hasVideo = false
-        update.supportsHolding = hold
+        update.supportsHolding = true // iOS hides Decline/side-button decline when holding unsupported
         update.supportsGrouping = false
         update.supportsUngrouping = false
         update.supportsDTMF = dtmf
@@ -346,6 +346,7 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
     }
 
     func provider(_ provider: CXProvider, perform action: CXAnswerCallAction) {
+        relay?.recordDiagnostic(.callKitAnswerAction)
         guard entries[action.callUUID] != nil, answering == nil else {
             action.fail()
             return
@@ -375,6 +376,7 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
     }
 
     func provider(_ provider: CXProvider, perform action: CXEndCallAction) {
+        relay?.recordDiagnostic(.callKitEndAction)
         let id = action.callUUID
         if relay?.canEndRelayCall(id) == false {
             // Android doesn't let this iPhone end calls, but a failed end action leaves a ringing call that can't
@@ -424,7 +426,7 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
         relay.callMuted(false)
         prepareAudioSession()
         let name = relay.name(for: number)
-        provider.reportOutgoingCall(with: id, startedConnectingAt: nil)
+        provider.reportOutgoingCall(with: id, startedConnectingAt: Date())
         provider.reportCall(with: id, updated: update(address: number, name: name == number ? "" : name))
         action.fulfill()
     }
@@ -448,6 +450,7 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
     }
 
     func provider(_ provider: CXProvider, perform action: CXSetMutedCallAction) {
+        relay?.recordDiagnostic(.callKitMuteAction, reason: action.isMuted ? "muted" : "unmuted")
         relay?.callMuted(action.isMuted)
         action.fulfill()
     }

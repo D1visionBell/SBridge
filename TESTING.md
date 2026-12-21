@@ -299,3 +299,10 @@
 ## 22. CallKit VoIP background mode (iOS 1.0.9)
 
 Install iOS 1.0.9 (192); Sender stays 0.1.85. Call the SIM: iPhone must show the system CallKit screen with answer/decline (foreground, then locked). Answer, check two-way audio, hang up from iPhone. Export a fresh report: expect `callkit_reported`, no `callkit_refused`.
+
+
+## 23. رد تماس و mute (iOS 1.0.10)
+
+1. تماس ورودی با آیفون قفل و باز: دکمه رد تماس باید باشد؛ دوبار زدن دکمه کناری هم باید تماس را رد کند.
+2. تماس خروجی از آیفون: بعد از وصل‌شدن، دکمه mute در صفحه تماس و داخل برنامه باید فعال باشد و صدای طرف مقابل قطع/وصل شود.
+3. گزارش تازه: رویدادهای `callkit_end_action` و `callkit_mute_action` باید ثبت شده باشند.
