@@ -37,3 +37,5 @@ signing.properties
 # web upload rejects files over 25 MB. CI fetches it at build time; local
 # builds run android/tools/fetch_vosk_model.sh (or .ps1) once.
 android/app/src/main/assets/vosk-fa-digits-0.42-v1.zip
+__pycache__/
+*.pyc

@@ -70,6 +70,9 @@ private actor ContactCopyStore {
     /// Older versions marked copies with a visible URL field. New copies are tracked by identifier in the
     /// ledger only, and the marker is removed from older copies the next time they're reconciled.
     private static let markerPrefix = "x-sbridge-managed:"
+    /// Copies made by upstream EasyCall carry this marker; recognize them so they are not imported back.
+    private static let legacyMarkerPrefix = "x-easycall-managed:"
+    private static func isMarker(_ value: String) -> Bool { value.hasPrefix(markerPrefix) || value.hasPrefix(legacyMarkerPrefix) }
     private let store = CNContactStore()
     private static var ledgerFile: URL { URL.applicationSupportDirectory.appending(path: "SBridgeContactCopies.json") }
     private var file: URL { Self.ledgerFile }
@@ -125,7 +128,7 @@ private actor ContactCopyStore {
             let members = try group.map { try read(CNContact.predicateForContactsInGroup(withIdentifier: $0.identifier)) } ?? []
             let marked = Dictionary(grouping: members.flatMap { contact in
                 contact.urlAddresses.map { ($0.value as String, contact) }
-                    .filter { $0.0.hasPrefix(Self.markerPrefix) }
+                    .filter { Self.isMarker($0.0) }
             }, by: { $0.0 })
             let byIdentifier = Dictionary(members.map { ($0.identifier, $0) }) { first, _ in first }
             var owned: [String: CNContact] = [:]
@@ -142,7 +145,7 @@ private actor ContactCopyStore {
                     }
                     // A legacy copy whose marker was already removed is still found by its identifier.
                     if hits.isEmpty, let id = entry.identifier, let member = byIdentifier[id],
-                       !member.urlAddresses.contains(where: { ($0.value as String).hasPrefix(Self.markerPrefix) }),
+                       !member.urlAddresses.contains(where: { Self.isMarker($0.value as String) }),
                        ContactRules.isManagedCopy(inGroup: true, marker: marker, expectedMarker: marker,
                            identifier: member.identifier, expectedID: id, externallyChanged: changed.contains(id)) {
                         owned[key] = member
@@ -234,13 +237,13 @@ private actor ContactCopyStore {
         for target in targets {
             let key = target.favoriteKey
             if let existing = owned[key] {
-                let markers = existing.urlAddresses.filter { ($0.value as String).hasPrefix(Self.markerPrefix) }
+                let markers = existing.urlAddresses.filter { Self.isMarker($0.value as String) }
                 guard !markers.isEmpty || existing.givenName != target.name ||
                     existing.phoneNumbers.map({ $0.value.stringValue }).sorted() != target.numbers.sorted() else { continue }
                 guard let mutable = existing.mutableCopy() as? CNMutableContact else { throw Failure.changed }
                 fill(mutable, from: target)
                 // Remove the legacy marker, which showed as a URL and synced with the person's contacts.
-                mutable.urlAddresses = existing.urlAddresses.filter { !($0.value as String).hasPrefix(Self.markerPrefix) }
+                mutable.urlAddresses = existing.urlAddresses.filter { !Self.isMarker($0.value as String) }
                 ledger.entries[key] = Entry(marker: nil, identifier: existing.identifier)
                 request.update(mutable)
                 changes = true

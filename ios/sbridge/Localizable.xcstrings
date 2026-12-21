@@ -461,6 +461,28 @@
         }
       }
     },
+    "Answer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاسخ"
+          }
+        }
+      }
+    },
+    "Decline": {
+      "extractionState": "manual",
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رد تماس"
+          }
+        }
+      }
+    },
     "Decline with SMS": {
       "extractionState": "manual",
       "localizations": {
@@ -1258,6 +1280,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "اشتراک اینترنت بلوتوث"
+          }
+        }
+      }
+    },
+    "Bluetooth tethering is on and the Android phone is visible for a few minutes. Open iPhone Settings › Bluetooth, tap the Android phone’s name, and confirm pairing to connect for internet.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک اینترنت بلوتوث روشن شد و گوشی اندرویدی چند دقیقه قابل مشاهده است. تنظیمات آیفون ← بلوتوث را باز کنید، روی نام گوشی اندرویدی بزنید و جفت‌سازی را تأیید کنید تا برای اینترنت وصل شود."
+          }
+        }
+      }
+    },
+    "Bluetooth tethering is on, but the Android phone could not be made visible. Make it visible from the Bluetooth internet card in SBridge Sharing on Android, then tap its name in iPhone Settings › Bluetooth.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک اینترنت بلوتوث روشن شد، ولی گوشی اندرویدی قابل مشاهده نشد. از کارت «اینترنت بلوتوثی برای آیفون» در اشتراک‌گذاری SBridge روی اندروید آن را قابل مشاهده کنید، بعد در تنظیمات آیفون ← بلوتوث روی نامش بزنید."
+          }
+        }
+      }
+    },
+    "Bluetooth tethering is on. Open iPhone Settings › Bluetooth and tap the Android phone’s name to connect for internet. If it shows “Not Connected”, tap its name again.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک اینترنت بلوتوث روشن است. تنظیمات آیفون ← بلوتوث را باز کنید و روی نام گوشی اندرویدی بزنید تا برای اینترنت وصل شود. اگر «متصل نیست» نشان داد، دوباره روی نامش بزنید."
+          }
+        }
+      }
+    },
+    "Bluetooth tethering is on. If the Android phone does not appear in iPhone Settings › Bluetooth, turn Bluetooth tethering off and on here, or make the phone visible from SBridge Sharing on Android.": {
+      "localizations": {
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراک اینترنت بلوتوث روشن است. اگر گوشی اندرویدی در تنظیمات آیفون ← بلوتوث دیده نمی‌شود، اشتراک اینترنت بلوتوث را همین‌جا خاموش و روشن کنید، یا از اشتراک‌گذاری SBridge روی اندروید گوشی را قابل مشاهده کنید."
           }
         }
       }

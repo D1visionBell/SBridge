@@ -1462,6 +1462,69 @@ class MainActivity : AppCompatActivity() {
                 }.view, space())
             }
         }), space(top = 8))
+        addBluetoothTetheringGuide(panel)
+    }
+
+    // Internet over Bluetooth is Android's classic PAN tethering, not SBridge's BLE link:
+    // the BLE advertisement never appears in the iPhone's Bluetooth list, so pairing for
+    // tethering needs classic discoverability plus the system tethering switch. This card
+    // only guides the user to those system controls; it changes nothing by itself.
+    private fun addBluetoothTetheringGuide(panel: LinearLayout) {
+        panel.addView(surfaceCard(stack().apply {
+            setPaddingRelative(dp(16), dp(16), dp(16), dp(16))
+            addView(sectionTitle(getString(R.string.s_bt_tether_title),
+                R.style.TextAppearance_sbridge_TitleMedium), space())
+            addView(body(getString(R.string.s_bt_tether_steps)), space(top = 8))
+            // The name the iPhone will list, when Android lets us read it.
+            val name = runCatching {
+                getSystemService(BluetoothManager::class.java)?.adapter?.name
+            }.getOrNull()?.takeIf { it.isNotBlank() }
+            if (name != null) addView(body(getString(R.string.s_bt_tether_name, deviceLabel(name))),
+                space(top = 8))
+            addView(actionRow(
+                tonalButton(getString(R.string.s_bt_tether_settings), ::openTetheringSettings),
+                outlineButton(getString(R.string.s_bt_tether_visible), ::requestDiscoverable)
+            ), space(top = 12))
+        }), space(top = 12))
+    }
+
+    private fun openTetheringSettings() {
+        // ACTION_TETHER_SETTINGS lands on Samsung's Mobile Hotspot and Tethering screen;
+        // fall back through broader settings screens if a build does not handle it.
+        val opened = listOf(
+            Settings.ACTION_TETHER_SETTINGS,
+            Settings.ACTION_WIRELESS_SETTINGS,
+            Settings.ACTION_SETTINGS
+        ).any { action -> runCatching { startActivity(Intent(action)) }.isSuccess }
+        if (!opened) alert(getString(R.string.s_bt_tether_settings_failed))
+    }
+
+    private fun requestDiscoverable() {
+        val adapter = runCatching {
+            getSystemService(BluetoothManager::class.java)?.adapter
+        }.getOrNull()
+        if (adapter == null || !adapter.isEnabled) {
+            alert(getString(R.string.s_ui_bluetooth_off))
+            return
+        }
+        // Android 12+ requires BLUETOOTH_ADVERTISE to ask for classic discoverability;
+        // BLUETOOTH_CONNECT covers reading adapter state. Both are already declared for
+        // the BLE relay, so this normally needs no new prompt.
+        val needed = SharingPermissions.nearby(Build.VERSION.SDK_INT).filterNot { hasPermission(it) }
+        if (needed.isNotEmpty()) {
+            requestPermissions(needed.toTypedArray(), BT_DISCOVERABLE)
+            return
+        }
+        val requested = runCatching {
+            startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+                .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120))
+        }
+        if (requested.isFailure) {
+            // Opening Bluetooth settings also makes Samsung phones visible while it is open.
+            if (runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }.isFailure) {
+                alert(getString(R.string.s_bt_tether_visible_failed))
+            }
+        }
     }
 
     private fun addDeviceSharingOptions(panel: LinearLayout, inGuide: Boolean) {
@@ -2786,7 +2849,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun finishSharingRequest() {
-        if (!Feature.CONTACTS.active(this) || !PairedReceivers.exists(this)) selectedSharing.remove(Feature.CONTACT_WRITE)
+        if (!Feature.CONTACTS.active(this) || !PairedReceivers.exists(this)) {
+            selectedSharing.remove(Feature.CONTACT_WRITE)
+            Feature.CONTACT_WRITE.allow(this, false)
+        }
         val granted = SharingPermissions.granted(selectedSharing, Feature.CALLS.active(this), ::hasPermission)
         granted.forEach { it.allow(this, true) }
         selectedSharing.removeAll(granted)
@@ -3164,6 +3230,10 @@ class MainActivity : AppCompatActivity() {
                 refreshPhoneToolsPermissions()
                 if (missingPhoneToolsPermissions().isNotEmpty()) appSettings(getString(R.string.s_tools_permissions_detail))
             }
+            BT_DISCOVERABLE -> {
+                if (permissions.isNotEmpty() && permissions.all { hasPermission(it) }) requestDiscoverable()
+                else appSettings(getString(R.string.s_bt_tether_visible_failed))
+            }
         }
     }
 
@@ -3452,6 +3522,7 @@ class MainActivity : AppCompatActivity() {
         const val SIM_PERMISSION = 8
         const val TOOLS_PERMISSION = 19
         const val CALL_NOTICE = 20
+        const val BT_DISCOVERABLE = 21
     }
 }
 

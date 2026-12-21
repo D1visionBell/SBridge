@@ -1156,7 +1156,7 @@ func fetchPhoneContacts(excludingManagedCopies: Bool = false) async -> [RelayCon
         do {
             try CNContactStore().enumerateContacts(with: request) { contact, _ in
                 if excludingManagedCopies,
-                   contact.urlAddresses.contains(where: { ($0.value as String).hasPrefix("x-sbridge-managed:") }) { return }
+                   contact.urlAddresses.contains(where: { let v = $0.value as String; return v.hasPrefix("x-sbridge-managed:") || v.hasPrefix("x-easycall-managed:") }) { return }
                 let numbers = contact.phoneNumbers.map { $0.value.stringValue }
                 guard !numbers.isEmpty else { return }
                 contacts.append(RelayContact(id: "iphone:" + contact.identifier,

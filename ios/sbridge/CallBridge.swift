@@ -234,6 +234,37 @@ final class CallBridge: NSObject {
         for id in Array(entries.keys) { ended(id, reason: reason) }
     }
 
+    /// Answer from SBridge's own ringing UI / lock-screen notification action,
+    /// through the same CXAnswerCallAction path as the system Answer button
+    /// so audio-session activation and the queued-answer resend still apply.
+    func requestAnswer(_ id: UUID) {
+        guard let entry = entries[id], !entry.outgoing, !entry.answered, !entry.connected,
+              answering == nil else { return }
+        controller.request(CXTransaction(action: CXAnswerCallAction(call: id))) { [weak self] error in
+            guard error != nil else { return }
+            Task { @MainActor in
+                guard let self, self.entries[id] != nil, self.answering == nil else { return }
+                self.logger.error("SBridge answer transaction rejected")
+                self.relay?.recordDiagnostic(.callKitRefused, reason: "answer_transaction")
+                self.relay?.callFailed("Couldn’t answer on iPhone. Answer on Android if it’s still ringing.")
+            }
+        }
+    }
+
+    /// Re-assert the ringing call's update after unlock. iOS chooses the
+    /// lock-screen incoming UI (slide-to-answer, no Decline) at presentation
+    /// time and does not re-render it into the unlocked Decline/Accept form
+    /// when the person unlocks mid-ring; a fresh update is the only nudge
+    /// CallKit offers. It may still keep the locked form — SBridge's own
+    /// ringing banner is the guaranteed Decline path after unlock.
+    func refreshIncomingPresentation(_ id: UUID, address: String, name: String) {
+        guard let entry = entries[id], !entry.outgoing, entry.incomingPresented,
+              !entry.answered, !entry.connected else { return }
+        provider.reportCall(with: id, updated: update(address: address, name: name,
+                                                      dtmf: relay?.enhancedCalls == true))
+        relay?.recordDiagnostic(.ringPresentationRefreshed)
+    }
+
     func requestMute(_ id: UUID, muted: Bool) {
         guard has(id) else { return }
         controller.request(CXTransaction(action: CXSetMutedCallAction(call: id, muted: muted))) { [weak self] error in

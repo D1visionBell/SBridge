@@ -8,4 +8,11 @@
     <string name="s_sender_network_starting">Starting the Sender component…</string>
     <string name="s_default_sms_sim">Default SMS SIM</string>
     <string name="s_default_call_sim_system">For calls, choose the default SIM in Android Settings.</string>
+    <string name="s_bt_tether_title">Bluetooth internet for the iPhone</string>
+    <string name="s_bt_tether_steps">SBridge’s own Bluetooth link never appears in the iPhone’s Bluetooth list. Sharing this phone’s internet needs a separate classic Bluetooth pairing:\n1. Allow “Network” above and set up network controls, then turn on “Bluetooth tethering” in the iPhone’s Phone Tools. That also makes this phone visible in iPhone Settings › Bluetooth for a few minutes.\n2. On the iPhone, tap this phone’s name and confirm pairing on both phones. If it then shows “Not Connected”, tap its name again to connect for internet. Repeat that tap after turning tethering off and on.\nFallback without Phone Tools: turn on Bluetooth tethering in Android Settings (first button below), tap “Make this phone visible”, then do step 2.\nBluetooth internet is slow (about 1–3 Mbps); the Wi-Fi hotspot is much faster.</string>
+    <string name="s_bt_tether_name">On the iPhone, look for: %1$s</string>
+    <string name="s_bt_tether_settings">Open tethering settings</string>
+    <string name="s_bt_tether_visible">Make this phone visible</string>
+    <string name="s_bt_tether_settings_failed">Could not open tethering settings. Open Android Settings › Connections › Mobile Hotspot and Tethering and turn on Bluetooth tethering.</string>
+    <string name="s_bt_tether_visible_failed">This phone could not be made visible. Allow the Bluetooth permission for SBridge, or open Android Settings › Connections › Bluetooth and keep that screen open while pairing from the iPhone.</string>
 </resources>

@@ -1052,8 +1052,20 @@ private final class SBridgeDelegate: NSObject, UIApplicationDelegate, UNUserNoti
         let decline = UNTextInputNotificationAction(identifier: "relay-call-decline-sms",
             title: sbText("Decline with SMS"), options: [.authenticationRequired],
             textInputButtonTitle: sbText("Send"), textInputPlaceholder: sbText("Text Message · SMS"))
+        // Keep in sync with RelayController.registerNotificationCategories:
+        // Answer/Decline have no authenticationRequired/foreground option so
+        // they work from the lock screen (locked CallKit has no Decline).
+        let answerCall = UNNotificationAction(identifier: "relay-call-answer",
+            title: sbText("Answer"), options: [],
+            icon: UNNotificationActionIcon(systemImageName: "phone.fill"))
+        let declineCall = UNNotificationAction(identifier: "relay-call-decline",
+            title: sbText("Decline"), options: [.destructive],
+            icon: UNNotificationActionIcon(systemImageName: "phone.down.fill"))
         UNUserNotificationCenter.current().setNotificationCategories([
-            UNNotificationCategory(identifier: "relay-call-reply", actions: [decline], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "relay-call", actions: [answerCall, declineCall],
+                                   intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "relay-call-reply", actions: [answerCall, declineCall, decline],
+                                   intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "relay-sms", actions: [reply, read], intentIdentifiers: [],
                                    hiddenPreviewsBodyPlaceholder: sbText("New message on Android"), options: []),
             UNNotificationCategory(identifier: "relay-sms-code", actions: [copy, reply, read], intentIdentifiers: [],
@@ -1111,6 +1123,15 @@ private final class SBridgeDelegate: NSObject, UIApplicationDelegate, UNUserNoti
                                            didReceive response: UNNotificationResponse,
                                            withCompletionHandler completionHandler: @escaping @Sendable () -> Void) {
         let request = response.notification.request
+        if response.actionIdentifier == "relay-call-answer" || response.actionIdentifier == "relay-call-decline",
+           let call = request.content.userInfo["callID"] as? String {
+            let action = response.actionIdentifier
+            Task { @MainActor in
+                RelayController.shared.performCallNotification(action, callID: call)
+                completionHandler()
+            }
+            return
+        }
         if response.actionIdentifier == "relay-call-decline-sms",
            let call = request.content.userInfo["callID"] as? String,
            let body = (response as? UNTextInputNotificationResponse)?.userText {

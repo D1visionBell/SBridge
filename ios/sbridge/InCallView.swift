@@ -201,11 +201,19 @@ struct InCallView: View {
     }
 }
 
+/// SBridge's own ringing card, shown whenever a call is ringing — in the
+/// main window and over an active call (call waiting). It always offers
+/// Answer + Decline: `phoneCall`/InCallView only exist after answering, and
+/// unlocking mid-ring does not re-render the locked CallKit UI (which has
+/// no Decline) into the unlocked form, so without this card opening
+/// SBridge during a ring offered no way to decline at all. Decline with
+/// SMS stays as an extra when available.
 @MainActor
 struct IncomingSMSReply: View {
     @ObservedObject var relay: RelayController
     @State private var decliningCall: RelayCall?
     @State private var declineText = ""
+    @State private var actedCallID: String?
     @AppStorage(SBridgeLanguage.preference, store: SBridgeLanguage.sharedDefaults) private var language = SBridgeLanguage.defaultLanguage
 
     private var replies: [String] {
@@ -216,25 +224,59 @@ struct IncomingSMSReply: View {
     }
 
     var body: some View {
-        if let incoming = relay.callAvailableToDeclineWithSMS {
+        if let incoming = relay.ringingCallForUI ?? relay.callAvailableToDeclineWithSMS {
             VStack(spacing: 6) {
                 Text("Incoming call on Android").font(.caption).foregroundStyle(.secondary)
                 Text(relay.name(for: incoming.address)).font(.headline).lineLimit(2)
-                Button {
-                    declineText = ""
-                    decliningCall = incoming
-                } label: {
-                    Label("Decline with SMS", systemImage: "message").frame(minHeight: 44)
+                if relay.ringingCallForUI?.id == incoming.id, let id = UUID(uuidString: incoming.id) {
+                    HStack(spacing: 12) {
+                        Button {
+                            actedCallID = incoming.id
+                            relay.declineRingingCall(id)
+                        } label: {
+                            Label("Decline", systemImage: "phone.down.fill")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .accessibilityHint(Text(relay.name(for: incoming.address)))
+                        Button {
+                            actedCallID = incoming.id
+                            relay.answerRingingCall(id)
+                        } label: {
+                            Label("Answer", systemImage: "phone.fill")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.green)
+                        .accessibilityHint(Text(relay.name(for: incoming.address)))
+                    }
+                    .disabled(actedCallID == incoming.id)
                 }
-                .buttonStyle(.bordered)
-                .accessibilityHint(Text(relay.name(for: incoming.address)))
+                if relay.callAvailableToDeclineWithSMS?.id == incoming.id {
+                    Button {
+                        declineText = ""
+                        decliningCall = incoming
+                    } label: {
+                        Label("Decline with SMS", systemImage: "message").frame(minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityHint(Text(relay.name(for: incoming.address)))
+                }
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
             .background(.regularMaterial)
-            .onChange(of: incoming.id) { _ in decliningCall = nil }
+            .onChange(of: incoming.id) { _ in decliningCall = nil; actedCallID = nil }
             .onChange(of: incoming.address) { _ in decliningCall = nil }
+            // A failed answer/decline must not leave dead buttons while the
+            // call is still ringing.
+            .task(id: actedCallID) {
+                guard actedCallID != nil else { return }
+                try? await Task.sleep(for: .seconds(3))
+                if !Task.isCancelled { actedCallID = nil }
+            }
             .sheet(item: $decliningCall) { call in
                 NavigationStack {
                     Form {

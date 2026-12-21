@@ -862,6 +862,30 @@ final class RelayController: NSObject, ObservableObject {
         case callKitEndAction = "callkit_end_action"
         case callKitMuteAction = "callkit_mute_action"
         case callKitAnswerAction = "callkit_answer_action"
+        case lockScreenCompanionPosted = "lockscreen_companion_posted"
+        case notificationCallAction = "notification_call_action"
+        case inAppCallAction = "inapp_call_action"
+        case ringPresentationRefreshed = "ring_presentation_refreshed"
+
+        /// Call events must survive BLE churn in the bounded diagnostic
+        /// store/report: a reconnect loop can emit dozens of transport
+        /// events between a ring and the report being exported, which used
+        /// to trim every call event out of the receiver report.
+        var isCallEvent: Bool {
+            switch self {
+            case .disconnected, .linkReset, .authenticated, .lanAuthenticated, .lanDisconnected:
+                return false
+            case .audioActive, .ringReceived, .callKitReported, .callKitRefused, .fallbackPosted,
+                 .ringSuppressed, .callKitEndAction, .callKitMuteAction, .callKitAnswerAction,
+                 .lockScreenCompanionPosted, .notificationCallAction, .inAppCallAction,
+                 .ringPresentationRefreshed:
+                return true
+            }
+        }
+
+        static func isCallEventCode(_ code: String) -> Bool {
+            DiagnosticEvent(rawValue: code)?.isCallEvent == true
+        }
     }
     private var discoveringRelay = false
     private var discoveredRelayService: CBService?
@@ -946,6 +970,9 @@ final class RelayController: NSObject, ObservableObject {
     private var notificationLanguage: SBridgeLanguage?
     /// Ringing calls whose iPhone presentation was ended while only Android could decline them.
     private var silencedRings = Set<UUID>()
+    /// Debounce for unlock refresh nudges (becameActive and
+    /// protectedDataBecameAvailable both fire for one unlock).
+    private var lastRingRefreshAt: Date?
     private var outgoingDial: (id: UUID, sent: Bool, sim: Int?)?
     private var requestingOutgoingMicrophone = false
     var hasPendingDial: Bool { requestingOutgoingMicrophone || dialSIMChoice != nil || handsetDial != nil }
@@ -1063,7 +1090,15 @@ final class RelayController: NSObject, ObservableObject {
         }
         center.addObserver(self, selector: #selector(preferencesChanged),
                            name: UserDefaults.didChangeNotification, object: nil)
+        // Locking mid-ring turns the CallKit UI into slide-to-answer with no
+        // Decline; the companion notification is the locked Decline path.
+        center.addObserver(self, selector: #selector(protectedDataWillBecomeUnavailable),
+                           name: UIApplication.protectedDataWillBecomeUnavailableNotification, object: nil)
         notificationLanguage = SBridgeLanguage.current
+    }
+
+    @objc private func protectedDataWillBecomeUnavailable() {
+        postLockScreenCompanionsIfNeeded()
     }
 
     @objc private func flushPendingSave() {
@@ -1150,6 +1185,12 @@ final class RelayController: NSObject, ObservableObject {
         // report was refused) must surface when the person opens the app,
         // not wait for a capabilities packet that may never be resent.
         presentRingingCallsIfNeeded()
+        // Unlocking mid-ring does not re-render the locked CallKit UI into
+        // the unlocked Decline/Accept form: nudge CallKit with a fresh
+        // update, drop the now-redundant lock-screen companion, and rely on
+        // the in-app ringing banner (always Answer + Decline) in SBridge.
+        refreshRingingPresentations()
+        removeLockScreenCompanions()
         if needsSync || lastSyncedAt.map({ Date().timeIntervalSince($0) >= 60 }) != false {
             checkForUpdates()
         }
@@ -1333,6 +1374,8 @@ final class RelayController: NSObject, ObservableObject {
         guard UIApplication.shared.isProtectedDataAvailable else { return }
         refreshPasscodes()
         publishWidgetHistory()
+        // Unlock mid-ring: see becameActive. Debounced inside.
+        refreshRingingPresentations()
     }
 
     func pair(with code: String) -> Bool {
@@ -1761,6 +1804,11 @@ final class RelayController: NSObject, ObservableObject {
             "control_subscribed": controlSubscribed,
             "received_capabilities": receivedCapabilities,
             "ringing_call": ringing,
+            // Lock state at the moment of the event: the CallKit incoming UI
+            // differs locked (slide-to-answer, no Decline) vs unlocked, so a
+            // ring report without this cannot be attributed.
+            "protected_data_available": UIApplication.shared.isProtectedDataAvailable,
+            "device_locked": !UIApplication.shared.isProtectedDataAvailable,
         ]
     }
 
@@ -1837,9 +1885,11 @@ final class RelayController: NSObject, ObservableObject {
         var fields = connectionTestFields()
         fields["audio_probes"] = audioProbes
         // Recent ring/transport events plus the live state: the stored test
-        // profile can predate the ring that went missing. Bounded to the
-        // last 20 events (storage keeps 40) so the report stays small.
-        fields["events"] = Array(recentDiagnostics(for: diagnosticIdentity(connectionTestProfile())).suffix(20))
+        // profile can predate the ring that went missing. Bounded, but call
+        // events are prioritized over BLE churn so the ring/answer/end
+        // sequence survives a reconnect loop (see prioritizedDiagnostics).
+        fields["events"] = prioritizedDiagnostics(
+            recentDiagnostics(for: diagnosticIdentity(connectionTestProfile())), limit: 30)
         fields["state"] = diagnosticStateFields()
         let message: [String: Any] = ["type": "diagnostic_report", "id": id, "report": fields]
         guard let payload = try? JSONSerialization.data(withJSONObject: message) else { return }
@@ -1876,8 +1926,28 @@ final class RelayController: NSObject, ObservableObject {
         if let code { entry["error_code"] = code }
         if let reason { entry["reason"] = String(reason.prefix(48)) }
         if let isReconnecting { entry["system_reconnecting"] = isReconnecting }
-        UserDefaults.standard.set(["device": identity, "events": Array(recent.suffix(39)) + [entry]],
+        UserDefaults.standard.set(["device": identity,
+                                   "events": prioritizedDiagnostics(recent + [entry], limit: 60)],
                                   forKey: Self.diagnosticEventsKey)
+    }
+
+    /// Bounded diagnostic selection that keeps call events: when over the
+    /// limit, the oldest non-call (transport/BLE) events are dropped first,
+    /// so a reconnect loop between a ring and the exported report cannot
+    /// trim ring_received/callkit_*/answer/end out of the evidence. Order
+    /// stays chronological.
+    private func prioritizedDiagnostics(_ events: [[String: Any]], limit: Int) -> [[String: Any]] {
+        var kept = events
+        while kept.count > limit {
+            if let index = kept.firstIndex(where: {
+                !DiagnosticEvent.isCallEventCode($0["code"] as? String ?? "")
+            }) {
+                kept.remove(at: index)
+            } else {
+                kept.removeFirst()
+            }
+        }
+        return kept
     }
 
     func bugReport() -> Data? {
@@ -1973,7 +2043,7 @@ final class RelayController: NSObject, ObservableObject {
 
     func enableAlerts() {
         let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] _, _ in
+        center.requestAuthorization(options: [.alert, .sound, .badge, .timeSensitive]) { [weak self] _, _ in
             DispatchQueue.main.async { self?.refreshAlerts() }
         }
     }
@@ -2565,6 +2635,161 @@ final class RelayController: NSObject, ObservableObject {
         let call = managedCalls[id] ?? activeCall
         return call?.state == .ringing && call?.call_control != false &&
             call.flatMap { UUID(uuidString: $0.id) } == id && !silencedRings.contains(id)
+    }
+
+    /// The ringing call SBridge's own UI must always offer Answer + Decline
+    /// for. `phoneCall` is only set once a call is answered/outgoing, so
+    /// without this the app showed no ringing controls at all when opened
+    /// (or unlocked) mid-ring — and iOS does not re-render the locked
+    /// CallKit UI (slide-to-answer, no Decline) into the unlocked form.
+    var ringingCallForUI: RelayCall? {
+        let ringing = managedCalls.values.filter { $0.state == .ringing }
+        let candidates = ringing.isEmpty ? [activeCall].compactMap { $0 } : ringing
+        return candidates
+            .filter { call in
+                call.state == .ringing && call.call_control != false &&
+                    UUID(uuidString: call.id).map { !silencedRings.contains($0) } == true &&
+                    phoneCall?.id != UUID(uuidString: call.id)
+            }
+            .min { $0.date < $1.date }
+    }
+
+    /// Answer from the in-app ringing banner. Goes through a CallKit answer
+    /// transaction so it shares the system Answer path exactly.
+    func answerRingingCall(_ id: UUID) {
+        recordDiagnostic(.inAppCallAction, reason: "answer")
+        answerRinging(id)
+    }
+
+    /// Decline from the in-app ringing banner: send call_end to Android and
+    /// dismiss the CallKit presentation (see declineRinging).
+    func declineRingingCall(_ id: UUID) {
+        recordDiagnostic(.inAppCallAction, reason: "decline")
+        declineRinging(id)
+    }
+
+    /// Answer/Decline from the lock-screen companion / fallback notification.
+    /// The actions carry no authenticationRequired/foreground option, so iOS
+    /// delivers them while locked, in the background — the same trust level
+    /// as slide-to-answer on the CallKit lock screen itself.
+    func performCallNotification(_ action: String, callID: String) {
+        guard let id = UUID(uuidString: callID) else { return }
+        // Delivered locked/in the background: hold a short background task so
+        // the answer/end transaction and the BLE/LAN frame actually flush
+        // before iOS suspends the app again.
+        var task = UIBackgroundTaskIdentifier.invalid
+        task = UIApplication.shared.beginBackgroundTask(withName: "Call notification action") {
+            UIApplication.shared.endBackgroundTask(task)
+            task = .invalid
+        }
+        if task != .invalid {
+            _ = after(5) { _ in
+                if task != .invalid {
+                    UIApplication.shared.endBackgroundTask(task)
+                    task = .invalid
+                }
+            }
+        }
+        switch action {
+        case "relay-call-answer":
+            recordDiagnostic(.notificationCallAction, reason: "answer")
+            if isStillRinging(id) { answerRinging(id) }
+        case "relay-call-decline":
+            recordDiagnostic(.notificationCallAction, reason: "decline")
+            if isStillRinging(id) { declineRinging(id) }
+        default:
+            return
+        }
+        removeCallNotification(callID)
+    }
+
+    private func answerRinging(_ id: UUID) {
+        guard isStillRinging(id) else { return }
+        removeCallNotification(id.uuidString.lowercased())
+        if calls.has(id) {
+            calls.requestAnswer(id)
+        } else {
+            // Fallback path (CallKit refused earlier): re-present first, then
+            // answer once CallKit has the entry. A transaction against an
+            // unregistered UUID is rejected, hence the short delay.
+            presentRingingCallsIfNeeded()
+            _ = after(0.6) { relay in
+                if relay.isStillRinging(id) { relay.calls.requestAnswer(id) }
+            }
+        }
+    }
+
+    private func declineRinging(_ id: UUID) {
+        guard isStillRinging(id) else { return }
+        removeCallNotification(id.uuidString.lowercased())
+        // Send call_end first: a rejected end transaction alone would leave
+        // Android ringing (phoneCallEndFailed only covers answered calls).
+        // The provider end action that requestEnd triggers then re-enters
+        // callHangUp, which the hang-up confirmation guard makes a no-op.
+        // With no transport, callHangUp is a no-op and requestEnd ends only
+        // the iPhone presentation and silences the ring here.
+        callHangUp(id)
+        if calls.has(id) {
+            calls.requestEnd(id)
+        } else {
+            silencedRings.insert(id)
+        }
+    }
+
+    /// Unlock mid-ring nudge (see CallBridge.refreshIncomingPresentation).
+    private func refreshRingingPresentations() {
+        guard UIApplication.shared.isProtectedDataAvailable else { return }
+        if let lastRingRefreshAt, Date().timeIntervalSince(lastRingRefreshAt) < 2 { return }
+        var ringing = managedCalls.values.filter { $0.state == .ringing }
+        if let activeCall, activeCall.state == .ringing,
+           !ringing.contains(where: { $0.id == activeCall.id }) {
+            ringing.append(activeCall)
+        }
+        let presentable = ringing.filter { call in
+            UUID(uuidString: call.id).map { isStillRinging($0) } == true
+        }
+        guard !presentable.isEmpty else { return }
+        lastRingRefreshAt = Date()
+        for call in presentable {
+            guard let id = UUID(uuidString: call.id) else { continue }
+            calls.refreshIncomingPresentation(id, address: call.address, name: name(for: call.address))
+        }
+    }
+
+    /// The locked iPhone has no CallKit Decline (slide-to-answer only, and
+    /// double side-button does not end a CallKit call), so a silent companion
+    /// notification with Answer/Decline actions sits on the lock screen
+    /// behind the CallKit UI. Pressing the side button once silences/dismisses
+    /// to the lock screen, where long-pressing it offers Decline without
+    /// unlocking. Silent because CallKit itself is ringing.
+    private func postLockScreenCompanionsIfNeeded() {
+        guard !UIApplication.shared.isProtectedDataAvailable else { return }
+        var ringing = managedCalls.values.filter { $0.state == .ringing }
+        if let activeCall, activeCall.state == .ringing,
+           !ringing.contains(where: { $0.id == activeCall.id }) {
+            ringing.append(activeCall)
+        }
+        for call in ringing where UUID(uuidString: call.id).map({ isStillRinging($0) }) == true {
+            let reply = callAvailableToDeclineWithSMS?.id == call.id ? call.id : nil
+            if reply != nil { callReplyNotifications.insert(call.id) }
+            postIncomingCallFallback(call, replyCall: reply, companion: true)
+        }
+    }
+
+    private func removeLockScreenCompanions() {
+        // CarPlay connect also calls becameActive() while locked; the companion is the
+        // only Decline path then, so only remove it once the device is unlocked.
+        guard UIApplication.shared.isProtectedDataAvailable else { return }
+        for call in managedCalls.values where call.state == .ringing {
+            removeCallNotification(call.id)
+        }
+        if let activeCall, activeCall.state == .ringing {
+            removeCallNotification(activeCall.id)
+        }
+    }
+
+    private func removeCallNotification(_ callID: String) {
+        removeNotifications([notificationID("call", callID)])
     }
 
     func callAnswer(_ id: UUID) -> Bool {
@@ -4150,7 +4375,9 @@ final class RelayController: NSObject, ObservableObject {
             throw SenderControlError(localizedStringResource: "This action is unavailable on the Android phone.")
         }
         let enabled = requestedValue ?? !current
-        guard current != enabled else { return }
+        // Re-enabling Bluetooth tethering while it is already on re-arms classic
+        // discoverability on Android, so the phone reappears in iPhone Settings.
+        guard current != enabled || (tool == .bluetoothTethering && enabled) else { return }
 
         let command: PhoneToolsCommand
         switch tool {
@@ -4893,6 +5120,7 @@ final class RelayController: NSObject, ObservableObject {
                 route(call, isNew: isNew)
             } else if call.owned {
                 if call.state == .active {
+                    removeCallNotification(call.id)
                     dialDeadlines.removeValue(forKey: id)?.invalidate()
                     if takeoverID == id { takeoverID = nil }
                     if outgoingDial?.id == id { outgoingDial = nil }
@@ -4908,6 +5136,7 @@ final class RelayController: NSObject, ObservableObject {
                 calls.finishHold(id, with: call.state == .held)
                 calls.reconcileHold(id, held: call.state == .held)
             } else if previous?.owned == true || previous?.state == .ringing {
+                removeCallNotification(call.id)
                 if audioCallID == id { stopAudio() }
                 if takeoverID == id { takeoverID = nil }
                 if recoveryCallID == id { finishCallRecovery() }
@@ -4936,15 +5165,27 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
-    /// The plain-notification fallback for a ring CallKit did not present
-    /// (refused/timed-out report, or legacy call_control == false). It is
-    /// time-sensitive and says what to do; tapping it opens SBridge, whose
-    /// becameActive re-presents the ring.
-    private func postIncomingCallFallback(_ call: RelayCall, replyCall: String? = nil) {
+    /// The plain-notification path for a ringing call, in two forms:
+    /// - fallback: CallKit did not present (refused/timed-out report, or
+    ///   legacy call_control == false). Audible, time-sensitive; tapping it
+    ///   opens SBridge, whose becameActive re-presents the ring.
+    /// - companion: CallKit presented while the iPhone is locked, where its
+    ///   UI is slide-to-answer with no Decline. Silent (CallKit is ringing)
+    ///   and waiting on the lock screen with Answer/Decline actions that
+    ///   work without unlocking.
+    /// Both carry Answer + Decline actions (plus Decline with SMS when that
+    /// is available); neither action requires authentication or foreground.
+    /// Note the time-sensitive interruption level needs the time-sensitive
+    /// entitlement, which a free Apple ID sideload strips — the notification
+    /// then delivers as a normal active one, which still shows on the lock
+    /// screen; only Focus/scheduled-summary breakthrough is lost.
+    private func postIncomingCallFallback(_ call: RelayCall, replyCall: String? = nil,
+                                          companion: Bool = false) {
         alert(sbText("Incoming call on Android. Tap to open SBridge, or answer on Android."),
               title: name(for: call.address), id: notificationID("call", call.id),
-              replyCall: replyCall, timeSensitive: true)
-        recordDiagnostic(.fallbackPosted)
+              callID: call.id, callReply: replyCall != nil, silent: companion,
+              timeSensitive: true)
+        recordDiagnostic(companion ? .lockScreenCompanionPosted : .fallbackPosted)
     }
 
     /// Re-presents any still-ringing call with no CallKit entry, or with an
@@ -5001,6 +5242,7 @@ final class RelayController: NSObject, ObservableObject {
             // notification is only the fallback when CallKit itself refuses
             // the report (see CallBridge.reportIncoming).
             if let id, call.call_control != false {
+                let hadEntry = calls.has(id)
                 calls.reportIncoming(id, address: call.address, name: name(for: call.address),
                                      hold: call.hold == true) { [weak self] in
                     // Managed calls may not be activeCall (call waiting), so
@@ -5017,6 +5259,19 @@ final class RelayController: NSObject, ObservableObject {
                         postIncomingCallFallback(call)
                     }
                 }
+                // Locked at ring time: CallKit shows slide-to-answer with no
+                // Decline, so leave the silent companion (Answer/Decline
+                // actions, usable locked) on the lock screen behind it.
+                // Once per presentation, not per duplicate ringing packet;
+                // locking mid-ring is covered by
+                // protectedDataWillBecomeUnavailable. If CallKit then refuses
+                // the report, the fallback above replaces this same
+                // notification with the audible form.
+                if !UIApplication.shared.isProtectedDataAvailable, isNew || !hadEntry {
+                    let reply = callAvailableToDeclineWithSMS?.id == call.id ? call.id : nil
+                    if reply != nil { callReplyNotifications.insert(call.id) }
+                    postIncomingCallFallback(call, replyCall: reply, companion: true)
+                }
             } else if isNew {
                 recordDiagnostic(.ringSuppressed, reason: "call_control_false")
                 postIncomingCallFallback(call)
@@ -5026,6 +5281,7 @@ final class RelayController: NSObject, ObservableObject {
             dialDeadlines.removeValue(forKey: id)?.invalidate()
         case .active:
             guard let id else { return }
+            removeCallNotification(call.id)
             dialDeadlines.removeValue(forKey: id)?.invalidate()
             calls.connected(id)
             if sentOutgoingCall?.id == id { phoneCallConnected(id, at: Date()) }
@@ -5033,6 +5289,7 @@ final class RelayController: NSObject, ObservableObject {
             break
         case .ended:
             guard let id else { return }
+            removeCallNotification(call.id)
             silencedRings.remove(id)
             if queuedAnswer == id { queuedAnswer = nil }
             closeOutgoingDial(id)
@@ -5863,7 +6120,8 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func alert(_ body: String, title: String = "", id: String, messageID: String? = nil,
-                       codeExpiry: Date? = nil, canReply: Bool = false, replyCall: String? = nil,
+                       codeExpiry: Date? = nil, canReply: Bool = false, callID: String? = nil,
+                       callReply: Bool = false, silent: Bool = false,
                        thread: String? = nil, timeSensitive: Bool = false) {
         let content = UNMutableNotificationContent()
         content.title = title
@@ -5875,7 +6133,9 @@ final class RelayController: NSObject, ObservableObject {
             content.interruptionLevel = .timeSensitive
             content.relevanceScore = 1
         }
-        if replyCall == nil && (messageID == nil || activeCall?.state != .active) {
+        // Silent only for the lock-screen companion, where CallKit itself is
+        // ringing; the fallback form is the only alert and must sound.
+        if !silent && (messageID == nil || activeCall?.state != .active) {
             content.sound = (messageID == nil ? SMSAlertTone.system : SMSAlertTone.selected()).notificationSound
         }
         content.threadIdentifier = "android-relay"
@@ -5889,9 +6149,9 @@ final class RelayController: NSObject, ObservableObject {
             }
             content.threadIdentifier = thread ?? "android-sms"
         }
-        if let replyCall {
-            content.categoryIdentifier = "relay-call-reply"
-            content.userInfo["callID"] = replyCall
+        if let callID {
+            content.categoryIdentifier = callReply ? "relay-call-reply" : "relay-call"
+            content.userInfo["callID"] = callID
         }
         let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
         let logger = self.logger
@@ -5920,9 +6180,22 @@ final class RelayController: NSObject, ObservableObject {
         let decline = UNTextInputNotificationAction(identifier: "relay-call-decline-sms",
             title: sbText("Decline with SMS"), options: [.authenticationRequired],
             textInputButtonTitle: sbText("Send"), textInputPlaceholder: sbText("Text Message · SMS"))
+        // Answer/Decline deliberately carry no authenticationRequired and no
+        // foreground option: the locked CallKit UI has no Decline, so these
+        // must be usable from the lock screen without unlocking, delivered
+        // to the background app. Same trust level as slide-to-answer.
+        let answerCall = UNNotificationAction(identifier: "relay-call-answer",
+            title: sbText("Answer"), options: [],
+            icon: UNNotificationActionIcon(systemImageName: "phone.fill"))
+        let declineCall = UNNotificationAction(identifier: "relay-call-decline",
+            title: sbText("Decline"), options: [.destructive],
+            icon: UNNotificationActionIcon(systemImageName: "phone.down.fill"))
         let placeholder = sbText("New message on Android")
         UNUserNotificationCenter.current().setNotificationCategories([
-            UNNotificationCategory(identifier: "relay-call-reply", actions: [decline], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "relay-call", actions: [answerCall, declineCall],
+                                   intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "relay-call-reply", actions: [answerCall, declineCall, decline],
+                                   intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "relay-sms", actions: [reply, read], intentIdentifiers: [],
                                    hiddenPreviewsBodyPlaceholder: placeholder, options: []),
             UNNotificationCategory(identifier: "relay-sms-code", actions: [copy, reply, read], intentIdentifiers: [],

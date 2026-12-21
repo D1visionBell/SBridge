@@ -664,4 +664,50 @@ expect(method(relay, "private func sendConnectionTestReport("), "fields[\"events
 expect(method(relay, "private func diagnosticStateFields()"), "\"handshake\"")
 expect(method(relay, "private func connectionTestProfile()"), "diagnosticStateFields()")
 
+// Lock-screen decline (iOS 1.0.11): locked CallKit is slide-to-answer with
+// no Decline and unlocking mid-ring does not re-render it, so SBridge must
+// always offer its own Answer + Decline — in-app ringing card, silent
+// lock-screen companion notification with no-auth actions, and an unlock
+// refresh nudge. Call diagnostics must survive BLE churn.
+expect(method(bridge, "func requestAnswer("), "CXAnswerCallAction(call: id)")
+expect(method(bridge, "func refreshIncomingPresentation("), "entry.incomingPresented")
+expect(method(bridge, "func refreshIncomingPresentation("), "provider.reportCall(with: id, updated:")
+expect(relay, "var ringingCallForUI: RelayCall?")
+expect(view, "relay.ringingCallForUI")
+expect(view, "relay.declineRingingCall(id)")
+expect(view, "relay.answerRingingCall(id)")
+expect(view, #"Label("Decline", systemImage: "phone.down.fill")"#)
+expect(view, #"Label("Answer", systemImage: "phone.fill")"#)
+let declineRinging = method(relay, "private func declineRinging(")
+expectOrder(declineRinging, "callHangUp(id)", "calls.requestEnd(id)")
+expect(method(relay, "func performCallNotification("), #""relay-call-decline""#)
+expect(method(relay, "func performCallNotification("), #""relay-call-answer""#)
+for source in [relay, app] {
+    expect(source, #"identifier: "relay-call-answer""#)
+    expect(source, #"title: sbText("Answer"), options: []"#)
+    expect(source, #"identifier: "relay-call-decline""#)
+    expect(source, #"title: sbText("Decline"), options: [.destructive]"#)
+    expect(source, #""relay-call-reply", actions: [answerCall, declineCall, decline]"#)
+}
+expect(app, "RelayController.shared.performCallNotification(action, callID: call)")
+expect(ringingRoute, "companion: true")
+expect(ringingRoute, "!UIApplication.shared.isProtectedDataAvailable, isNew || !hadEntry")
+expect(relay, "protectedDataWillBecomeUnavailableNotification")
+expect(method(relay, "func becameActive()"), "refreshRingingPresentations()")
+expect(method(relay, "func protectedDataBecameAvailable()"), "refreshRingingPresentations()")
+expect(method(relay, "private func alert("), "silent: Bool = false")
+expect(method(relay, "private func postIncomingCallFallback("), "silent: companion")
+expect(method(relay, "private func diagnosticStateFields()"), #""protected_data_available""#)
+expect(method(relay, "private func diagnosticStateFields()"), #""device_locked""#)
+expect(method(relay, "private func prioritizedDiagnostics("), "DiagnosticEvent.isCallEventCode")
+expect(method(relay, "private func sendConnectionTestReport("), "prioritizedDiagnostics(")
+expect(method(relay, "func recordDiagnostic("), "prioritizedDiagnostics(recent + [entry], limit: 60)")
+for event in ["lockscreen_companion_posted", "notification_call_action", "inapp_call_action",
+              "ring_presentation_refreshed", "callkit_answer_action", "callkit_end_action",
+              "callkit_mute_action"] {
+    expect(relay, "\"\(event)\"")
+}
+precondition(project.components(separatedBy: "MARKETING_VERSION = 1.0.11;").count == 3)
+precondition(project.components(separatedBy: "CURRENT_PROJECT_VERSION = 194;").count == 3)
+
 print("Call routing checks passed.")

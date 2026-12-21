@@ -222,7 +222,7 @@ struct ContactImportPicker: UIViewControllerRepresentable {
             let selected = contacts.compactMap { contact -> RelayContact? in
                 guard contact.isKeyAvailable(CNContactPhoneNumbersKey), !contact.phoneNumbers.isEmpty else { return nil }
                 if contact.isKeyAvailable(CNContactUrlAddressesKey),
-                   contact.urlAddresses.contains(where: { ($0.value as String).hasPrefix("x-sbridge-managed:") }) { return nil }
+                   contact.urlAddresses.contains(where: { let v = $0.value as String; return v.hasPrefix("x-sbridge-managed:") || v.hasPrefix("x-easycall-managed:") }) { return nil }
                 let formatterKeys = CNContactFormatter.descriptorForRequiredKeys(for: .fullName)
                 let name = contact.areKeysAvailable([formatterKeys])
                     ? CNContactFormatter.string(from: contact, style: .fullName) ?? "" : ""

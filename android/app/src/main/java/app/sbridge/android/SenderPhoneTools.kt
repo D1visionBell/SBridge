@@ -105,6 +105,7 @@ internal class SenderPhoneTools(private val context: Context) {
             output.put("can_data_sim", lines.size > 1 && defaultData != null && radio?.optBoolean("can_data_sim") == true)
             output.put("airplane", radio?.opt("airplane") as? Boolean)
             output.put("bt_tether", radio?.opt("bt_tether") as? Boolean)
+            output.put("bt_discoverable", radio?.opt("bt_discoverable") as? Boolean)
         }
         if (phoneAllowed) {
             output.put("ringer", ringer()).put("ringer_modes", JSONArray(ringerChoices()))

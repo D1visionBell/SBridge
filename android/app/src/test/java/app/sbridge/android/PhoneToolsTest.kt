@@ -125,7 +125,22 @@ class PhoneToolsTest {
     fun bluetoothStateRequiresAnExplicitUnambiguousReport() {
         assertEquals(true, SenderRadioTools.bluetoothTethering("  mTetherOn: true\n"))
         assertEquals(false, SenderRadioTools.bluetoothTethering("  isTetheringOn=false\n"))
+        assertEquals(true, SenderRadioTools.bluetoothTethering("tetheringOn = true\n"))
         assertNull(SenderRadioTools.bluetoothTethering("Adapter is ON; no PAN status"))
         assertNull(SenderRadioTools.bluetoothTethering("mTetherOn: true\nisTetheringOn: false"))
+    }
+
+    @Test
+    fun scanModeRestoreOnlyUndoesOurDiscoverableChange() {
+        val discoverable = android.bluetooth.BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
+        val connectable = android.bluetooth.BluetoothAdapter.SCAN_MODE_CONNECTABLE
+        val none = android.bluetooth.BluetoothAdapter.SCAN_MODE_NONE
+        assertEquals(connectable, SenderRadioTools.scanModeToRestore(connectable, discoverable))
+        assertEquals(none, SenderRadioTools.scanModeToRestore(none, discoverable))
+        assertEquals(connectable, SenderRadioTools.scanModeToRestore(discoverable, discoverable))
+        // Already reverted by timeout, or we never changed it: leave the mode alone.
+        assertNull(SenderRadioTools.scanModeToRestore(connectable, connectable))
+        assertNull(SenderRadioTools.scanModeToRestore(null, discoverable))
+        assertNull(SenderRadioTools.scanModeToRestore(connectable, null))
     }
 }

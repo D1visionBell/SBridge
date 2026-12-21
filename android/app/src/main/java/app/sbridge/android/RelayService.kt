@@ -151,6 +151,8 @@ internal class RelayService : Service() {
     private var lastSenderStatus: String? = null
     private var networkBusy = false
     private var networkCommand: String? = null
+    // Last shell-component relaunch attempt (networkWorker only); throttles retries.
+    private var shellLaunchAttemptAt = 0L
     private val statusPoll = Runnable {
         publishSenderStatus()
         refreshNetwork()
@@ -1919,6 +1921,7 @@ internal class RelayService : Service() {
         val generation = activeGeneration
         networkBusy = true
         networkWorker.execute {
+            ensureShellComponent()
             fun authorized() = generation == activeGeneration && (link == null || link in liveLinks) &&
                 SenderNetworkControl.allowed(this)
             val status = if (authorized()) SenderNetworkControl.request(this, payload, ::authorized) else null
@@ -1938,6 +1941,24 @@ internal class RelayService : Service() {
 
     private fun sendNetworkResult(link: ReceiverLink, id: String, ok: Boolean) {
         if (isActiveLink(link)) controlSendTo(link.id, PhoneData.packet("network_result", id).put("ok", ok))
+    }
+
+    /**
+     * Radio/network requests only open the already-running shell component; if it
+     * died (reboot, killed, app update) every Phone Tools switch stayed
+     * "Unavailable" until the setup screen was revisited. Relaunch it the same
+     * way service start does, at most once a minute, and only when a setup
+     * method was already chosen. Runs on networkWorker.
+     */
+    private fun ensureShellComponent() {
+        val method = CallAudio.Setup.method(this) ?: return
+        if (method == CallAudio.Setup.Method.USB) return
+        if (CallAudio.Setup.open(this)?.also { runCatching { it.socket.close() } } != null) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - shellLaunchAttemptAt < 60_000) return
+        shellLaunchAttemptAt = now
+        runCatching { CallAudio.Setup.launch(this).socket.close() }
+            .onFailure { Log.w("SBridgeRelay", "Shell component relaunch failed: ${it.javaClass.simpleName}") }
     }
 
     private fun requestRadio(request: JSONObject, generation: Int, link: ReceiverLink? = null): JSONObject? {
@@ -1976,6 +1997,7 @@ internal class RelayService : Service() {
                 networkCommand = id
                 networkBusy = true
                 networkWorker.execute {
+                    ensureShellComponent()
                     val result = SenderRadioTools.request(this, request, ::authorized) ?: SenderPhoneTools.result("unknown")
                     handler.post {
                         if (stopped || generation != activeGeneration || networkCommand != id) return@post
@@ -2009,6 +2031,7 @@ internal class RelayService : Service() {
                 radioStatus = null
                 publishSenderStatus()
                 networkWorker.execute {
+                    if (!ack) ensureShellComponent()
                     val result = requestRadio(request, generation, link) ?: SenderPhoneTools.result("unknown")
                     handler.post {
                         if (stopped || radioCommand !== command ||

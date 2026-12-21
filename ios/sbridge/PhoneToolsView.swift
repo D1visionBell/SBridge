@@ -20,6 +20,7 @@ struct PhoneToolsStatus: Decodable {
     let can_data_sim: Bool?
     let airplane: Bool?
     let bt_tether: Bool?
+    let bt_discoverable: Bool?
     let ringer: String?
     let ringer_modes: [String]?
     let find: Bool?
@@ -73,8 +74,16 @@ struct PhoneToolsResult: Decodable {
     var text: String? = nil
     var session: String? = nil
     var wifi_networks: [SenderWiFiNetwork]? = nil
+    var bt_tether: Bool? = nil
+    var bt_discoverable: Bool? = nil
 
     var description: LocalizedStringKey {
+        if outcome == "ok", bt_tether == true {
+            if bt_discoverable == false {
+                return "Bluetooth tethering is on, but the Android phone could not be made visible. Make it visible from the Bluetooth internet card in SBridge Sharing on Android, then tap its name in iPhone Settings › Bluetooth."
+            }
+            return "Bluetooth tethering is on and the Android phone is visible for a few minutes. Open iPhone Settings › Bluetooth, tap the Android phone’s name, and confirm pairing to connect for internet."
+        }
         switch outcome {
         case "ok": "Confirmed."
         case "unsupported": "This action is unavailable on the Android phone."
@@ -126,7 +135,17 @@ struct PhoneToolsView: View {
                 Section {
                     toolGrid
                 } footer: {
-                    if let sender = relay.senderStatus, !sender.network_allowed {
+                    if status?.bt_tether == true {
+                        if status?.bt_discoverable == false {
+                            Text("Bluetooth tethering is on. If the Android phone does not appear in iPhone Settings › Bluetooth, turn Bluetooth tethering off and on here, or make the phone visible from SBridge Sharing on Android.")
+                        } else {
+                            Text("Bluetooth tethering is on. Open iPhone Settings › Bluetooth and tap the Android phone’s name to connect for internet. If it shows “Not Connected”, tap its name again.")
+                        }
+                    } else if let status, !status.radio_allowed {
+                        Text("Allow remote radio controls in Sharing on the Android phone.")
+                    } else if status?.radio_allowed == true, status?.radio_ready == false {
+                        Text("Open Sharing on the Android phone and set up network controls.")
+                    } else if let sender = relay.senderStatus, !sender.network_allowed {
                         Text("Allow remote network control on the Android phone.")
                     } else if relay.senderStatus?.network_ready == false {
                         Text("Open Sharing on the Android phone and set up network controls.")

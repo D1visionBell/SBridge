@@ -1,6 +1,7 @@
 package app.sbridge.android
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.os.Build
@@ -122,8 +123,8 @@ internal object SenderRadioTools {
         }
     }
 
-    private fun verify(check: () -> Boolean): Boolean {
-        val until = SystemClock.elapsedRealtime() + 4_000
+    private fun verify(timeoutMs: Long = 4_000, check: () -> Boolean): Boolean {
+        val until = SystemClock.elapsedRealtime() + timeoutMs
         do {
             if (check()) return true
             Thread.sleep(200)
@@ -175,13 +176,72 @@ internal object SenderRadioTools {
     }
 
     internal fun bluetoothTethering(dump: String): Boolean? {
-        val values = Regex("(?m)^\\s*(?:mTetherOn|isTetheringOn)\\s*[:=]\\s*(true|false)\\s*$")
+        val values = Regex("(?m)^\\s*(?:mTetherOn|isTetheringOn|tetheringOn)\\s*[:=]\\s*(true|false)\\s*$")
             .findAll(dump).map { it.groupValues[1] == "true" }.toSet()
         return values.singleOrNull()
     }
 
     private fun bluetoothTethering(): Boolean? =
         shell("dumpsys", "-t", "1", "bluetooth_manager")?.let(::bluetoothTethering)
+
+    // Classic discoverability for PAN pairing. Upstream EZcall never set the scan
+    // mode: enabling Bluetooth tethering made the phone appear in the iPhone's
+    // Bluetooth list only through the system's own side effect, which is not
+    // guaranteed across builds. The shell component sets it explicitly instead.
+    // This is classic inquiry scan only; BLE advertising is unaffected.
+    private const val DISCOVERABLE_SECONDS = 300
+    private var scanModeBeforeTether: Int? = null
+
+    private fun adapter(context: Context): BluetoothAdapter? = runCatching {
+        context.getSystemService(BluetoothManager::class.java)?.adapter
+    }.getOrNull()
+
+    private fun scanMode(context: Context): Int? = runCatching {
+        adapter(context)?.takeIf { it.isEnabled }?.scanMode
+    }.getOrNull()
+
+    private fun setScanMode(context: Context, mode: Int, durationSeconds: Int): Boolean {
+        val adapter = adapter(context) ?: return false
+        val type = Int::class.javaPrimitiveType
+        // setScanMode(int, int) is hidden and setScanMode(int) is @SystemApi;
+        // both are reachable from the shell component, like TetheringManager.
+        return runCatching {
+            BluetoothAdapter::class.java.getMethod("setScanMode", type, type)
+                .invoke(adapter, mode, durationSeconds) == true
+        }.getOrDefault(false) || runCatching {
+            BluetoothAdapter::class.java.getMethod("setScanMode", type)
+                .invoke(adapter, mode) == true
+        }.getOrDefault(false)
+    }
+
+    internal fun scanModeToRestore(prior: Int?, current: Int?): Int? {
+        if (prior == null || current != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) return null
+        return prior.takeIf {
+            it == BluetoothAdapter.SCAN_MODE_CONNECTABLE || it == BluetoothAdapter.SCAN_MODE_NONE
+        } ?: BluetoothAdapter.SCAN_MODE_CONNECTABLE
+    }
+
+    /** Makes the phone visible for classic pairing; true when it already was or now is. */
+    private fun ensureDiscoverable(context: Context): Boolean? {
+        val current = scanMode(context) ?: return null
+        if (current == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) return true
+        if (scanModeBeforeTether == null) scanModeBeforeTether = current
+        val requested = setScanMode(
+            context, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, DISCOVERABLE_SECONDS)
+        val visible = requested && verify(2_000) {
+            scanMode(context) == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
+        }
+        if (!visible) scanModeBeforeTether = null
+        return visible
+    }
+
+    private fun restoreScanMode(context: Context) {
+        val prior = scanModeBeforeTether ?: return
+        scanModeBeforeTether = null
+        // Only undo our own change: if the mode already reverted (timeout) or
+        // the user/system changed it meanwhile, leave it alone.
+        scanModeToRestore(prior, scanMode(context))?.let { setScanMode(context, it, 0) }
+    }
 
     @Synchronized
     fun respond(context: Context, packet: JSONObject): JSONObject {
@@ -209,20 +269,42 @@ internal object SenderRadioTools {
         settings.put("can_data_sim", isub?.javaClass?.methods?.any { it.name == "setDefaultDataSubId" } == true)
         val tether = if (context.packageManager.hasSystemFeature("android.hardware.bluetooth"))
             SenderNetworkControl.tetheringManager(context) else null
-        if (tether != null) settings.put("bt_tether", bluetoothTethering())
+        if (tether != null) {
+            settings.put("bt_tether", bluetoothTethering())
+            settings.put("bt_discoverable",
+                scanMode(context)?.let { it == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE })
+        }
         if (action == "bt_tether") {
             val target = packet.opt("enabled") as? Boolean
             val before = settings.opt("bt_tether") as? Boolean
-            if (tether == null || target == null || before == null) return settings.put("outcome", "unsupported")
+            if (tether == null || target == null) return settings.put("outcome", "unsupported")
+            // An unreadable current state (dumpsys format drift) must not block
+            // the change itself: attempt it and let the start callback plus a
+            // longer state check decide the outcome.
             val ok = target == before || runCatching {
                 if (target) {
                     val result = SenderNetworkControl.startTethering(tether, 2, null)
-                    verify { result.getNow(0) == 0 && bluetoothTethering() == target }
+                    verify(8_000) {
+                        val state = bluetoothTethering()
+                        state == true || (state == null && result.isDone && result.getNow(-1) == 0)
+                    }
                 } else {
                     SenderNetworkControl.stopTethering(tether, 2)
-                    verify { bluetoothTethering() == target }
+                    verify(8_000) { bluetoothTethering() == false }
                 }
             }.getOrDefault(false)
+            if (ok && target) {
+                // PAN pairing needs classic discoverability so the iPhone's
+                // Bluetooth list shows this phone; also re-arm it when
+                // tethering was already on and the window had expired.
+                settings.put("bt_discoverable", ensureDiscoverable(context))
+            }
+            if (ok && !target) {
+                restoreScanMode(context)
+                settings.put("bt_discoverable",
+                    scanMode(context)?.let { it == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE })
+            }
+            if (ok) settings.put("bt_tether", target)
             return settings.put("outcome", if (ok) "ok" else "unknown")
         }
         if (action == "data_sim") {
