@@ -19,6 +19,16 @@ internal class SenderSim(context: Context) {
         context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList.orEmpty()
     }.getOrDefault(emptyList()) else emptyList()
 
+    // Alert-only receivers need the physical slot, without personal SIM names or outgoing defaults.
+    val incomingSlots by lazy {
+        val lines = subscriptions.mapNotNull {
+            val id = SimRoutes.subscriptionID(it.subscriptionId) ?: return@mapNotNull null
+            if (it.simSlotIndex < 0) return@mapNotNull null
+            SimLine(id, context.sbridgeContext().getString(R.string.sb_sim_slot, it.simSlotIndex + 1), false)
+        }
+        SimRoutes(lines, null, null, null)
+    }
+
     private val telecom = context.getSystemService(TelecomManager::class.java)
     private val telephony = context.getSystemService(TelephonyManager::class.java)
     private val systemSms = runCatching { SubscriptionManager.getDefaultSmsSubscriptionId() }

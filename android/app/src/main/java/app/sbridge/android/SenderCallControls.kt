@@ -181,10 +181,11 @@ internal class SenderCallControls(private val context: Context) {
         return runCatching { native.reject(false, null) }.isSuccess.also { if (!it) release(id, receiver) }
     }
 
-    fun end(id: String, receiver: String): Boolean {
+    fun end(id: String, receiver: String, ringingOnly: Boolean = false): Boolean {
         val native = call(id) ?: return false
         val owner = ownership.receiver(id)
         val ringing = state(native) == "ringing"
+        if (ringingOnly && !ringing) return false
         val sent = when {
             owner == null && ringing -> decline(id, receiver)
             owner != receiver -> false

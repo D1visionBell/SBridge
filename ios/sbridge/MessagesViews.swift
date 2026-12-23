@@ -180,7 +180,10 @@ struct MessagesView: View {
     }
 
     private func messageIDs(for addresses: Set<String>) -> Set<String> {
-        Set(relay.data.messages.lazy.filter { addresses.contains(relay.data.threadKey($0.address)) }.map(\.id))
+        if addresses.count == 1, let key = addresses.first, let messages = relay.smsInbox?.messages(for: key, in: relay.data) {
+            return Set(messages.map(\.id))
+        }
+        return Set(relay.data.messages.lazy.filter { addresses.contains(relay.data.threadKey($0.address)) }.map(\.id))
     }
 
     private var threadSelectionActions: some View {
@@ -222,7 +225,7 @@ struct MessagesView: View {
                           systemImage: thread.pinned ? "pin.slash" : "pin")
                 }
                 Button {
-                    let ids = Set(relay.data.messages.lazy.filter { relay.data.threadKey($0.address) == thread.id }.map(\.id))
+                    let ids = messageIDs(for: [thread.id])
                     relay.markSMS(ids, read: thread.unread)
                 } label: {
                     Label(LocalizedStringKey(thread.unread ? "Mark as Read" : "Mark as Unread"),
@@ -248,7 +251,9 @@ struct MessagesView: View {
     }
 
     private func preview(_ thread: Thread) -> some View {
-        let recent = Array(relay.data.messages.lazy.filter { relay.data.threadKey($0.address) == thread.id }.prefix(4)).reversed()
+        let messages = relay.smsInbox?.messages(for: thread.id, in: relay.data) ??
+            Array(relay.data.messages.lazy.filter { relay.data.threadKey($0.address) == thread.id }.prefix(4))
+        let recent = messages.prefix(4).reversed()
         return VStack(alignment: .leading, spacing: 8) {
             Text(relay.name(for: thread.latest.address)).font(.headline).lineLimit(1).accessibilityAddTraits(.isHeader)
             ForEach(recent) { message in
@@ -270,8 +275,11 @@ struct MessagesView: View {
     }
 
     private func row(_ thread: Thread) -> some View {
-        HStack(spacing: 12) {
-            Avatar(name: relay.contactName(for: thread.id), size: 44, photo: relay.photo(for: thread.latest.address))
+        let address = thread.latest.address
+        let contact = relay.contact(for: address)
+        let name = contact.flatMap { $0.name.isEmpty ? nil : $0.name }
+        return HStack(spacing: 12) {
+            Avatar(name: name, size: 44, photo: contact?.photo)
                 .overlay(alignment: .bottomTrailing) {
                     if thread.unread {
                         Circle().fill(Color(uiColor: .systemBlue)).frame(width: 10, height: 10)
@@ -280,8 +288,8 @@ struct MessagesView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(relay.name(for: thread.latest.address))
-                        .font(.headline)
+                    Text(name ?? (address.isEmpty ? sbText("Unknown") : address))
+                        .font(.body.weight(thread.unread ? .bold : .medium))
                         .lineLimit(1)
                     if thread.pinned {
                         Image(systemName: "pin.fill").font(.caption).foregroundStyle(.secondary)
@@ -299,10 +307,25 @@ struct MessagesView: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.tertiary)
                 }
-                Text(thread.latest.body)
-                    .font(.subheadline.weight(thread.unread ? .semibold : .regular))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2, reservesSpace: true)
+                HStack(spacing: 8) {
+                    Text(verbatim: thread.latest.body)
+                        .font(.subheadline.weight(thread.unread ? .semibold : .regular))
+                        .foregroundStyle(thread.unread ? Color.primary : Color.secondary)
+                        .lineLimit(2, reservesSpace: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if thread.unread {
+                        Text(thread.unreadCount, format: .number)
+                            .font(.caption.bold().monospacedDigit())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .frame(minWidth: 22, minHeight: 22)
+                            .background(Color.blue, in: Capsule())
+                            .fixedSize()
+                            .accessibilityLabel(Text("Unread"))
+                            .accessibilityValue(Text(thread.unreadCount, format: .number))
+                    }
+                }
             }
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
@@ -345,17 +368,26 @@ struct ConversationView: View {
 
     @ViewBuilder
     private func conversationScroll(_ rows: [Row]) -> some View {
-        if #available(iOS 17, *) {
+        if #available(iOS 17, *), messageID == nil {
+            // A center-tracking scroll position fights the initial bottom anchor as lazy
+            // rows are measured. Only track a specific row when opening a deep link.
+            ScrollViewReader { reader in
+                ScrollView {
+                    bubbleList(rows).padding(.horizontal, 16).padding(.vertical, 8)
+                }
+                .defaultScrollAnchor(.bottom)
+                .onChange(of: rows.last?.id) { [previous = rows.last?.id] latest in
+                    guard reactionMessageID == nil, latest != nil else { return }
+                    if previous == nil { reader.scrollTo("bottom", anchor: .bottom) }
+                    else { withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo("bottom", anchor: .bottom) } }
+                }
+            }
+        } else if #available(iOS 17, *) {
             ScrollView {
                 bubbleList(rows).scrollTargetLayout().padding(.horizontal, 16).padding(.vertical, 8)
             }
-            .defaultScrollAnchor(.bottom)
             .scrollPosition(id: $scrollPosition, anchor: .center)
-            .onChange(of: messageID) { id in scrollPosition = id }
-            .onChange(of: rows.last?.id) { _ in
-                guard messageID == nil, reactionMessageID == nil else { return }
-                withAnimation(.easeOut(duration: 0.25)) { scrollPosition = "bottom" }
-            }
+            .onChange(of: messageID, initial: true) { _, id in scrollPosition = id }
         } else {
             ScrollViewReader { reader in
                 ScrollView {
@@ -469,7 +501,7 @@ struct ConversationView: View {
     }
 
     private var contact: RelayContact? { relay.contact(for: address) }
-    private var contactName: String? { contact.flatMap { $0.name.isEmpty ? nil : $0.name } }
+    private var contactName: String? { relay.contactName(for: address) }
 
     var body: some View {
         let snapshot = conversation
@@ -486,7 +518,7 @@ struct ConversationView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Button { showContact = true } label: {
-                    Avatar(name: contactName, size: 44)
+                    Avatar(name: contactName, size: 44, photo: relay.photo(for: address))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(relay.name(for: address))
@@ -832,7 +864,22 @@ struct ConversationView: View {
 
     private func bubbleRow(_ row: Row) -> some View {
         let interactiveBubble = messageInteraction(messageBubble(row), row: row)
-        return HStack(alignment: .center, spacing: 8) {
+        return VStack(alignment: row.received ? .leading : .trailing, spacing: 3) {
+            bubbleContent(interactiveBubble, row: row)
+            HStack(spacing: 5) {
+                Text(row.date, style: .time)
+                if !row.received, let delivered = row.delivered {
+                    Text(delivered ? receiverText("Delivered") : sbText("Not Delivered"))
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func bubbleContent(_ interactiveBubble: some View, row: Row) -> some View {
+        HStack(alignment: .center, spacing: 8) {
             if #available(iOS 17, *) {
                 interactiveBubble.containerRelativeFrame(.horizontal, count: 4, span: 3, spacing: 0,
                                                          alignment: row.received ? .leading : .trailing)
@@ -911,12 +958,12 @@ struct ConversationView: View {
         }
     }
 
+    private static let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
     /// Message text with tappable web links, as in Messages.
     static func linked(_ text: String) -> AttributedString {
         var result = AttributedString(text)
-        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
-            return result
-        }
+        guard let detector = linkDetector else { return result }
         for match in detector.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard let url = match.url, let range = Range(match.range, in: result) else { continue }
             result[range].link = url

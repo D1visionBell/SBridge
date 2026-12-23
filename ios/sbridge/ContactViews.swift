@@ -15,9 +15,21 @@ private func thumbnail(_ data: Data, size: Int) -> UIImage? {
     return UIImage(cgImage: image)
 }
 
-func contactPicture(_ encoded: String) -> UIImage? {
+@MainActor private let contactThumbnails: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 160
+    cache.totalCostLimit = 8 * 1024 * 1024
+    return cache
+}()
+
+@MainActor func clearContactThumbnails() { contactThumbnails.removeAllObjects() }
+
+@MainActor func contactPicture(_ encoded: String) -> UIImage? {
+    if let cached = contactThumbnails.object(forKey: encoded as NSString) { return cached }
     guard encoded.utf8.count <= 16384, let bytes = Data(base64Encoded: encoded) else { return nil }
-    return thumbnail(bytes, size: 160)
+    guard let image = thumbnail(bytes, size: 160) else { return nil }
+    contactThumbnails.setObject(image, forKey: encoded as NSString, cost: Int(image.size.width * image.size.height) * 4)
+    return image
 }
 
 private func contactJPEG(_ data: Data) -> String? {

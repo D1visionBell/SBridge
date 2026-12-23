@@ -19,7 +19,7 @@ class SenderPairingCodeTest {
         repeat(64) {
             val secret = random.nextBytes(32)
             val payload = "xcall:v1:" + Base64.getUrlEncoder().withoutPadding().encodeToString(secret)
-            for (size in intArrayOf(176, 256, 512)) {
+            for (size in intArrayOf(176, 177, 256, 512)) {
                 val pixels = SenderPairingCode(payload, size).pixels
                 assertEquals(setOf(-1, 0xFF000000.toInt()), pixels.toSet())
                 val edge = size / 16
@@ -42,7 +42,7 @@ class SenderPairingCodeTest {
         repeat(64) { sample ->
             val secret = random.nextBytes(32)
             val payload = "xcall:v1:" + Base64.getUrlEncoder().withoutPadding().encodeToString(secret)
-            for (size in intArrayOf(176, 256, 512)) {
+            for (size in intArrayOf(176, 177, 256, 512)) {
                 val pixels = SenderPairingCode(payload, size, brand, logo.width).pixels
                 val rotated = IntArray(pixels.size) { index -> pixels[(size - 1 - index % size) * size + index / size] }
                 val source = RGBLuminanceSource(size, size, if (sample % 2 == 0) pixels else rotated)

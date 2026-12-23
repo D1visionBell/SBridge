@@ -2,6 +2,7 @@ package app.sbridge.android
 
 import android.content.Context
 import android.os.Build
+import android.os.Process
 import android.os.SystemClock
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -16,12 +17,14 @@ import java.security.SecureRandom
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadFactory
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
-internal fun supportsPstnCallAudio(sdk: Int = Build.VERSION.SDK_INT) = sdk >= Build.VERSION_CODES.TIRAMISU
+internal fun supportsPstnCallAudio(sdk: Int = Build.VERSION.SDK_INT) =
+    sdk >= Build.VERSION_CODES.TIRAMISU || (sdk == 27 && HanoferAudio.matchesDevice())
 
 internal fun isSamsung(manufacturer: String? = Build.MANUFACTURER) =
     manufacturer.equals("samsung", ignoreCase = true)
@@ -63,11 +66,33 @@ internal fun supportsHandsetAudioIsolation(
     vendorKeysAllowed: Boolean = samsungVendorKeysAllowed()
 ) = sdk > Build.VERSION_CODES.TIRAMISU || (sdk == Build.VERSION_CODES.TIRAMISU && vendorKeysAllowed)
 
+/** True only when call recording is both allowed and actively attached to [callId]. */
+internal fun recordsCallAudio(recordable: Boolean, tapCallId: String?, callId: String): Boolean =
+    recordable && tapCallId == callId
+
 /**
  * Relay side of live call audio. The privileged component captures the far end of the SIM call and injects the
  * receiving phone microphone into it. This class encodes and decodes Opus and seals each packet for the BLE audio channel.
  */
 internal class CallAudio(private val context: Context, private val events: Events) {
+    /** Optional non-blocking tee for call recording. Implementations must never block the call path. */
+    interface PcmTap {
+        fun downlink(pcm: ByteArray)
+        fun uplink(pcm: ByteArray)
+    }
+
+    private data class RecordingTap(val callId: String, val sink: PcmTap)
+    @Volatile private var recordingTap: RecordingTap? = null
+
+    /** Enables the recording tee for one active call, or clears it with a null call id. */
+    fun setRecordingTap(callId: String?, sink: PcmTap?) {
+        val next = if (callId != null && sink != null) RecordingTap(callId, sink) else null
+        if (recordingTap == next) return
+        recordingTap = next
+        // A half-frame buffered under the previous tap must never pair with the new recording.
+        stream?.let { current -> synchronized(current) { current.recordingHalves.clear() } }
+    }
+
     interface Events {
         fun onNumberSpoken(attempt: Int, readiness: Int, probe: GuidedNumber, value: Int?, available: Boolean)
         fun onAudioStatus(status: Status)
@@ -84,7 +109,12 @@ internal class CallAudio(private val context: Context, private val events: Event
 
     private val control = Executors.newSingleThreadExecutor()
     private val decoding = ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
-        ArrayBlockingQueue(AudioBridge.LIVE_QUEUE_FRAMES), ThreadPoolExecutor.DiscardOldestPolicy())
+        ArrayBlockingQueue(AudioBridge.LIVE_QUEUE_FRAMES), ThreadFactory { task ->
+            Thread({
+                runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
+                task.run()
+            }, "sbridge-decode").apply { isDaemon = true }
+        }, ThreadPoolExecutor.DiscardOldestPolicy())
     @Volatile private var link: Link? = null
     @Volatile private var stream: Stream? = null
     @Volatile var status = Status.NONE
@@ -116,9 +146,11 @@ internal class CallAudio(private val context: Context, private val events: Event
     }
 
     private class Stream(val callId: String, val attempt: Int, val downlink: DownlinkPackets, val lanPcm: Boolean,
-                         val directOpus: Boolean, val preparedWifiReady: () -> Boolean, val liveGatt: Boolean) {
+                         val directOpus: Boolean, val preparedWifiReady: () -> Boolean, val liveGatt: Boolean,
+                         val recordable: Boolean) {
         val key = ByteArray(32).also(SecureRandom()::nextBytes)
         val seal = Wire.AudioSeal(key, Wire.AudioSeal.ANDROID_TO_IPHONE, Wire.AudioSeal.IPHONE_TO_ANDROID)
+        val recordingHalves = CallRecordingPcm.RecordingHalvesGate()
         @Volatile var number: GuidedNumber? = null
         @Volatile var playing: GuidedNumber? = null
         var numberBank: GuidedVoice? = null
@@ -142,8 +174,20 @@ internal class CallAudio(private val context: Context, private val events: Event
 
     fun connect(launch: Boolean) = post { ensureLink(launch) }
 
+    fun requestHanoferEnd(ringing: Boolean): Boolean {
+        val current = link ?: return false
+        if (!HanoferAudio.matchesDevice() || current.status != Status.TWO_WAY) return false
+        val request = java.nio.ByteBuffer.allocate(9).putLong(SystemClock.elapsedRealtime())
+            .put(if (ringing) 1.toByte() else 2.toByte()).array()
+        return runCatching {
+            AudioBridge.write(current.output, AudioBridge.END_FOREGROUND, request)
+            true
+        }.getOrDefault(false)
+    }
+
     fun begin(callId: String, attempt: Int, payloadLimit: Int, media: CallMedia, supportsPairs: Boolean, normal: Boolean,
-              lanPcm: Boolean, calibration: Boolean = false, micTrial: Boolean = false, acoustic: Boolean = false,
+              lanPcm: Boolean,
+              calibration: Boolean = false, micTrial: Boolean = false, acoustic: Boolean = false,
               digital: Boolean = false, guidedCall: GuidedCall? = null,
               isolateHandset: Boolean = false, directOpus: Boolean = false,
               method: HandsetMethod = HandsetMethod.DEFAULT, sim: SimPath = SimPath.SYSTEM,
@@ -164,6 +208,8 @@ internal class CallAudio(private val context: Context, private val events: Event
         } else null
         stream = Stream(callId, attempt, DownlinkPackets(payloadLimit, supportsPairs, media), fastCapture,
             directOpus, preparedWifiReady,
+            // The two calibration handlers rewrite PCM or play prompts and must never reach a recording.
+            recordable = !calibration && guidedCall == null && !digital && !acoustic,
             // A reduced handset level or OEM SIM path was verified only on the calibrated transport.
             liveGatt = media == CallMedia.COC && !calibration && !method.reduced && sim == SimPath.SYSTEM).also {
                 it.guidedCall = guidedCall
@@ -210,7 +256,8 @@ internal class CallAudio(private val context: Context, private val events: Event
             try {
                 probe.playToSim(SystemClock::elapsedRealtime, Thread::sleep, ::active, { audio.feedback }) { frame ->
                     synchronized(current.output) {
-                        if (active()) AudioBridge.write(current.output, AudioBridge.PCM,
+                        if (active() && (probe.microphone == null || audio.feedback != null))
+                            AudioBridge.write(current.output, AudioBridge.PCM,
                             AudioBridge.tagged(readiness, frame))
                     }
                 }
@@ -268,6 +315,7 @@ internal class CallAudio(private val context: Context, private val events: Event
             audio.capturedHalves.clear()
             audio.receivedHalves.clear()
             audio.decodedUplink.clear()
+            audio.recordingHalves.clear()
         }
         try {
             val payload = if (silenceHandset) byteArrayOf(AudioBridge.SILENCE_HANDSET_ON_PAUSE) else ByteArray(0)
@@ -299,8 +347,9 @@ internal class CallAudio(private val context: Context, private val events: Event
             val number = Wire.AudioSeal.sequence(packet)
             current.uplink.record(number)
             // Never mix or replay Receiver speech captured during a prompt, retry or closing clip.
-            if (current.number == null && current.playing == null)
-                decoding.execute { decode(current, readiness, payload, receivedAt, number, raw) }
+            val mic = current.number?.microphone
+            if ((current.number == null && current.playing == null) || mic?.transmitting(receivedAt) == true)
+                decoding.execute { decode(current, readiness, payload, receivedAt, number, raw, mic) }
         }
         return true
     }
@@ -342,6 +391,7 @@ internal class CallAudio(private val context: Context, private val events: Event
     }
 
     private fun read(current: Link) {
+        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
         try {
             while (true) {
                 val (type, frame) = AudioBridge.read(current.input)
@@ -421,6 +471,7 @@ internal class CallAudio(private val context: Context, private val events: Event
 
     private fun encode(current: Stream, readiness: Int, pcm: ByteArray) {
         val raw = current.lanPcm && events.lanPcmReady()
+        var recordingFrame: ByteArray? = null
         val packets = synchronized(current) {
             if (!current.open || readiness == 0 || current.readiness != readiness) return
             val feedback = current.feedback
@@ -428,9 +479,10 @@ internal class CallAudio(private val context: Context, private val events: Event
                 feedback.play(pcm, false, SystemClock.elapsedRealtime())
             } else if (current.numberBank != null) {
                 val probe = current.number
-                if (probe == null || !probe.listening(SystemClock.elapsedRealtime())) {
+                val mic = probe?.microphone
+                if (probe == null || (mic == null && !probe.listening(SystemClock.elapsedRealtime()))) {
                     pcm.fill(0)
-                } else probe.capture(pcm)?.let { reply ->
+                } else (if (mic != null) mic.capture(pcm, SystemClock.elapsedRealtime()) else probe.capture(pcm))?.let { reply ->
                     PersianDigits.recognize(context.applicationContext, reply, {
                         stream === current && current.number === probe && current.activeReadiness == readiness
                     }) { value, available ->
@@ -438,22 +490,35 @@ internal class CallAudio(private val context: Context, private val events: Event
                     }
                 }
             }
+            val recording = recordsCallAudio(current.recordable, recordingTap?.callId, current.callId)
+            // Leaving raw 10 ms mode discards any unmatched raw half-frame.
+            current.recordingHalves.onRawMode(raw)
             if (raw) {
                 current.capturedHalves.clear()
                 current.downlink.reset()
+                // Do not allocate half-pair copies unless a live recording tap owns this call.
+                if (recording) recordingFrame = current.recordingHalves.push(pcm)
                 listOf(pcm)
             } else {
                 val frame = if (current.lanPcm) current.capturedHalves.collect(pcm) ?: return else pcm
+                if (recording) recordingFrame = frame
                 current.capturedDownlinkFrames++
                 val frames = runCatching { current.encoder?.encode(frame) }.getOrNull() ?: return
                 current.encodedDownlinkFrames += frames.size
                 current.downlink.pack(frames)
             }
         }
-        for (packet in packets) events.onAudioPacket(current.attempt, readiness, current.seal.seal(packet), raw)
+        recordingFrame?.let { frame ->
+            recordingTap?.takeIf { it.callId == current.callId }?.sink?.downlink(frame)
+        }
+        for (packet in packets) {
+            val sealed = synchronized(current.seal) { current.seal.seal(packet) }
+            events.onAudioPacket(current.attempt, readiness, sealed, raw)
+        }
     }
 
-    private fun decode(current: Stream, readiness: Int, payload: ByteArray, receivedAt: Long, number: Long, raw: Boolean) {
+    private fun decode(current: Stream, readiness: Int, payload: ByteArray, receivedAt: Long, number: Long, raw: Boolean,
+                       mic: PezhvakMic?) {
         if (current.activeReadiness != readiness) return
         val frames = synchronized(current) {
             if (!current.open || current.activeReadiness != readiness || current.uplinkExpired(receivedAt)) return
@@ -468,13 +533,20 @@ internal class CallAudio(private val context: Context, private val events: Event
             }
         }
         if (frames.isEmpty()) return
+        if (recordsCallAudio(current.recordable, recordingTap?.callId, current.callId)) {
+            recordingTap?.takeIf { it.callId == current.callId }?.sink?.let { sink ->
+                for (frame in frames) sink.uplink(frame)
+            }
+        }
         val output = link?.output ?: return
         synchronized(output) {
+            if (mic != null && (current.number?.microphone !== mic || !mic.transmitting(SystemClock.elapsedRealtime()))) return
             if (stream === current && current.activeReadiness == readiness && !current.uplinkExpired(receivedAt)) {
                 val type = if (raw) AudioBridge.WIFI_UPLINK_PCM else AudioBridge.PCM
                 runCatching {
                     for (pcm in frames) {
                         AudioBridge.write(output, type, AudioBridge.tagged(readiness, pcm))
+                        mic?.sent(pcm, SystemClock.elapsedRealtime())
                     }
                     current.lastDecodedAt = SystemClock.elapsedRealtime()
                 }
@@ -584,7 +656,8 @@ internal class CallAudio(private val context: Context, private val events: Event
             }.apply()
         }
 
-        private fun su() = listOf("/system/bin/su", "/system/xbin/su").firstOrNull { File(it).canExecute() }
+        private fun su() = if (HanoferAudio.matchesDevice()) "/sbin/su"
+            else listOf("/system/bin/su", "/system/xbin/su").firstOrNull { File(it).canExecute() }
 
         fun offersRoot() = su() != null
 

@@ -7,6 +7,51 @@ enum WireError: Error {
 
 func relayEndAllowed(_ capability: Bool?) -> Bool { capability != false }
 
+enum PezhvakWire {
+    struct Status: Encodable {
+        let type = "pezhvak_status"
+        let id: String
+        let mic: Bool
+        let alerts: Bool
+    }
+    struct Report: Decodable {
+        let result: String
+        var codes: [String]? {
+            let parts = result.components(separatedBy: ",")
+            let final = ["READY", "REPAIRED", "BUSY", "OFFLINE", "PAUSED", "UPDATE", "CONTROL",
+                         "SETUP", "SHIZUKU", "MIC", "MEDIA", "UNSUPPORTED", "BT", "WIRELESS"]
+            let warnings = ["POWER", "RECEIVER_POWER", "ALERTS", "SENDER_ALERTS"]
+            guard parts.count <= 5, let first = parts.first, final.contains(first),
+                  Set(parts).count == parts.count, parts.dropFirst().allSatisfy(warnings.contains) else { return nil }
+            return parts
+        }
+    }
+    struct Accept: Encodable {
+        let type = "pezhvak_accept"
+        let id: String
+        let audio_session: Int
+        let ready_id: Int
+    }
+    struct Prompt: Decodable {
+        let id: UUID
+        let audio_session: Int
+        let ready_id: Int
+        let digits: String?
+
+        func matches(_ call: UUID?, _ session: Int?, _ ready: Int?) -> Bool {
+            id == call && audio_session == session && ready_id > 0 && ready_id == ready
+        }
+    }
+    enum Turn: Equatable {
+        case invite, pending, speak(String, String)
+        static func speech(_ value: String?) -> Turn? {
+            guard let value, value.utf8.count == 2, value.utf8.allSatisfy({ (49...57).contains($0) }),
+                  value.first != value.last else { return nil }
+            return .speak(String(value.prefix(1)), String(value.suffix(1)))
+        }
+    }
+}
+
 enum RelayWire {
     static let limit = 65_536
     static let codePrefix = "xcall:v1:"

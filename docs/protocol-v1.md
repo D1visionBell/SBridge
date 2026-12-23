@@ -233,3 +233,36 @@ A sender advertising `call_decline_sms: true` accepts `call_decline_sms` with th
 ### Scheduled SMS
 
 When `sms_workflow` is `1` and `sms_schedule` is true in `capabilities`, a Receiver can send `sms_schedule` with `id`, `address`, `body`, `at` as Unix epoch milliseconds, and optional `sim`. `sms_schedule_list` takes a request `id`. `sms_cancel` takes a request `id` and `schedule`, the ID of an existing scheduled message. The Sender returns `sms_schedule_result` with the matching request `id`, an `ok` boolean, and the current `items` when available. The list includes only schedules belonging to the authenticated Receiver. Receivers can refresh it on `sms_schedule_changed`.
+
+## Upstream additions merged 2026-12-23 (EZcall 3dc0fa8)
+
+## Local VPN tunnel
+
+After a transport failure the Receiver keeps the current tunnel interface while its VPN service runs. Pezhvak can request a new offer after 1.5, 4 and 10 seconds between attempts. Every attempt uses a new request ID, certificate and token. Only a blocked session on a live authorized pairing is eligible. Call setup and recovery take priority. Stop cancels pending requests. The Receiver never starts a stopped VPN, requests system permission, or falls back to a proxy during repair. A restored network, restored grant or manual check can start a new retry sequence. On iOS the containing app must be able to run to request credentials.
+
+The sender remembers one receiver ID allowed to use its active VPN. Only that authenticated receiver gets `vpn_tunnel: true` in `sender_status`. The boolean `vpn_allowed` reports current VPN availability. No new transport shares credentials with other pairings.
+
+The receiver sends `vpn_tunnel` with a fresh UUID `id` and its local Wi-Fi IPv4 `address`. The sender checks the grant, live link, local subnet and VPN, then returns `vpn_offer` with the same ID, `host`, `port`, `ipv6`, a base64 DER leaf certificate `cert` and a base64 32-byte `token`. Failure returns `vpn_unavailable`. Only consume an offer for a pending request on the current link. Avoid logging or saving offers. `vpn_stop` closes the active session without changing the saved permission. Older receivers use `vpn_join` for the one-hour HTTPS proxy.
+
+The sender listens on the local interface for up to 60 seconds. The client connects over Wi-Fi using TLS 1.3 pinned to that certificate and sends the raw token. After checking the source address and credential, the server closes the listener and replies with a single byte of value 1. Each direction then carries a two-byte unsigned big-endian size followed by an IP packet of up to 1280 bytes. A zero size requests an empty keepalive reply. Client addresses are `10.82.0.2` and `fd42:455a::2`. The virtual resolver is `10.82.0.1:53`. The sender forwards public TCP and UDP with sockets bound to its VPN handle. A session is disposable. New sessions require fresh credentials.
+
+### Pezhvak checks and live microphone verification
+
+An optional `muted_gatt_keepalive: true` in `audio_start` requests synthetic Opus silence on the tested Hanofer 5300 and Galaxy A17 pairing. Only the matching Android Receiver uses it on a muted, active GATT call outside calibration. It never uses microphone samples.
+
+The optional boolean `audio_path` in capabilities reports whether the selected peer has a usable media transport. Its absence means the Sender did not report transport readiness. Confirm actual speech with a test call.
+
+The Sender advertises `pezhvak: true` in capabilities. Updated Receivers acknowledge with `pezhvak_support` on the authenticated session. A Receiver can send `pezhvak_request` with a fresh UUID as `id`. A Sender can also start a check locally. The Sender sends `pezhvak_check` to the selected peer, using the same request ID throughout. The Receiver replies with `pezhvak_status` containing the microphone grant `mic`, notification state `alerts` and optional Android background restriction `restricted` as booleans. Replies must match the request and current link. The Sender allows one check at a time with a 15-second deadline. A busy call takes priority.
+
+If a `call_resumed` reply goes missing, each Receiver can repeat `call_resume` twice on the same link, after 1.5 seconds and then 3 seconds. A queued hangup takes priority. For 12 seconds the Sender can repeat the reply for the same active call and authenticated owner without starting another audio stream. The Receiver can hold a newer matching `audio_start` until the acknowledgement arrives. Clear pending offers and retries on disconnect or call completion.
+
+The final `pezhvak_result.result` is a comma-separated string. The first code is one of `READY`, `REPAIRED`, `BUSY`, `OFFLINE`, `PAUSED`, `UPDATE`, `CONTROL`, `SETUP`, `SHIZUKU`, `MIC`, `MEDIA`, `UNSUPPORTED`, `BT` or `WIRELESS`. Optional warnings are `POWER`, `RECEIVER_POWER`, `ALERTS` and `SENDER_ALERTS`. Reject unknown, duplicate or misplaced codes. Display localized text locally. A preflight never initiates a call or saves a calibration.
+
+For a negotiated guided call, the Sender adds `pezhvak_mic: true` to the versioned `audio_start` with `audio_calibration` and `audio_number`. After the first number test passes, hold the route provisionally. All three messages below carry the owned call UUID in `id` and the current `audio_session` and `ready_id`.
+
+1. The Sender sends `pezhvak_mic` and allows 20 seconds for consent.
+2. The Receiver sends `pezhvak_accept` only after a local tap. The Sender sends `pezhvak_say` with `digits`, a string of two distinct ASCII digits from 1 through 9. Neither the pair nor its reverse can be the first challenge.
+3. The Receiver sends fresh microphone audio only after the accepted prompt. The Sender pauses generated audio, checks for voiced PCM sent to the SIM helper and recognizes up to 5.2 seconds of reply speech offline. Require the caller to say the reversed pair within the 18-second turn. Only then save the route and send `audio_calibration_done`. Reset the turn on activation changes. Never log the prompt or store speech.
+
+During this test both Receivers retain the playback callback and send `audio_health` every three seconds. Two consecutive missing media windows can trigger a bounded retry. Silence or missing consent alone must not qualify a path or mark it defective. The guided call has an overall two-minute limit. Peers without the extension retain the single number test.
+

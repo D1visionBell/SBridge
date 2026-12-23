@@ -1,0 +1,26 @@
+<resources>
+    <string name="guest_section">پژواک · هات‌اسپات</string>
+    <string name="guest_title">VPN برای همهٔ مهمان‌های هات‌اسپات</string>
+    <string name="guest_label">VPN هات‌اسپات</string>
+    <string name="guest_checking">در حال بررسی مودم…</string>
+    <string name="guest_missing">نسخهٔ ۰٫۶٫۱ برنامهٔ Stockland VPN Router را روی مودم نصب کنید.</string>
+    <string name="guest_update">Stockland VPN Router را به نسخهٔ ۰٫۶٫۱ به‌روز کنید.</string>
+    <string name="guest_profile">یک کانفیگ VPN روی مودم انتخاب کنید.</string>
+    <string name="guest_hotspot">هات‌اسپات وای‌فای را روشن کنید.</string>
+    <string name="guest_conflict">پیش از شروع، VPN اندروید را قطع کنید.</string>
+    <string name="guest_ready">خاموش · کانفیگ انتخاب‌شده آمادهٔ اشتراک است</string>
+    <string name="guest_starting">در حال آماده‌سازی VPN…</string>
+    <string name="guest_root">دسترسی روت را به Stockland VPN Router بدهید.</string>
+    <string name="guest_routing">مسیریابی فعال است. اینترنت را روی دستگاه مهمان تست کنید.</string>
+    <string name="guest_retry">در حال اتصال مجدد · عیب‌یابی مودم را بررسی کنید.</string>
+    <string name="guest_stopping">در حال بازگرداندن مسیر عادی هات‌اسپات…</string>
+    <string name="guest_cleanup">اشتراک قطع شده. برای بازگرداندن مسیر عادی، آن را خاموش و دوباره امتحان کنید.</string>
+    <string name="guest_unsupported">به SCR01 روت‌شده با اندروید ۱۱ نیاز دارید.</string>
+    <string name="guest_unknown">امکان تأیید مودم نیست. نسخه و امضای برنامه را بررسی کنید.</string>
+    <string name="guest_start">شروع اشتراک</string>
+    <string name="guest_stop">توقف اشتراک</string>
+    <string name="guest_consent">همهٔ دستگاه‌های متصل به هات‌اسپات، بدون جفت‌سازی از VPN انتخاب‌شده استفاده می‌کنند. برای هات‌اسپات رمز بگذارید. پس از راه‌اندازی اولیه، هات‌اسپات را یک بار خاموش و روشن کنید و آی‌پی عمومی را روی دستگاه مهمان بررسی کنید.</string>
+    <string name="guest_restore">ممکن است مهمان‌ها از مسیر عادی اینترنت استفاده کنند و آی‌پی عمومی مودم دیده شود.</string>
+    <string name="guest_manage">باز کردن Stockland VPN Router</string>
+    <string name="guest_help">مهمان فقط به وای‌فای وصل می‌شود. مودم ترافیک TCP و UDP روی IPv4 را هدایت می‌کند. تماس و پیامک به اشتراک گذاشته نمی‌شود.</string>
+</resources>

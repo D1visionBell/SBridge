@@ -21,6 +21,7 @@ internal class AudioTestLog(private val role: String, val testID: String? = null
 
     fun elapsedMs() = now() - startedAt
 
+    @Synchronized
     fun add(detail: String) {
         if (entries.size == 160) entries.removeFirst()
         val line = "+${elapsedMs()} ms  $detail"
@@ -28,15 +29,19 @@ internal class AudioTestLog(private val role: String, val testID: String? = null
         if (testID != null) Log.i("SBridgeTestCall", "$role $testID $line")
     }
 
+    @Synchronized
     @Suppress("DEPRECATION")
     fun describeDevice(context: Context) {
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
-        device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), app ${version ?: "unknown"}"
-        Log.i("SBridgeTestCall", "$role $testID $device")
+        val description = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), app ${version ?: "unknown"}"
+        device = description
+        runCatching { Log.i("SBridgeTestCall", "$role $testID $description") }
     }
 
+    @Synchronized
     fun count(metric: AudioTestMetric): Int = ++counts[metric.ordinal]
 
+    @Synchronized
     fun count(metric: AudioTestMetric, amount: Int) {
         counts[metric.ordinal] += amount
     }
@@ -61,6 +66,7 @@ internal class AudioTestLog(private val role: String, val testID: String? = null
 
     val bleUplinkQueue = BleAudioQueueDelay()
 
+    @Synchronized
     fun text(title: String = "SBridge audio test · $role") = buildString {
         appendLine(title)
         testID?.let { appendLine("Test ID: $it") }

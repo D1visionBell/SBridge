@@ -1,0 +1,50 @@
+<resources>
+    <string name="sb_health_title">Pezhvak · Connection health</string>
+    <string name="sb_health_link">Connection</string>
+    <string name="sb_health_control">Call control</string>
+    <string name="sb_health_audio">Call audio</string>
+    <string name="sb_health_alerts">Notifications</string>
+    <string name="sb_health_vpn">Shared VPN</string>
+    <string name="sb_health_connected">Connected</string>
+    <string name="sb_health_offline">Disconnected</string>
+    <string name="sb_health_recovering">Reconnecting…</string>
+    <string name="sb_health_ready">Ready</string>
+    <string name="sb_health_inactive">Off</string>
+    <string name="sb_health_unknown">Awaiting status</string>
+    <string name="sb_health_on">Enabled</string>
+    <string name="sb_health_needs">Needs attention</string>
+    <string name="sb_health_listening">Listen only</string>
+    <string name="sb_health_two_way">Two-way</string>
+    <string name="sb_health_live">In use</string>
+    <string name="sb_health_proxy">Proxy available</string>
+    <string name="sb_health_vpn_wait">Waiting for Sender VPN</string>
+    <string name="sb_health_path">Audio path unavailable</string>
+    <string name="sb_health_starting">Connecting…</string>
+    <string name="sb_health_setup">Setup required</string>
+    <string name="sb_health_internet">Via internet</string>
+    <string name="sb_health_bluetooth">Via Bluetooth</string>
+    <string-array name="sb_pezhvak_states">
+        <item>Checking both phones…</item>
+        <item>Restoring the connection and checking again…</item>
+        <item>Both phones are ready for a Pezhvak test call on Sender. Speech has not been tested yet.</item>
+        <item>Recovery confirmed. Start a Pezhvak call on Sender to check speech.</item>
+        <item>A call or another test is in progress. Try again when it ends.</item>
+        <item>No reply from the other phone. Check the connection on both phones.</item>
+        <item>This pairing is paused. Resume it in Connection.</item>
+        <item>Update both apps for the microphone test. The older test checks only the number exchange.</item>
+        <item>Enable call alerts, call control and permission to answer on Sender.</item>
+        <item>Set up two-way call audio on Sender. Check the selected setup method.</item>
+        <item>Start Shizuku on Sender and allow SBridge to use it.</item>
+        <item>Allow microphone access on the receiving phone and check again.</item>
+        <item>The control link works but the audio channel is unavailable. Check the selected audio route on Sender.</item>
+        <item>This Sender does not support SIM call audio with this setup.</item>
+        <item>Background activity is restricted on Sender. Check its battery settings.</item>
+        <item>Background activity is restricted on the receiving phone.</item>
+        <item>Notifications are off on the receiving phone.</item>
+        <item>Notifications are off on Sender.</item>
+        <item>Allow nearby devices and check Bluetooth on Sender.</item>
+        <item>Check wireless debugging and pairing on Sender.</item>
+        <item>Waiting for the other phone…</item>
+        <item>Reconnecting the call audio component…</item>
+    </string-array>
+</resources>

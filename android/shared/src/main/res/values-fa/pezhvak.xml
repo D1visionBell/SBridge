@@ -1,0 +1,50 @@
+<resources>
+    <string name="sb_health_title">پژواک · وضعیت اتصال</string>
+    <string name="sb_health_link">اتصال</string>
+    <string name="sb_health_control">کنترل تماس</string>
+    <string name="sb_health_audio">صدای تماس</string>
+    <string name="sb_health_alerts">اعلان‌ها</string>
+    <string name="sb_health_vpn">اشتراک VPN</string>
+    <string name="sb_health_connected">متصل</string>
+    <string name="sb_health_offline">قطع</string>
+    <string name="sb_health_recovering">در حال اتصال دوباره…</string>
+    <string name="sb_health_ready">آماده</string>
+    <string name="sb_health_inactive">خاموش</string>
+    <string name="sb_health_unknown">در انتظار وضعیت</string>
+    <string name="sb_health_on">فعال</string>
+    <string name="sb_health_needs">نیاز به بررسی</string>
+    <string name="sb_health_listening">فقط شنیدن</string>
+    <string name="sb_health_two_way">دوطرفه</string>
+    <string name="sb_health_live">در حال استفاده</string>
+    <string name="sb_health_proxy">پروکسی آماده است</string>
+    <string name="sb_health_vpn_wait">در انتظار VPN فرستنده</string>
+    <string name="sb_health_path">مسیر صدا آماده نیست</string>
+    <string name="sb_health_starting">در حال اتصال…</string>
+    <string name="sb_health_setup">نیاز به تنظیم</string>
+    <string name="sb_health_internet">از طریق اینترنت</string>
+    <string name="sb_health_bluetooth">از طریق بلوتوث</string>
+    <string-array name="sb_pezhvak_states">
+        <item>در حال بررسی هر دو گوشی…</item>
+        <item>در حال بازیابی ارتباط و بررسی دوباره…</item>
+        <item>هر دو گوشی برای تماس آزمایشی پژواک روی فرستنده آماده‌اند. گفتار هنوز آزمایش نشده است.</item>
+        <item>بازیابی تأیید شد. برای بررسی گفتار، تماس آزمایشی پژواک را از فرستنده شروع کنید.</item>
+        <item>تماس یا آزمایش دیگری در جریان است. بعد از پایان آن دوباره بررسی کنید.</item>
+        <item>گوشی دیگر پاسخ نداد. اتصال را روی هر دو گوشی بررسی کنید.</item>
+        <item>این ارتباط متوقف شده است. در بخش اتصال آن را از سر بگیرید.</item>
+        <item>برای آزمایش میکروفون هر دو برنامه را به‌روز کنید. آزمون قدیمی فقط تبادل اعداد را بررسی می‌کند.</item>
+        <item>اعلان و کنترل تماس و مجوز پاسخ‌گویی را روی فرستنده فعال کنید.</item>
+        <item>روی فرستنده روش راه‌اندازی صدای دوطرفه را بررسی و فعال کنید.</item>
+        <item>شیزوکو را روی فرستنده اجرا کنید و به ایزی‌کال دسترسی بدهید.</item>
+        <item>دسترسی میکروفون را روی گیرنده فعال کنید و دوباره بررسی کنید.</item>
+        <item>کنترل وصل است ولی کانال صدا آماده نیست. مسیر انتخابی صدا روی فرستنده را بررسی کنید.</item>
+        <item>این فرستنده با تنظیمات فعلی از انتقال صدای سیم‌کارت پشتیبانی نمی‌کند.</item>
+        <item>فعالیت پس‌زمینهٔ فرستنده محدود است. تنظیمات باتری آن را بررسی کنید.</item>
+        <item>فعالیت پس‌زمینه روی گیرنده محدود است.</item>
+        <item>اعلان‌های گوشی گیرنده خاموش است.</item>
+        <item>اعلان‌های گوشی فرستنده خاموش است.</item>
+        <item>دسترسی دستگاه‌های اطراف و بلوتوث را روی فرستنده بررسی کنید.</item>
+        <item>اشکال‌زدایی بی‌سیم و جفت‌سازی را روی فرستنده بررسی کنید.</item>
+        <item>در انتظار اتصال گوشی دیگر…</item>
+        <item>در حال اتصال دوبارهٔ موتور صدا…</item>
+    </string-array>
+</resources>

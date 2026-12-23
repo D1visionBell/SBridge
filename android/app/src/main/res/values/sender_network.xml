@@ -2,9 +2,9 @@
 <resources>
     <string name="s_sender_network_group">Phone and network</string>
     <string name="s_sender_network_allow">Internet</string>
-    <string name="s_sender_network_help">The paired phone can control mobile data, hotspot, and the Wi-Fi network. Set up network controls to grant Android access.</string>
+    <string name="s_sender_network_help">Allow the paired phone to control mobile data, Wi-Fi and hotspot. Requires network setup.</string>
     <string name="s_sender_network_setup">Set up network controls</string>
-    <string name="s_sender_network_setup_detail">Use Shizuku, USB or Wireless debugging where available to grant access to Android’s network settings. Call audio can stay on this phone.</string>
+    <string name="s_sender_network_setup_detail">Use Shizuku, USB or Wireless debugging to grant network access.</string>
     <string name="s_sender_network_starting">Starting the Sender component…</string>
     <string name="s_default_sms_sim">Default SMS SIM</string>
     <string name="s_default_call_sim_system">For calls, choose the default SIM in Android Settings.</string>
@@ -15,4 +15,9 @@
     <string name="s_bt_tether_visible">Make this phone visible</string>
     <string name="s_bt_tether_settings_failed">Could not open tethering settings. Open Android Settings › Connections › Mobile Hotspot and Tethering and turn on Bluetooth tethering.</string>
     <string name="s_bt_tether_visible_failed">This phone could not be made visible. Allow the Bluetooth permission for SBridge, or open Android Settings › Connections › Bluetooth and keep that screen open while pairing from the iPhone.</string>
+    <string name="vpn_title">Share VPN with a paired phone</string>
+    <string name="vpn_help">Choose one paired phone on a trusted hotspot.</string>
+    <string name="vpn_required">Pair a phone or resume its connection first.</string>
+    <string name="vpn_choose">Choose a receiving phone</string>
+    <string name="vpn_granted">Allowed for %1$s until disabled. Allow SBridge and local traffic in the VPN, then connect on the receiver.</string>
 </resources>

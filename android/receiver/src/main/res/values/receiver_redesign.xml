@@ -8,7 +8,7 @@
     <string name="r_history_blocked">Blocked</string>
     <string name="r_calling_settings">Calling</string>
     <string name="r_calls_and_alerts">Calls and alerts</string>
-    <string name="r_calls_and_alerts_detail">Notifications, lock screen and microphone</string>
+    <string name="r_calls_and_alerts_detail">Alerts, lock screen and microphone</string>
     <string name="r_app_settings">App</string>
     <string name="r_incomplete_number">Enter a complete phone number.</string>
     <string name="r_sms_via_sender">SMS via Sender</string>

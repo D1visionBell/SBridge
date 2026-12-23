@@ -7,6 +7,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SenderGuideTest {
+    @Test fun sendingAndInboxPermissionsAreIndependent() {
+        val both = setOf(Feature.SMS, Feature.SEND_SMS)
+        assertEquals(setOf(Feature.SEND_SMS), SharingPermissions.granted(both, false) { it == permission.SEND_SMS })
+        assertEquals(setOf(Feature.SMS), SharingPermissions.granted(both, false) { it == permission.READ_SMS })
+        assertEquals(setOf(permission.SEND_SMS), SharingPermissions.missing(setOf(Feature.SEND_SMS),
+            false, false, 35) { it == permission.READ_SMS }.toSet())
+    }
+
     @Test fun startsWithQrOrSharingDependingOnPairing() {
         assertEquals(Step.LINK, Step.resume(null, paired = false))
         assertEquals(Step.SHARING, Step.resume(null, paired = true))

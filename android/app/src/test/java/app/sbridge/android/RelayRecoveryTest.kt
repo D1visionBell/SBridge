@@ -20,7 +20,16 @@ class RelayRecoveryTest {
         assertTrue(reply.reserve(3, 3, true))
     }
 
-    @Test fun reconnectingRequiresAnUnpausedPairedReceiverAndBluetooth() {
+    @Test fun savedModernPeersCanWaitForInternetWithBluetoothOff() {
+        val legacy = ReceiverCredential("old", ByteArray(32), true)
+        val modern = ReceiverCredential("new", ByteArray(32), false)
+        assertTrue(needsBluetoothForLink(false, emptyList()))
+        assertTrue(needsBluetoothForLink(false, listOf(legacy)))
+        assertTrue(needsBluetoothForLink(true, listOf(modern)))
+        assertFalse(needsBluetoothForLink(false, listOf(legacy, modern)))
+    }
+
+    @Test fun reconnectingRequiresAnUnpausedPairedReceiverAndAvailableTransport() {
         val receiver = ReceiverDevice("receiver", "iPhone", connected = false, paused = false)
         val waiting = RelayState(running = true, receivers = listOf(receiver))
         assertTrue(waiting.reconnectingReceiver)

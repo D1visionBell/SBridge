@@ -1,7 +1,7 @@
 <resources>
     <string name="s_ui_welcome_title">یک سیم‌کارت.\nدو گوشی.</string>
-    <string name="s_ui_welcome_detail">تماس‌ها و پیامک‌های این گوشی اندرویدی را روی گوشی دوم دریافت کنید.</string>
-    <string name="s_ui_start_guide">شروع راهنمای راه‌اندازی</string>
+    <string name="s_ui_welcome_detail">تماس‌ها و پیامک‌های این سیم‌کارت را روی گوشی دوم بگیرید.</string>
+    <string name="s_ui_start_guide">شروع راه‌اندازی</string>
     <string name="s_ui_skip_setup">رد کردن راه‌اندازی</string>
     <string name="s_ui_connection_intro">با SBridge روی گوشی دوم اسکن کنید.</string>
     <string name="s_ui_guide_progress">مرحلهٔ %1$d از %2$d</string>

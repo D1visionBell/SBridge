@@ -309,6 +309,7 @@ internal class LanControl(
             persistentCall = flag("persistent_call"),
             diagnosticRole = (message.opt("diagnostics") as? String)
                 ?.takeIf { it == "android_receiver" || it == "iphone_receiver" },
+            supportsLanHotspot = flag(LocalHotspotProtocol.CAPABILITY),
             transport = LinkTransport.LAN)
         link.callControls = flag("call_controls")
         link.callProgress = flag("call_progress")

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_link_check_testing">Testing: %1$s</string>
-    <string name="sb_link_check_attempt">Attempt %1$d · %2$s: %3$s (%4$d ms)</string>
+    <string name="sb_link_check_testing">Checking %1$s…</string>
+    <string name="sb_link_check_retrying">Retrying · %1$s</string>
+    <string name="sb_link_check_no_reply">No reply from the other phone</string>
     <string name="sb_link_check_ready">Phone settings</string>
     <string name="sb_link_check_discovery">Bluetooth discovery</string>
     <string name="sb_link_check_gatt">Bluetooth connection</string>
@@ -21,11 +22,11 @@
     <string name="sb_link_check_link_lost">The Bluetooth link dropped</string>
     <string name="sb_link_check_timeout">Timed out</string>
     <string name="sb_link_check_send_failed">The test message could not be sent</string>
-    <string name="sb_link_check_rtt">Test message round trip · %1$d ms</string>
-    <string name="sb_link_check_resent">Reply after retry · %1$d ms from first send</string>
+    <string name="sb_link_check_rtt">Test passed · %1$d ms round trip</string>
+    <string name="sb_link_check_resent">Retry succeeded · %1$d ms since first send</string>
     <string name="sb_link_check_allow">Check Bluetooth permissions in Android settings. On older phones check Location access too.</string>
     <string name="sb_link_check_pair">Check that both apps show the intended paired phone.</string>
     <string name="sb_link_check_restricted">Android restricts background activity. Keep both apps open and retry.</string>
-    <string name="sb_link_check_reply">Open the app on the other phone and repeat the message test.</string>
+    <string name="sb_link_check_reply">Open SBridge on the other phone and retry.</string>
     <string name="sb_link_check_near">Bring the phones closer and retry with both apps open.</string>
 </resources>

@@ -144,12 +144,13 @@ internal class SenderSmsInbox(private val context: Context) {
     }
 
     // The limit counts both received and sent messages. The pair (date, row) breaks timestamp ties.
-    data class Window(val floor: SmsCursor, val ceiling: SmsCursor, val unread: List<Long>?)
+    data class Window(val floor: SmsCursor, val ceiling: SmsCursor, val unread: List<Long>?, val rows: Set<Long>)
 
     fun window(since: SmsCursor? = null): Window {
         var floor = SmsCursor.START
         var ceiling = SmsCursor.START
         val unread = mutableListOf<Long>()
+        val rows = HashSet<Long>()
         val columns = arrayOf(Sms.DATE, Sms._ID, Sms.TYPE, Sms.READ)
         var deferred = false
         query(null, null, ascending = false, columns = columns) { cursor ->
@@ -166,12 +167,13 @@ internal class SenderSmsInbox(private val context: Context) {
             var count = 0
             while (count < HISTORY && cursor.moveToNext()) {
                 floor = SmsCursor(cursor.getLong(0), cursor.getLong(1))
+                rows.add(floor.row)
                 if (count == 0) ceiling = floor
                 if (cursor.getInt(2) == Sms.MESSAGE_TYPE_INBOX && cursor.getInt(3) == 0) unread.add(floor.row)
                 count++
             }
         }
-        return Window(floor, ceiling, if (deferred) null else unread)
+        return Window(floor, ceiling, if (deferred) null else unread, rows)
     }
 
     fun page(since: SmsCursor?, end: JSONObject, floor: SmsCursor?): List<JSONObject> {
@@ -254,7 +256,7 @@ internal class SenderSmsInbox(private val context: Context) {
 
     private fun query(selection: String?, args: Array<String>?, ascending: Boolean,
                       columns: Array<String> = arrayOf(Sms.ADDRESS, Sms.BODY, Sms.DATE, Sms.DATE_SENT, Sms.TYPE, Sms._ID, Sms.READ,
-                          Sms.SUBSCRIPTION_ID),
+                          Sms.SUBSCRIPTION_ID, Sms.STATUS),
                       read: (Cursor) -> Unit) {
         val order = if (ascending) "ASC" else "DESC"
         context.contentResolver.query(Sms.CONTENT_URI,
@@ -281,6 +283,10 @@ internal class SenderSmsInbox(private val context: Context) {
         val sim = if (isNull(7)) null else SimRoutes.subscriptionID(getInt(7))
         val packet = PhoneData.message(getString(0).orEmpty(), getString(1).orEmpty(), date,
             if (incoming) "in" else "out", originalTime, sim)
+        if (!incoming && !isNull(8)) when (getInt(8)) {
+            Sms.STATUS_COMPLETE -> packet.put("delivered", true)
+            Sms.STATUS_FAILED -> packet.put("delivered", false)
+        }
         val legacy = identify(packet, sim, date)
         return packet to legacy
     }

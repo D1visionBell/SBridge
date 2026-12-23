@@ -11,6 +11,52 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 class CallEchoFilterTest {
+    @Test fun hanoferCancelsDelayedEarpieceReturnWhilePreservingReceiverSpeech() {
+        val filter = CallEchoFilter(modemMix = true)
+        val downlink = reference()
+        val half = AudioBridge.FRAME_SAMPLES / 2
+        for (i in downlink.indices step half) filter.remember(8, pcm(downlink.copyOfRange(i, i + half)))
+        val start = downlink.size - AudioBridge.FRAME_SAMPLES - 11_073
+        val voice = ShortArray(AudioBridge.FRAME_SAMPLES) { (1200 * sin(2 * PI * 241 * it / 48_000)).toInt().toShort() }
+        val mix = pcm(ShortArray(voice.size) { (voice[it] + downlink[start + it] / 2).toShort() })
+        val previous = mix.copyOf()
+        assertFalse(filter.suppress(9, mix))
+        assertArrayEquals(previous, mix)
+        assertTrue(filter.suppress(8, mix))
+        val result = ByteBuffer.wrap(mix).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        val error = voice.indices.sumOf { (result[it] - voice[it]).toDouble().let { e -> e * e } }
+        val originalEcho = voice.indices.sumOf { downlink[start + it].toDouble() * downlink[start + it] / 4 }
+        assertTrue(error < originalEcho / 8)
+    }
+
+    @Test fun hanoferRemovesDigitalCopiesAtFrameEdgesToo() {
+        val filter = CallEchoFilter(modemMix = true)
+        val injected = reference()
+        feed(filter, injected)
+        val frame = pcm(injected.takeLast(AudioBridge.FRAME_SAMPLES).toShortArray())
+        val matched = filter.suppress(0, frame)
+        assertTrue(matched)
+        HanoferDownlink().process(frame, matched)
+        assertArrayEquals(ByteArray(frame.size), frame)
+    }
+
+    @Test fun hanoferRaisesWeakSpeechWithoutBoostingNoiseEchoOrClippingPeaks() {
+        val gain = HanoferDownlink()
+        val speech = ShortArray(AudioBridge.FRAME_SAMPLES) { if (it % 2 == 0) 1000 else -1000 }
+        repeat(6) { gain.process(pcm(speech), false) }
+        val raised = pcm(speech)
+        gain.process(raised, false)
+        assertArrayEquals(pcm(ShortArray(speech.size) { (speech[it] * 2).toShort() }), raised)
+        for ((signal, echo) in listOf(
+            shortArrayOf(Short.MIN_VALUE, Short.MAX_VALUE) to false,
+            shortArrayOf(40, -40) to false, speech to true
+        )) {
+            val frame = pcm(signal)
+            gain.process(frame, echo)
+            assertArrayEquals(pcm(signal), frame)
+        }
+    }
+
     @Test fun removesDelayedMicrophoneAudioWhileKeepingIndependentFarEndSpeech() {
         val filter = CallEchoFilter()
         val injected = reference()
@@ -44,6 +90,13 @@ class CallEchoFilterTest {
         val oldEchoOriginal = oldEcho.copyOf()
         assertFalse(filter.suppress(1, oldEcho))
         assertArrayEquals(oldEchoOriginal, oldEcho)
+    }
+
+    @Test fun silentCaptureIsRejectedWithoutAnyReferenceHistory() {
+        val filter = CallEchoFilter()
+        val silence = ByteArray(Opus.FRAME_BYTES)
+        assertFalse(filter.suppress(0, silence))
+        assertArrayEquals(ByteArray(Opus.FRAME_BYTES), silence)
     }
 
     private fun reference(): ShortArray {

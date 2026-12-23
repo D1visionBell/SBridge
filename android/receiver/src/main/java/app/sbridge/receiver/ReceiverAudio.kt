@@ -51,6 +51,44 @@ internal class MicrophoneInterruption {
 
 internal class AudioDeviceLost(message: String) : IllegalStateException(message)
 
+/**
+ * Counts real decoded frames separately from bounded synthetic PCM continuation frames.
+ * Android's platform decoder exposes no packet-loss concealment here, so missing frames
+ * are filled by SpeechConcealment.gap() and both concealed/repaired count those synthetic
+ * gap frames (at most two consecutive frames per gap until real decoded audio resets them).
+ */
+internal class PlaybackCounters(private val maxConsecutiveConceal: Int = AdaptiveSpeechPlayback.MAX_GAP) {
+    var decoded = 0
+        private set
+    var concealed = 0
+        private set
+    var empty = 0
+        private set
+    var repaired = 0
+        private set
+    private var consecutiveConceal = 0
+
+    fun decodedFrame() {
+        decoded++
+        consecutiveConceal = 0
+    }
+
+    fun failedDecode() {
+        empty++
+    }
+
+    fun concealedFrame() {
+        if (consecutiveConceal < maxConsecutiveConceal) {
+            concealed++
+            repaired++
+        }
+        consecutiveConceal++
+    }
+
+    fun summary(samples: Long) =
+        "Live AudioTrack: decoded=$decoded concealed=$concealed empty=$empty repaired=$repaired samples=$samples"
+}
+
 // A healthy interval gives a later, unrelated route change its own repair budget.
 internal class DeviceRepairs(private val limit: Int = 2) {
     private var failures = 0
@@ -108,7 +146,7 @@ internal class ReceiverAudio(
     }
 
     fun startMicrophone(payloadLimit: Int, sendRaw: ((ByteArray, Long, MicrophoneMute.State) -> Boolean)?,
-                        send: (ByteArray, Long, MicrophoneMute.State) -> Unit, onRecording: () -> Unit,
+                        send: (ByteArray, Long, MicrophoneMute.State) -> Boolean, onRecording: () -> Unit,
                         onInterrupted: () -> Unit, onError: (Throwable) -> Unit) {
         thread(name = "sbridge-microphone") {
             runCatching {
@@ -139,7 +177,7 @@ internal class ReceiverAudio(
     private fun play() {
         routing.get()
         if (!running) return
-        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
         val format = AudioFormat.Builder().setSampleRate(Opus.SAMPLE_RATE)
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
         val minimum = AudioTrack.getMinBufferSize(Opus.SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -188,16 +226,22 @@ internal class ReceiverAudio(
         var previousHead = 0L
         val reprime = DeviceRepairs(limit = 1)
         val nativeReserve = maxOf(Opus.FRAME_SAMPLES, startThreshold - 1)
-        var decoded = 0
-        var empty = 0
-        var patched = 0
+        val counters = PlaybackCounters()
+        val repaired = ByteArray(Opus.FRAME_BYTES)
         var previousRaw = false
         var nextCalibrationReport = 0L
         var speechEnd: Long? = null
+        var nextReport = headAdvancedAt + 3000
+        var peakRms = 0.0
         try {
             while (running) {
                 val head = sink.playbackHeadPosition.toLong() and 0xFFFF_FFFFL
                 val now = SystemClock.elapsedRealtime()
+                if (BuildConfig.HANOFER_TEST && now >= nextReport) {
+                    Log.i("SBridgeReceiver", "Playback: device=${sink.routedDevice?.type} decoded=${counters.decoded} empty=${counters.empty} head=$head peakRms=${peakRms.toInt()} underruns=${sink.underrunCount}")
+                    nextReport = now + 3000
+                    peakRms = 0.0
+                }
                 if (speechEnd?.let { head >= it } == true) {
                     speechEnd = null
                     nextCalibrationReport = now + 1_000
@@ -235,15 +279,21 @@ internal class ReceiverAudio(
                         previousRaw = tick.raw
                         val real = if (tick.raw) tick.bytes else decoder.decode(tick.bytes, outputWaitUs = 6_000)
                         if (real == null || real.isEmpty()) {
-                            empty++
-                            concealment.gap()?.also { patched++ }
+                            counters.failedDecode()
+                            concealment.gap()?.also { counters.concealedFrame() }
                         } else {
-                            decoded++
+                            counters.decodedFrame()
                             decodedAudio = true
                             concealment.audio(real)
                         }
                     }
-                    SpeechTick.Missing -> concealment.gap()?.also { patched++ }
+                    SpeechTick.Missing -> {
+                        val recovered = !previousRaw && (
+                            buffer.fecPacket()?.let { decoder.decodeInto(it, repaired, fec = true) } == true ||
+                                decoder.concealInto(repaired))
+                        val replacement = if (recovered) concealment.audio(repaired) else concealment.gap()
+                        replacement?.also { counters.concealedFrame() }
+                    }
                     SpeechTick.Waiting -> {
                         Thread.sleep(3)
                         continue
@@ -269,23 +319,24 @@ internal class ReceiverAudio(
                     offset += count
                 }
                 writtenSamples += offset / 2
+                if (BuildConfig.HANOFER_TEST && decodedAudio) peakRms = maxOf(peakRms, PcmLevel.read(pcm).rms.toDouble())
                 if (onCalibrationSpeech != null && decodedAudio && offset == pcm.size &&
                     speechEnd == null && now >= nextCalibrationReport && PcmLevel.read(pcm).rms >= 240) {
                     speechEnd = writtenSamples
                 }
             }
         } finally {
-            onTestDetail?.invoke("Live AudioTrack: decoded=$decoded empty=$empty repaired=$patched samples=$writtenSamples")
+            onTestDetail?.invoke(counters.summary(writtenSamples))
         }
     }
 
     private fun record(payloadLimit: Int, sendRaw: ((ByteArray, Long, MicrophoneMute.State) -> Boolean)?,
-                       send: (ByteArray, Long, MicrophoneMute.State) -> Unit, onRecording: () -> Unit,
+                       send: (ByteArray, Long, MicrophoneMute.State) -> Boolean, onRecording: () -> Unit,
                        onInterrupted: () -> Unit) {
         routing.get()
         if (!running) return
         var capture = microphoneMute.state
-        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
         val buffer = ByteArray(if (sendRaw == null) Opus.FRAME_BYTES else LanPcm.FRAME_BYTES)
         val halves = LanPcm.Pair()
         val minimum = AudioRecord.getMinBufferSize(Opus.SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -293,6 +344,7 @@ internal class ReceiverAudio(
             AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, buffer.size * 3))
         var recordedFrames = 0
         var encodedPackets = 0
+        var rejectedPackets = 0
         val interruption = MicrophoneInterruption()
         var encoder: Opus.CallEncoder? = null
         fun newEncoder(): Opus.CallEncoder =
@@ -397,13 +449,13 @@ internal class ReceiverAudio(
                     val codec = encoder ?: newEncoder().also { encoder = it }
                     val packets = codec.encode(frame)
                     encodedPackets += packets.size
-                    packets.forEach { send(it, capturedAt, capture) }
+                    packets.forEach { if (!send(it, capturedAt, capture)) rejectedPackets++ }
                 }
             } finally {
                 discardCapturedAudio()
             }
         } finally {
-            onTestDetail?.invoke("AudioRecord totals: recordedFrames=$recordedFrames encodedPackets=$encodedPackets")
+            onTestDetail?.invoke("AudioRecord totals: recordedFrames=$recordedFrames encodedPackets=$encodedPackets rejectedPackets=$rejectedPackets")
             synchronized(devices) {
                 recordingDevice = null
                 source.release()

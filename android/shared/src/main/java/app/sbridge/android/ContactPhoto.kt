@@ -7,6 +7,10 @@ import android.util.Base64
 import java.io.ByteArrayOutputStream
 
 object ContactPhoto {
+    // Both receivers accept at most 2,048 Base64 characters per directory photo.
+    fun syncThumbnail(source: Bitmap): ByteArray? =
+        jpeg(source, 64, 1536) ?: jpeg(source, 48, 1536) ?: jpeg(source, 32, 1536)
+
     fun decode(value: String?): Bitmap? {
         if (value == null || value.length !in 4..16384) return null
         return runCatching {

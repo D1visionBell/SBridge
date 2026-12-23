@@ -161,12 +161,25 @@ enum WidgetConnection {
 
     static var current: Snapshot? {
         guard let snapshotFile, let data = try? Data(contentsOf: snapshotFile) else { return nil }
+        excludeFromBackup(snapshotFile)
         return try? Snapshot.decode(data)
     }
 
     static var history: History? {
         guard let historyFile, let data = try? Data(contentsOf: historyFile) else { return nil }
+        excludeFromBackup(historyFile)
         return try? JSONDecoder().decode(History.self, from: data)
+    }
+
+    private static func excludeFromBackup(_ url: URL) {
+        var target = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+            try target.setResourceValues(values)
+        } catch {
+            NSLog("Could not exclude %@ from backup: %@", url.lastPathComponent, String(describing: error))
+        }
     }
 
     static func phoneValue(_ tool: PhoneToolDestination) -> Bool? {
@@ -204,6 +217,7 @@ enum WidgetConnection {
             if let newHistory {
                 guard historyNeedsReload || history != newHistory else { return }
                 try JSONEncoder().encode(newHistory).write(to: historyFile, options: [.atomic, .completeFileProtection])
+                excludeFromBackup(historyFile)
             } else {
                 guard FileManager.default.fileExists(atPath: historyFile.path) else { return }
                 try FileManager.default.removeItem(at: historyFile)
@@ -234,6 +248,7 @@ enum WidgetConnection {
             let previousStatus = previous?.status
             let data = try JSONEncoder().encode(snapshot)
             try data.write(to: snapshotFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            excludeFromBackup(snapshotFile)
             if snapshot.needsWidgetReload(since: previous) {
                 WidgetCenter.shared.reloadTimelines(ofKind: kind)
             }

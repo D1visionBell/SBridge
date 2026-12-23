@@ -24,9 +24,10 @@ android {
         applicationId = "app.sbridge.android.receiver"
         minSdk = 29
         targetSdk = 36
-        versionCode = 63
-        versionName = "0.1.62"
+        versionCode = 65
+        versionName = "0.1.64"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "HANOFER_TEST", (providers.gradleProperty("hanoferTest").orNull == "true").toString())
     }
 
 

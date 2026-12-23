@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="s_hanofer_test">Hanofer 5300 4G · Experimental root support. Other sounds and the phone microphone may reach the caller. Stop media and silence notifications before calls. Allow SBridge in Magisk.</string>
+    <string name="s_shizuku_without_wifi">If Shizuku stops when Wi-Fi disconnects, allow it to run in the background and keep USB debugging enabled. Only authorize trusted computers. You can also set up call audio over USB in SBridge and unplug the cable when ready. Repeat setup after restarting the phone.</string>
     <string name="s_shizuku_timeout">The Shizuku helper did not start in time. Allow Shizuku to run in the background, restart Shizuku and try again.</string>
     <string name="s_shizuku_request_failed">Couldn’t complete the Shizuku request. Open Shizuku, check SBridge under Authorized applications and try again.</string>
     <string name="s_shizuku_limited">Shizuku has limited call audio access</string>
     <string name="s_shizuku_open">Open Shizuku</string>
-    <string name="s_shizuku_check">Check that Shizuku 13 or later is running</string>
+    <string name="s_shizuku_check">Shizuku is not connected. Start Shizuku 13 or later.</string>
     <string name="s_shizuku_allow">Shizuku is running. Tap to request access.</string>
     <string name="s_shizuku_ready">Shizuku is running and access is granted</string>
     <string name="s_shizuku_no_prompt">No Shizuku permission prompt?</string>
@@ -12,7 +14,6 @@
     <string name="s_shizuku_xiaomi_debug">If debugging access is limited, check “USB debugging (Security settings)” in Developer options. This separate switch gives trusted debugging devices extra control. Only enable it if you trust them. Restart Shizuku and try again.</string>
     <string name="s_audio_shizuku">Set up with Shizuku</string>
     <string name="s_audio_shizuku_restart">Restart with Shizuku</string>
-    <string name="s_audio_shizuku_detail">Version 13+ · root or debugging</string>
     <string name="s_audio_shizuku_start">Install and start Shizuku on this phone, then try again.</string>
     <string name="s_audio_shizuku_unsupported">Call audio requires Shizuku 13 or later running in root or Android debugging mode.</string>
     <string name="s_audio_shizuku_denied">Allow SBridge under Authorized applications in Shizuku, then try again.</string>

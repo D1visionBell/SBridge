@@ -11,10 +11,15 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -44,7 +49,15 @@
         </service>
         <activity android:name=".ReceiverOtpFillActivity" android:exported="false"
             android:theme="@android:style/Theme.NoDisplay" />
+        <service android:name=".ReceiverVpn" android:exported="true" android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse">
+            <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
+            <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started VPN tunnel to a paired phone over local Wi-Fi" />
+        </service>
         <activity android:name=".PhoneToolsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ReceiverRecordingsActivity" android:exported="false" />
         <activity android:name=".PairingScannerActivity" android:exported="false" />
         <activity android:name=".IncomingCallActivity" android:exported="false"
             android:showWhenLocked="true" android:turnScreenOn="true"
@@ -68,6 +81,7 @@
             android:foregroundServiceType="connectedDevice|microphone|location"
             tools:ignore="ForegroundServicePermission" />
         <receiver android:name=".SmsNotificationAction" android:exported="false" />
+        <receiver android:name=".CallReminder" android:exported="false" />
         <receiver android:name=".DeclineCallNotification" android:exported="false" />
         <receiver android:name=".ReceiverBoot" android:exported="false">
             <intent-filter>

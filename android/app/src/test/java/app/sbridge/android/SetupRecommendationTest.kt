@@ -1,15 +1,26 @@
 package app.sbridge.android
 
 import app.sbridge.android.CallAudio.Setup.Method
+import app.sbridge.android.AudioSetupDiagnostics.ShizukuIssue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SetupRecommendationTest {
-    @Test fun xiaomiDistinguishesServiceAvailabilityFromPermission() {
-        assertEquals(R.string.s_shizuku_check, shizukuSetupDetail(true, false, false))
-        assertEquals(R.string.s_shizuku_allow, shizukuSetupDetail(true, true, false))
-        assertEquals(R.string.s_shizuku_ready, shizukuSetupDetail(true, true, true))
-        assertEquals(R.string.s_audio_shizuku_detail, shizukuSetupDetail(false, true, false))
+    @Test fun distinguishesServiceAvailabilityFromPermissionOnEveryPhone() {
+        assertEquals(R.string.s_shizuku_check, shizukuSetupDetail(ShizukuIssue.INACTIVE))
+        assertEquals(R.string.s_audio_shizuku_unsupported, shizukuSetupDetail(ShizukuIssue.UNSUPPORTED))
+        assertEquals(R.string.s_shizuku_allow, shizukuSetupDetail(ShizukuIssue.DENIED))
+        assertEquals(R.string.s_shizuku_ready, shizukuSetupDetail(null))
+    }
+
+    @Test fun lostHelperRetriesAreBoundedAndNeverRetryPermissionFailures() {
+        val recovery = ShizukuRecovery()
+        assertEquals(null, recovery.nextDelay(0, ShizukuIssue.DENIED))
+        assertEquals(null, recovery.nextDelay(0, ShizukuIssue.INACTIVE))
+        assertEquals(2_000L, recovery.nextDelay(0, null))
+        assertEquals(8_000L, recovery.nextDelay(2500, ShizukuIssue.BIND_TIMEOUT))
+        assertEquals(null, recovery.nextDelay(12_000, ShizukuIssue.COMPONENT_NOT_READY))
+        assertEquals(2_000L, recovery.nextDelay(60_000, null))
     }
 
     @Test fun guideStartsAtTheFirstMissingRequirement() {

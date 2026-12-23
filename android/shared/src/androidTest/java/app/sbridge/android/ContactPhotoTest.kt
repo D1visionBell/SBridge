@@ -8,6 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ContactPhotoTest {
+    @Test fun detailedThumbnailFitsTheDirectoryPacket() {
+        val noise = kotlin.random.Random(42)
+        val pixels = IntArray(64 * 64) { noise.nextInt() or android.graphics.Color.BLACK }
+        val source = Bitmap.createBitmap(pixels, 64, 64, Bitmap.Config.ARGB_8888)
+        val encoded = Base64.encodeToString(checkNotNull(ContactPhoto.syncThumbnail(source)), Base64.NO_WRAP)
+        assertTrue(encoded.length <= 2048)
+        val decoded = checkNotNull(ContactPhoto.decode(encoded))
+        assertTrue(decoded.width in 32..64)
+        assertEquals(decoded.width, decoded.height)
+    }
+
     @Test fun boundedRoundTrip() {
         val bitmap = Bitmap.createBitmap(480, 320, Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(android.graphics.Color.BLUE)

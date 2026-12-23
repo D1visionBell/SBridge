@@ -27,6 +27,12 @@ internal class GuidedNumber(private val bank: ByteArray, private val start: Long
     private val intro = if (call.introduced) SHORT else INTRO
     private val frames = intro + DIGIT * 2
     private var speechMatched = false
+    @Volatile var microphone: PezhvakMic? = null
+        private set
+    fun requestMicrophone(now: Long): PezhvakMic? {
+        if (!answered || !speechMatched || keypadMatched != true || !playback || microphone != null) return null
+        return PezhvakMic.create(code, now).also { microphone = it }
+    }
     private var keypadMatched: Boolean? = null
     val checkingSpeech get() = keypadMatched != null && !answered && !speechMatched
     private var captured = 0
@@ -44,6 +50,7 @@ internal class GuidedNumber(private val bank: ByteArray, private val start: Long
     }
 
     fun discard() {
+        microphone?.discard()
         reply?.fill(0)
         reply = null
     }
@@ -89,6 +96,12 @@ internal class GuidedNumber(private val bank: ByteArray, private val start: Long
             }
             val clip = feedback()
             if (clip == null) {
+                if (microphone != null) {
+                    // The live microphone owns injection. Resume only for final feedback.
+                    sleep(AudioBridge.FRAME_MS.toLong())
+                    due = now()
+                    continue
+                }
                 if (time - start >= TIMEOUT_MS) return
                 send(outgoing(time))
             } else {

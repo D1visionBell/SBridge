@@ -15,8 +15,8 @@
     <string name="s_relay_resume_channel">Relay interruptions</string>
     <string name="s_pause_device">Pause</string>
     <string name="s_resume_device">Resume</string>
-    <string name="s_pause_device_detail">Pause keeps this device paired but stops relaying to it and reconnecting until you resume.</string>
-    <string name="s_resume_device_detail">Paused. Calls and messages aren’t relayed to this device until you resume it.</string>
+    <string name="s_pause_device_detail">Pausing stops transfers and reconnection but keeps the pairing.</string>
+    <string name="s_resume_device_detail">Resume to receive calls and texts again.</string>
     <string name="s_permission_tap_to_allow">Needs permission – tap to allow</string>
     <string name="s_audio_recommended">Recommended</string>
     <string name="s_expanded">Expanded</string>

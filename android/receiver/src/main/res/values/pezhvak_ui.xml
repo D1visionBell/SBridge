@@ -1,0 +1,16 @@
+<resources>
+    <string name="sb_health_mic">Microphone</string>
+    <string name="sb_health_blocked">Traffic blocked</string>
+    <string name="sb_health_retry">Retry VPN</string>
+    <string name="sb_health_repair">Restoring VPN…</string>
+    <string name="sb_health_blocked_detail">Traffic blocked until VPN reconnects or you stop sharing.</string>
+    <string name="r_pezhvak">Check and fix</string>
+    <string name="r_pezhvak_accept">Start microphone test</string>
+    <string name="r_pezhvak_explain">The number test passed. Start to send your live voice. Ask the caller to repeat the next two digits in reverse order.</string>
+    <string name="r_pezhvak_say">Say %1$s then %2$s in Persian. Ask the caller to repeat them in reverse order.</string>
+    <string name="r_pezhvak_unmute">Unmute the microphone to continue.</string>
+    <string name="r_pezhvak_pass">Live speech passed. You can hang up.</string>
+    <string name="r_pezhvak_ready">Waiting for the speech prompt…</string>
+    <string name="r_pezhvak_legacy">The number test passed. Microphone not verified.</string>
+    <string name="r_pezhvak_permission">Allow microphone</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="guest_section">Pezhvak · Hotspot</string>
+    <string name="guest_title">VPN for all hotspot guests</string>
+    <string name="guest_label">Hotspot VPN</string>
+    <string name="guest_checking">Checking the router…</string>
+    <string name="guest_missing">Install Stockland VPN Router 0.6.1 on this modem.</string>
+    <string name="guest_update">Update Stockland VPN Router to 0.6.1.</string>
+    <string name="guest_profile">Choose a VPN profile on this modem.</string>
+    <string name="guest_hotspot">Turn on the Wi-Fi hotspot.</string>
+    <string name="guest_conflict">Disconnect the Android VPN before using the router.</string>
+    <string name="guest_ready">Off · Ready to share the selected profile</string>
+    <string name="guest_starting">Preparing the VPN…</string>
+    <string name="guest_root">Allow root access for Stockland VPN Router.</string>
+    <string name="guest_routing">Routing enabled · Test internet on a guest device.</string>
+    <string name="guest_retry">Reconnecting · Check router diagnostics.</string>
+    <string name="guest_stopping">Restoring normal hotspot access…</string>
+    <string name="guest_cleanup">Sharing interrupted. Turn it off to restore routing, then retry.</string>
+    <string name="guest_unsupported">Requires a rooted SCR01 with Android 11.</string>
+    <string name="guest_unknown">Cannot verify the router. Check its version and signature.</string>
+    <string name="guest_start">Start sharing</string>
+    <string name="guest_stop">Stop sharing</string>
+    <string name="guest_consent">All devices on this hotspot can use the selected VPN without pairing. Use a password-protected hotspot. After first setup, turn the hotspot off and on once, then verify the public IP on a guest device.</string>
+    <string name="guest_restore">Guests may use the regular internet connection and reveal the modem’s public IP.</string>
+    <string name="guest_manage">Open Stockland VPN Router</string>
+    <string name="guest_help">Guests only need Wi-Fi. The modem routes IPv4 TCP and UDP. Calls and messages stay private.</string>
+</resources>

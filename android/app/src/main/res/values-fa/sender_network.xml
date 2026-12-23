@@ -2,9 +2,9 @@
 <resources>
     <string name="s_sender_network_group">تلفن و شبکه</string>
     <string name="s_sender_network_allow">اینترنت</string>
-    <string name="s_sender_network_help">گوشی جفت‌شده می‌تواند دادهٔ همراه، هات‌اسپات و شبکهٔ وای‌فای را کنترل کند. برای دادن دسترسی اندروید، کنترل‌های شبکه را راه‌اندازی کنید.</string>
+    <string name="s_sender_network_help">به گوشی جفت‌شده اجازهٔ کنترل اینترنت همراه، وای‌فای و هات‌اسپات را می‌دهد. ابتدا کنترل شبکه را راه‌اندازی کنید.</string>
     <string name="s_sender_network_setup">راه‌اندازی کنترل‌های شبکه</string>
-    <string name="s_sender_network_setup_detail">برای دسترسی به تنظیمات شبکهٔ اندروید، از شیزوکو، اشکال‌زدایی USB یا در صورت دسترس بودن، اشکال‌زدایی بی‌سیم استفاده کنید. صدای تماس می‌تواند روی همین گوشی بماند.</string>
+    <string name="s_sender_network_setup_detail">با Shizuku، کابل USB یا اشکال‌زدایی بی‌سیم، دسترسی شبکه بدهید.</string>
     <string name="s_sender_network_starting">در حال راه‌اندازی مؤلفهٔ فرستنده…</string>
     <string name="s_default_sms_sim">سیم‌کارت پیش‌فرض پیامک</string>
     <string name="s_default_call_sim_system">برای تماس، سیم‌کارت پیش‌فرض را در تنظیمات اندروید انتخاب کنید.</string>
@@ -15,4 +15,9 @@
     <string name="s_bt_tether_visible">قابل مشاهده کردن این گوشی</string>
     <string name="s_bt_tether_settings_failed">تنظیمات اشتراک اینترنت باز نشد. تنظیمات اندروید ← اتصالات ← نقطهٔ اتصال همراه و اشتراک اینترنت را باز کنید و «اشتراک اینترنت بلوتوث» را روشن کنید.</string>
     <string name="s_bt_tether_visible_failed">این گوشی قابل مشاهده نشد. اجازهٔ بلوتوث SBridge را بدهید، یا تنظیمات اندروید ← اتصالات ← بلوتوث را باز کنید و هنگام جفت‌سازی از آیفون همان صفحه را باز نگه دارید.</string>
+    <string name="vpn_title">اشتراک VPN با گوشی جفت‌شده</string>
+    <string name="vpn_help">یک گوشی جفت‌شده را در هات‌اسپات مطمئن انتخاب کنید.</string>
+    <string name="vpn_required">ابتدا یک گوشی را جفت کنید یا اتصالش را از حالت توقف خارج کنید.</string>
+    <string name="vpn_choose">انتخاب گیرنده</string>
+    <string name="vpn_granted">برای %1$s تا زمان لغو فعال است. در VPN به SBridge و شبکهٔ محلی دسترسی بدهید و از گیرنده وصل شوید.</string>
 </resources>

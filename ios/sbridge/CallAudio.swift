@@ -6,6 +6,8 @@ import os
 #if SBRIDGE_LIBOPUS
 private final class LibOpusDecoder {
     private let state: OpaquePointer
+    // Reused between frames; the consumer copies into the jitter buffer before the next decode.
+    private var scratch = [Float](repeating: 0, count: CallAudio.frameLength)
 
     init() throws {
         var error: Int32 = 0
@@ -15,17 +17,30 @@ private final class LibOpusDecoder {
 
     deinit { opus_decoder_destroy(state) }
 
-    func decode(_ packet: Data) -> [Float]? {
-        var samples = [Float](repeating: 0, count: CallAudio.frameLength)
-        let capacity = Int32(samples.count)
-        let count = samples.withUnsafeMutableBufferPointer { output -> Int32 in
-            guard let base = output.baseAddress else { return -1 }
-            return packet.withUnsafeBytes { bytes in
+    func decode(_ packet: Data, fec: Bool = false, _ consume: (UnsafeBufferPointer<Float>) -> Void) -> Bool {
+        scratch.withUnsafeMutableBufferPointer { output -> Bool in
+            guard let base = output.baseAddress else { return false }
+            let capacity = Int32(output.count)
+            let count = packet.withUnsafeBytes { bytes in
                 opus_decode_float(state, bytes.bindMemory(to: UInt8.self).baseAddress, Int32(bytes.count),
-                                  base, capacity, 0)
+                                  base, capacity, fec ? 1 : 0)
             }
+            guard count == capacity else { return false }
+            consume(UnsafeBufferPointer(start: base, count: output.count))
+            return true
         }
-        return count == capacity ? samples : nil
+    }
+
+    // Opus packet-loss concealment continues the decoder's pitch/LPC history instead of inserting digital silence.
+    func conceal(_ consume: (UnsafeBufferPointer<Float>) -> Void) -> Bool {
+        scratch.withUnsafeMutableBufferPointer { output -> Bool in
+            guard let base = output.baseAddress else { return false }
+            let capacity = Int32(output.count)
+            let count = opus_decode_float(state, nil, 0, base, capacity, 0)
+            guard count == capacity else { return false }
+            consume(UnsafeBufferPointer(start: base, count: output.count))
+            return true
+        }
     }
 }
 #endif
@@ -103,6 +118,7 @@ final class CallAudio: @unchecked Sendable {
     private var sender: AudioSeal
     private var resampler: AVAudioConverter?
     private var lastMicrophoneTap: ContinuousClock.Instant?
+    private var lastDownlinkSequence: UInt32?
     private var pending = [Float]()
     private var attached = false
     private var running = false
@@ -283,6 +299,7 @@ final class CallAudio: @unchecked Sendable {
     /// speaker/headset switch) keeps the jitter buffer instead of re-priming from empty.
     func stop(preservingPlayout: Bool = false) {
         tones.withLockUnchecked { $0 = [] }
+        lastDownlinkSequence = nil
         guard running else { return }
         running = false
         if let observer { NotificationCenter.default.removeObserver(observer) }
@@ -309,20 +326,67 @@ final class CallAudio: @unchecked Sendable {
         let raw = lanPCM && wifi
         if raw && packet.count != LANPCM.frameBytes + AudioSeal.overhead { return nil }
         guard let payload = receiver.open(packet) else { return nil }
+        let sequence: UInt32 = packet.withUnsafeBytes { rawBytes in
+            let bytes = rawBytes.bindMemory(to: UInt8.self)
+            return (UInt32(bytes[1]) << 24) | (UInt32(bytes[2]) << 16) |
+                (UInt32(bytes[3]) << 8) | UInt32(bytes[4])
+        }
         if raw {
             guard let samples = LANPCM.decode(payload) else { return nil }
+            lastDownlinkSequence = nil
             playback.withLockUnchecked { buffer in
                 buffer.setLowLatency(true)
                 samples.withUnsafeBufferPointer { buffer.push($0) }
             }
-        } else if pairFrames {
+            return sequence
+        }
+        let missing = lastDownlinkSequence.map { last in
+            sequence > last ? Int(min(sequence - last - 1, 2)) : 0
+        } ?? 0
+        if pairFrames {
             guard let (first, second) = AudioSeal.splitPair(payload) else { return nil }
+            if missing > 0 { conceal(missing * 2) }
             let firstDecoded = decode(first)
             guard decode(second) || firstDecoded else { return nil }
+            lastDownlinkSequence = sequence
         } else {
+            if missing > 0 {
+                if missing > 1 { conceal(missing - 1) }
+                if !recover(payload) { conceal(1) }
+            }
             guard decode(payload) else { return nil }
+            lastDownlinkSequence = sequence
         }
-        return packet.dropFirst().prefix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+        return sequence
+    }
+
+    private func recover(_ payload: Data) -> Bool {
+        #if SBRIDGE_LIBOPUS
+        guard let libOpusDecoder else { return false }
+        return libOpusDecoder.decode(payload, fec: true) { samples in
+            playback.withLockUnchecked { buffer in
+                buffer.setLowLatency(false)
+                buffer.push(samples)
+            }
+        }
+        #else
+        return false
+        #endif
+    }
+
+    private func conceal(_ frames: Int) {
+        #if SBRIDGE_LIBOPUS
+        guard frames > 0, let libOpusDecoder else { return }
+        for _ in 0..<frames {
+            let pushed = libOpusDecoder.conceal { samples in
+                playback.withLockUnchecked { buffer in
+                    buffer.setLowLatency(false)
+                    buffer.push(samples)
+                }
+            }
+            if !pushed { break }
+        }
+        #endif
     }
 
     var playbackCounters: (underruns: Int, trims: Int) {
@@ -332,12 +396,12 @@ final class CallAudio: @unchecked Sendable {
     private func decode(_ payload: Data) -> Bool {
         #if SBRIDGE_LIBOPUS
         if let libOpusDecoder {
-            guard let frames = libOpusDecoder.decode(payload) else { return false }
-            playback.withLockUnchecked { buffer in
-                buffer.setLowLatency(false)
-                frames.withUnsafeBufferPointer { buffer.push($0) }
+            return libOpusDecoder.decode(payload) { frames in
+                playback.withLockUnchecked { buffer in
+                    buffer.setLowLatency(false)
+                    buffer.push(frames)
+                }
             }
-            return true
         }
         #endif
         guard let decoder else { return false }

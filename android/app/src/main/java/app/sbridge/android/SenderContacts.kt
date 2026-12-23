@@ -73,7 +73,8 @@ internal class SenderContacts(private val context: Context) {
             val numbers = contact.numbers.distinctBy { key(it) ?: it }.sorted()
             JSONObject().put("id", id).put("name", contact.name).put("numbers", JSONArray(numbers))
                 .put("contactKey", contact.identity).put("revision", contact.revision)
-                .put("photoStamp", contact.photoStamp.takeIf { photos })
+                // Invalidate pre-fallback snapshots once, even when the contact itself hasn't changed.
+                .put("photoStamp", contact.photoStamp?.takeIf { photos }?.let { "v2:$it" })
         }
     }
 
@@ -82,13 +83,32 @@ internal class SenderContacts(private val context: Context) {
         for (item in items) {
             if (item.remove("photoStamp") == null) continue
             val uri = ContentUris.withAppendedId(Contacts.CONTENT_URI, item.getString("id").toLong())
-            val bytes = try {
-                Contacts.openContactPhotoInputStream(resolver, uri)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)?.let { ContactPhoto.jpeg(it, 64, 1536) }
-                }
-            } catch (_: java.io.IOException) { null }
+            val bytes = thumbnail(uri, false) ?: thumbnail(uri, true)
             if (bytes != null) item.put("photo", Base64.encodeToString(bytes, Base64.NO_WRAP))
         }
+    }
+
+    private fun thumbnail(uri: android.net.Uri, highRes: Boolean): ByteArray? {
+        return try {
+            val options = BitmapFactory.Options()
+            if (highRes) {
+                options.inJustDecodeBounds = true
+                Contacts.openContactPhotoInputStream(resolver, uri, true)?.use {
+                    BitmapFactory.decodeStream(it, null, options)
+                }
+                if (options.outWidth <= 0 || options.outHeight <= 0) return null
+                options.inJustDecodeBounds = false
+                options.inSampleSize = 1
+                while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 256) {
+                    options.inSampleSize *= 2
+                }
+            }
+            Contacts.openContactPhotoInputStream(resolver, uri, highRes)?.use { stream ->
+                BitmapFactory.decodeStream(stream, null, options)?.let(ContactPhoto::syncThumbnail)
+            }
+        } catch (_: java.io.IOException) { null }
+          catch (_: SecurityException) { null }
+          catch (_: IllegalArgumentException) { null }
     }
 
     /** Contacts keyed by CONTACT_ID, plus whether the cap dropped any. Most recently updated
@@ -98,7 +118,7 @@ internal class SenderContacts(private val context: Context) {
         var truncated = false
         resolver.query(
             Phone.CONTENT_URI, arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.LOOKUP_KEY, Data.RAW_CONTACT_ID,
-                Contacts.PHOTO_ID, Contacts.CONTACT_LAST_UPDATED_TIMESTAMP),
+                Contacts.PHOTO_ID, Contacts.CONTACT_LAST_UPDATED_TIMESTAMP, Contacts.PHOTO_URI, Contacts.PHOTO_THUMBNAIL_URI),
             id?.let { "${Phone.CONTACT_ID} = ?" }, id?.let { arrayOf(it) },
             "${Contacts.CONTACT_LAST_UPDATED_TIMESTAMP} DESC, ${Phone.CONTACT_ID} ASC, ${Data._ID} ASC"
         )?.use { cursor ->
@@ -112,7 +132,7 @@ internal class SenderContacts(private val context: Context) {
                 }
                 val contact = contacts.getOrPut(rowID) {
                     Contact(cursor.getString(1).orEmpty().limitText(160), cursor.getString(3) ?: rowID,
-                        cursor.getString(5)?.let { "$it:${cursor.getLong(6)}" })
+                        (cursor.getString(5) ?: cursor.getString(7) ?: cursor.getString(8))?.let { "$it:${cursor.getLong(6)}" })
                 }
                 contact.rawIDs.add(cursor.getLong(4))
                 // The 24-number cap counts distinct normalized numbers; formatting variants of

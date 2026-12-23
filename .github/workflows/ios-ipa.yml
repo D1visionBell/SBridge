@@ -133,6 +133,7 @@ jobs:
           minimal = load("SBridge.entitlements")
           widget = load("SBridgeAppGroup.entitlements")
           autofill = load("SBridgeAutoFill.entitlements")
+          tunnel = load("SBridgeTunnel.entitlements")
           # Default (CarPlay) variant keeps the restricted entitlements upstream shipped.
           assert carplay["com.apple.developer.carplay-communication"] is True
           for capability in ("calling-app", "messaging-app"):
@@ -153,8 +154,13 @@ jobs:
           for ents in (carplay, default_calling, minimal):
               assert ents["com.apple.developer.siri"] is True, ents
           # No push / App Attest anywhere: SBridge has no server.
+          ne = "com.apple.developer.networking.networkextension"
+          for ents in (carplay, default_calling, minimal, tunnel):
+              assert ents[ne] == ["packet-tunnel-provider"], ents
+          assert ne not in widget and ne not in autofill
           for name, ents in [("carplay", carplay), ("default-calling", default_calling),
-                             ("minimal", minimal), ("widget", widget), ("autofill", autofill)]:
+                             ("minimal", minimal), ("widget", widget), ("autofill", autofill),
+                             ("tunnel", tunnel)]:
               assert "aps-environment" not in ents, name
               assert "com.apple.developer.devicecheck.appattest-environment" not in ents, name
           PY
@@ -221,7 +227,8 @@ jobs:
           xcrun lipo "$app/sbridge" -verify_arch arm64
           widget="$app/PlugIns/sbridgeWidgets.appex"
           autofill="$app/PlugIns/sbridgeAutoFill.appex"
-          for bundle in "$app" "$widget" "$autofill"; do
+          tunnel="$app/PlugIns/sbridgeTunnel.appex"
+          for bundle in "$app" "$widget" "$autofill" "$tunnel"; do
             test "$(plutil -extract MinimumOSVersion raw "$bundle/Info.plist")" = 16.0
             test "$(plutil -extract UIDeviceFamily.0 raw "$bundle/Info.plist")" = 1
             test "$(plutil -extract UIDeviceFamily.1 raw "$bundle/Info.plist")" = 2
@@ -254,13 +261,16 @@ jobs:
           expand_entitlements "$SBRIDGE_ENTITLEMENTS"
           expand_entitlements SBridgeAutoFill.entitlements
           expand_entitlements SBridgeAppGroup.entitlements
+          expand_entitlements SBridgeTunnel.entitlements
           codesign --force --sign - --timestamp=none --generate-entitlement-der \
             --entitlements "$sign_dir/SBridgeAppGroup.entitlements" "$widget"
           codesign --force --sign - --timestamp=none --generate-entitlement-der \
             --entitlements "$sign_dir/SBridgeAutoFill.entitlements" "$autofill"
           codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements "$sign_dir/SBridgeTunnel.entitlements" "$tunnel"
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
             --entitlements "$sign_dir/$SBRIDGE_ENTITLEMENTS" "$app"
-          for bundle in "$app" "$widget" "$autofill"; do
+          for bundle in "$app" "$widget" "$autofill" "$tunnel"; do
             test -e "$bundle/_CodeSignature/CodeResources"
             test ! -e "$bundle/embedded.mobileprovision"
           done
@@ -268,13 +278,13 @@ jobs:
           # credential-provider on app + AutoFill extension (both are
           # required for SMS-code AutoFill), never on the widget, and one
           # shared App Group across all three.
-          python3 - "$app" "$widget" "$autofill" <<'PY'
+          python3 - "$app" "$widget" "$autofill" "$tunnel" <<'PY'
           import plistlib, subprocess, sys
           def embedded(bundle):
               out = subprocess.run(["codesign", "-d", "--entitlements", ":-", bundle],
                                    capture_output=True, check=True).stdout
               return plistlib.loads(out)
-          app, widget, autofill = (embedded(bundle) for bundle in sys.argv[1:4])
+          app, widget, autofill, tunnel = (embedded(bundle) for bundle in sys.argv[1:5])
           provider = "com.apple.developer.authentication-services.autofill-credential-provider"
           assert app[provider] is True and autofill[provider] is True, "credential-provider entitlement not embedded"
           assert provider not in widget, "widget must not claim the credential-provider entitlement"
@@ -284,6 +294,10 @@ jobs:
           assert app["com.apple.developer.siri"] is True, "Siri entitlement not embedded in app"
           assert set(widget) <= {group, "get-task-allow"}, widget
           assert set(autofill) <= {group, provider, "get-task-allow"}, autofill
+          ne = "com.apple.developer.networking.networkextension"
+          assert app[ne] == ["packet-tunnel-provider"], "networkextension not embedded in app"
+          assert tunnel[ne] == ["packet-tunnel-provider"], "networkextension not embedded in tunnel"
+          assert set(tunnel) <= {ne, "get-task-allow"}, tunnel
           PY
           test "$(plutil -extract CFBundleDisplayName raw "$widget/Info.plist")" = SBridge
           test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Info.plist")" = com.apple.widgetkit-extension
@@ -302,6 +316,11 @@ jobs:
           test "$(plutil -extract CFBundleShortVersionString raw "$autofill/Info.plist")" = "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
           test "$(plutil -extract CFBundleVersion raw "$autofill/Info.plist")" = "$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
           xcrun lipo "$autofill/sbridgeAutoFill" -verify_arch arm64
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$tunnel/Info.plist")" = com.apple.networkextension.packet-tunnel
+          test "$(plutil -extract CFBundleIdentifier raw "$tunnel/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").tunnel"
+          test "$(plutil -extract CFBundleShortVersionString raw "$tunnel/Info.plist")" = "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
+          test "$(plutil -extract CFBundleVersion raw "$tunnel/Info.plist")" = "$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
+          xcrun lipo "$tunnel/sbridgeTunnel" -verify_arch arm64
           package="$(mktemp -d)"
           mkdir "$package/Payload"
           ditto "$app" "$package/Payload/sbridge.app"
@@ -323,9 +342,9 @@ jobs:
           # to a tool as-is. The same expanded files are ad-hoc embedded in
           # the IPA above.
           cp "$sign_dir/$SBRIDGE_ENTITLEMENTS" "$sign_dir/SBridgeAutoFill.entitlements" \
-            "$sign_dir/SBridgeAppGroup.entitlements" .
+            "$sign_dir/SBridgeAppGroup.entitlements" "$sign_dir/SBridgeTunnel.entitlements" .
           shasum -a 256 "$ipa" "$SBRIDGE_ENTITLEMENTS" SBridgeAutoFill.entitlements \
-            SBridgeAppGroup.entitlements > SHA256SUMS
+            SBridgeAppGroup.entitlements SBridgeTunnel.entitlements > SHA256SUMS
           shasum -a 256 -c SHA256SUMS
           echo "artifact-name=sbridge-unsigned-ipa" >> "$GITHUB_OUTPUT"
           {
@@ -334,7 +353,8 @@ jobs:
             echo "- File: \`$ipa\` (bundle \`app.sbridge.ios\`, display name SBridge)"
             echo "- Requested entitlements: \`$SBRIDGE_ENTITLEMENTS\` (app),"
             echo "  \`SBridgeAutoFill.entitlements\` (AutoFill extension),"
-            echo "  \`SBridgeAppGroup.entitlements\` (widget) — expanded copies are in"
+            echo "  \`SBridgeAppGroup.entitlements\` (widget),"
+            echo "  \`SBridgeTunnel.entitlements\` (VPN tunnel) — expanded copies are in"
             echo "  this artifact, next to the IPA, and the same entitlements are"
             echo "  ad-hoc embedded in the IPA so your sideload tool can discover"
             echo "  which capabilities to provision."
@@ -357,10 +377,15 @@ jobs:
             echo "  default calling/messaging roles additionally need Apple approval"
             echo "  and are dropped by a personal re-sign. Missing roles after"
             echo "  install are a re-signing outcome, not a CI build difference."
+            echo "  The Sender VPN tunnel likewise needs the networkextension"
+            echo "  packet-tunnel entitlement (paid Developer Program); a free Apple"
+            echo "  ID strips it, so the tunnel cannot start — the manual Wi-Fi"
+            echo "  proxy in Phone Tools still works without it."
             echo "- The CallKit incoming/outgoing call screen itself needs none of"
             echo "  those restricted entitlements (calling-app is only the default-"
-            echo "  calling-app role, and there is deliberately no voip background"
-            echo "  mode / VoIP push): a sideload that strips them must still ring"
+            echo "  calling-app role; the voip background mode CallKit requires is in"
+            echo "  Info.plist, not an entitlement, and there is no VoIP push server):"
+            echo "  a sideload that strips them must still ring"
             echo "  with answer/decline over Bluetooth/LAN. If an incoming call"
             echo "  shows only a notification, that is not an entitlements outcome"
             echo "  — check Android call-control sharing/permissions and the iOS"

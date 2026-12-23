@@ -21,6 +21,25 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 class CallAudioTest {
+    @Test fun onlyTheVerifiedHanoferFirmwareEnablesTheModemMixer() {
+        val rom = "alps/full_k37mv1_64_bsp/k37mv1_64_bsp:12/O11019/1721448493:user/test-keys"
+        assertTrue(HanoferAudio.matchesFirmware(27, "hanofer 5300 4G", rom))
+        assertFalse(HanoferAudio.matchesFirmware(27, "hanofer 5400 4G", rom))
+        assertFalse(HanoferAudio.matchesFirmware(28, "hanofer 5300 4G", rom))
+        assertFalse(HanoferAudio.matchesFirmware(27, "hanofer 5300 4G", rom + "-other"))
+        assertFalse(HanoferAudio.matchesFirmware(27, null, null))
+    }
+
+    @Test fun rootHangupRejectsStaleOrChangedForegroundCalls() {
+        assertTrue(AudioBridge.validEndRequest(1, 1, 0))
+        assertTrue(AudioBridge.validEndRequest(2, 2, 750))
+        assertFalse(AudioBridge.validEndRequest(1, 2, 50))
+        assertFalse(AudioBridge.validEndRequest(2, 1, 50))
+        assertFalse(AudioBridge.validEndRequest(0, 0, 10))
+        assertFalse(AudioBridge.validEndRequest(2, 2, 751))
+        assertFalse(AudioBridge.validEndRequest(2, 2, -1))
+    }
+
     @Test fun aMinimumIsNotMuteAndUserChangesSurviveRestore() {
         assertEquals("minimum", AudioBridge.playbackState(false, 1, 1))
         assertEquals("minimum", AudioBridge.playbackState(false, 0, 0))
@@ -421,6 +440,20 @@ class CallAudioTest {
         assertArrayEquals(voicedFrame(), uplink.frame(voicedFrame()))
     }
 
+    @Test fun hanoferStartsAtTwoFreshFramesWithoutExtendingTheAgeLimit() {
+        val uplink = AudioBridge.UplinkPcm(hanofer = true)
+        val queue = ArrayDeque<AudioBridge.QueuedPcm>()
+        queue.add(AudioBridge.QueuedPcm(byteArrayOf(0), 0))
+        queue.add(AudioBridge.QueuedPcm(byteArrayOf(1), 100))
+        assertNull(uplink.poll(queue, 100))
+        assertEquals(1, uplink.expiredFrames)
+        queue.add(AudioBridge.QueuedPcm(byteArrayOf(2), 120))
+        assertArrayEquals(byteArrayOf(1), uplink.poll(queue, 120))
+        assertEquals(20L, uplink.queueMs)
+        assertEquals(1, uplink.playedFrames)
+        assertFalse(uplink.awaitingSpeech)
+    }
+
     @Test fun uplinkReusesTheNextFrameAfterBriefGapsAndRefillsAfterAStall() {
         val uplink = AudioBridge.UplinkPcm()
         val queue = ArrayDeque<AudioBridge.QueuedPcm>()
@@ -619,6 +652,29 @@ class CallAudioTest {
         assertNull(iphone().open(changed))
         assertNull(android().open(first))
         assertThrows(IllegalArgumentException::class.java) { Wire.AudioSeal(key, 1, 1) }
+    }
+
+    @Test fun audioSealReusesPacketStateAcrossDirectionsAndPayloadSizes() {
+        val sender = android()
+        val receiver = iphone()
+        val longest = ByteArray(Wire.AudioSeal.MAX_AUDIO) { (it * 31 + 7).toByte() }
+        repeat(300) { index ->
+            val downlink = if (index % 3 == 0) longest else ByteArray((index % 160) + 1) { (it + index).toByte() }
+            val packet = sender.seal(downlink)
+            assertEquals(Wire.AudioSeal.OVERHEAD + downlink.size, packet.size)
+            assertEquals(index.toLong(), Wire.AudioSeal.sequence(packet))
+            assertArrayEquals(downlink, receiver.open(packet))
+            assertNull(receiver.open(packet))
+            val uplink = ByteArray((index % 97) + 1) { (it * 3 + index).toByte() }
+            val sealed = receiver.seal(uplink)
+            assertEquals(index.toLong(), Wire.AudioSeal.sequence(sealed))
+            assertArrayEquals(uplink, sender.open(sealed))
+        }
+        val next = sender.seal(payload)
+        val tampered = next.copyOf().apply { this[lastIndex] = (last().toInt() xor 1).toByte() }
+        assertNull(receiver.open(tampered))
+        assertArrayEquals(payload, receiver.open(next))
+        assertNull(receiver.open(next))
     }
 
     @Test fun bridgeFramesRoundTripAndProofsAreDirectional() {

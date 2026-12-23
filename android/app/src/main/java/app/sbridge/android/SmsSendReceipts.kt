@@ -15,6 +15,14 @@ internal class SmsSendReceipts {
     }
 }
 
+// GSM TP-Status 0 confirms recipient delivery. Forwarded, pending and unknown are inconclusive.
+internal fun deliveryOutcome(format: String, status: Int): Boolean? = when {
+    format != "3gpp" -> null
+    status == 0 -> true
+    status in 0x40..0x7f -> false
+    else -> null
+}
+
 internal class SmsParts(remaining: Int, failed: Boolean = false) {
     var remaining = remaining
         private set

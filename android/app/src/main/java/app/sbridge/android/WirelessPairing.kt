@@ -15,6 +15,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.edit
 import io.github.muntashirakon.adb.LocalPairingConnection
 import io.github.muntashirakon.adb.LocalPairingSocket
 import java.util.concurrent.Future
@@ -45,13 +46,30 @@ class WirelessPairing : BroadcastReceiver() {
 
         notifications.notify(NOTICE_ID, notification(context, context.sbridgeContext().getString(R.string.s_wireless_pairing)).build())
         val result = goAsync()
+        attemptPairing(context, entry, expiresAt, result::finish) { message ->
+            if (message == R.string.s_wireless_success) {
+                notifications.notify(NOTICE_ID, notification(context,
+                    context.sbridgeContext().getString(message)).setAutoCancel(true).build())
+            } else showPrompt(context, expiresAt, context.sbridgeContext().getString(message))
+        }
+    }
+
+    internal fun pairManually(activity: Context, entry: Pair<String, Int?>, done: (Int) -> Unit) {
+        if (pairingAttempt != null) return done(R.string.s_wireless_pairing)
+        val context = activity.applicationContext
+        context.getSystemService(NotificationManager::class.java).cancel(NOTICE_ID)
+        attemptPairing(context, entry, SystemClock.elapsedRealtime() + ATTEMPT_TIMEOUT_MS, {}, done)
+    }
+
+    private fun attemptPairing(context: Context, entry: Pair<String, Int?>, expiresAt: Long,
+                               finish: () -> Unit, done: (Int) -> Unit) {
         val now = SystemClock.elapsedRealtime()
         val deadline = minOf(expiresAt, now + ATTEMPT_TIMEOUT_MS)
-        val attempt = PairingAttempt(deadline, result::finish)
+        val attempt = PairingAttempt(deadline, finish)
         pairingAttempt = attempt
         val timeout = Runnable {
             finishAttempt(attempt) {
-                showPrompt(context, expiresAt, context.sbridgeContext().getString(R.string.s_wireless_failed))
+                done(R.string.s_wireless_failed)
             }
         }
         mainHandler.postAtTime(timeout, attempt, SystemClock.uptimeMillis() + deadline - now)
@@ -70,13 +88,9 @@ class WirelessPairing : BroadcastReceiver() {
                 val inTime = attempt.isLive(SystemClock.elapsedRealtime())
                 finishAttempt(attempt) {
                     if (inTime && message == R.string.s_wireless_success) {
-                        preferences(context).edit().putBoolean("paired", true).apply()
-                        notifications.notify(NOTICE_ID, notification(context,
-                            context.sbridgeContext().getString(message)).setAutoCancel(true).build())
-                    } else {
-                        val notice = if (inTime) message else R.string.s_wireless_failed
-                        showPrompt(context, expiresAt, context.sbridgeContext().getString(notice))
+                        preferences(context).edit { putBoolean("paired", true) }
                     }
+                    done(if (inTime) message else R.string.s_wireless_failed)
                 }
             }
         }
@@ -189,6 +203,11 @@ class WirelessPairing : BroadcastReceiver() {
             .setStyle(Notification.BigTextStyle().bigText(message))
             .setVisibility(Notification.VISIBILITY_SECRET)
             .setOnlyAlertOnce(true)
+
+        internal fun manualEntry(code: String, port: String): Pair<String, Int?>? {
+            if (code.length != 6 || ':' in code || port.length > 5) return null
+            return parse(if (port.isEmpty()) code else code + ":" + port)
+        }
 
         internal fun parse(input: CharSequence?): Pair<String, Int?>? {
             val value = input?.trim()?.takeIf { it.length in 6..12 } ?: return null

@@ -33,6 +33,7 @@ import app.sbridge.android.AudioTestMetric
 import app.sbridge.android.BleAudioChannel
 import app.sbridge.android.CallMedia
 import app.sbridge.android.LanAudio
+import app.sbridge.android.LocalHotspotProtocol
 import app.sbridge.android.SbridgeOpus
 import app.sbridge.android.Wire
 import app.sbridge.android.bleWriteRetryDelay
@@ -308,6 +309,8 @@ internal class BleReceiver(
     }
 
     fun usesPinnedWifi() = audioMedia == CallMedia.WIFI
+
+    fun usesGattAudio() = ready && audioMedia == CallMedia.GATT && audioRx != null
 
     fun audioPayloadLimit() = when (audioMedia) {
         CallMedia.COC -> if (coc?.ready == true) {
@@ -686,6 +689,8 @@ internal class BleReceiver(
                 .put("handset_isolation", "1")
                 .put("persistent_call", "1")
                 .put("call_controls", "1").put("call_ownership", "1").put("device_name", Build.MODEL).put("lan_audio", "1")
+                .put(LocalHotspotProtocol.CAPABILITY, "1")
+                // Android Receiver negotiates Opus downlink only; do not advertise lan_pcm_10 here.
                 .put(LanAudio.REFRESH_CAPABILITY, "1").put(LanAudio.PREPARE_CAPABILITY, "1")
                 .put(LanAudio.DIAL_PREPARE_CAPABILITY, "1").put(LanAudio.KEEP_CAPABILITY, "1")
                 .put(SmsLanSync.CAPABILITY, "1")

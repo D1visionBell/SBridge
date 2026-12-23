@@ -7,6 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SmsSendReceiptsTest {
+    @Test fun onlyDefinitiveNetworkReportsChangeDelivery() {
+        assertEquals(true, deliveryOutcome("3gpp", 0))
+        assertEquals(false, deliveryOutcome("3gpp", 0x40))
+        for (status in listOf(-1, 1, 2, 0x20, 0x3f, 0x80))
+            assertNull(deliveryOutcome("3gpp", status))
+        assertNull(deliveryOutcome("3gpp2", 0))
+    }
+
     @Test fun schedulingHasABoundedFutureWindow() {
         val now = 1_800_000_000_000L
         val last = now + 30L * 24 * 60 * 60 * 1_000

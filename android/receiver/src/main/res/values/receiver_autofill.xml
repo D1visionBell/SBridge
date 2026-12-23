@@ -8,6 +8,6 @@
     <string name="r_device_contacts_permission">Allow Contacts access in Android Settings to import contacts.</string>
     <string name="r_remove_device_contact">Remove Contact from SBridge</string>
     <string name="r_sms_autofill">SMS Code AutoFill</string>
-    <string name="r_sms_autofill_detail">Suggest recent codes from the linked Sender.</string>
+    <string name="r_sms_autofill_detail">Suggest recent codes from the sender</string>
     <string name="r_sms_autofill_use">Use SBridge code from %1$s</string>
 </resources>

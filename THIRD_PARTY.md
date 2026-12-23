@@ -5,6 +5,7 @@ SBridge is a personal fork of EZcall (MIT; see LICENSE and NOTICE). Dependencies
 | Component | Use | Upstream terms |
 | --- | --- | --- |
 | Vazirmatn | Persian typeface on Android | [Bundled SIL Open Font License and copyright](docs/assets/Vazirmatn-OFL.txt) |
+| gVisor netstack, Google B-tree, Go and golang.org/x | Sender VPN gateway | [Bundled notices](android/app/src/main/assets/licenses/vpn-gateway.txt) · [Module versions](android/vpngateway/go.mod) |
 | Gradle Wrapper | Android builds | [Gradle license](https://github.com/gradle/gradle/blob/master/LICENSE) |
 | Material Components for Android | Android user interface | [Material Components](https://github.com/material-components/material-components-android/blob/master/LICENSE) |
 | AndroidX CameraX | Receiver camera preview and live QR scanning | [AndroidX license](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-main/LICENSE.txt) |
@@ -17,6 +18,10 @@ SBridge is a personal fork of EZcall (MIT; see LICENSE and NOTICE). Dependencies
 | Tether | EchoGate level-correlation echo gate and Samsung-Exynos vendor handset-key handling, adapted in the Android Sender (see NOTICE) | MIT License, Copyright (c) 2026 The Tether authors |
 | Vosk Android + JNA | On-device speech recognition in the Android Sender | [Vosk Apache 2.0](https://github.com/alphacep/vosk-android) · [JNA Apache 2.0 / LGPL](https://github.com/java-native-access/jna) |
 | libopus 1.5.2 | Cellular call audio encoding in Sender and decoding on Android Receiver and iPhone | [Xiph.Org license](ios/Vendor/Opus/libopus-license.txt) · [Source and build notes](ios/Vendor/Opus/README.md) |
+| System.Security.Cryptography.ProtectedData 8.0.0 | Windows receiver DPAPI vault | MIT (.NET) |
+| Concentus 2.2.3 | Windows receiver Opus call audio | BSD-3-Clause |
+| NAudio.WinMM 2.2.1 | Windows receiver microphone/speaker | MIT |
+| ZXing.Net 0.16.11 | Windows receiver pairing QR decode | Apache-2.0 |
 
 The build declares its direct Android dependencies in the [Sender](android/app/build.gradle.kts) and [Receiver](android/receiver/build.gradle.kts) Gradle files.
 

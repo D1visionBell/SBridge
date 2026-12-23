@@ -1,6 +1,6 @@
 # SBridge
 
-**Use your Android SIM from your iPhone or a second Android phone — locally.**
+**Use your Android SIM from your iPhone, a second Android phone, or a Windows PC — locally.**
 
 SBridge is a personal fork of [EZcall](https://github.com/ehsatn/EZcall) (MIT;
 see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Make and answer calls, send and
@@ -22,6 +22,7 @@ range and off a shared local Wi-Fi network means no calls or SMS sync (see
 | Android phone with the SIM (Sender) | `app.sbridge.android` | Android 8+, telephony, Bluetooth LE advertising; call audio needs a compatible Android 13+ phone |
 | iPhone (Receiver) | `app.sbridge.ios` | iOS 16+; CallKit, CarPlay, widgets, Live Activity, Siri, AutoFill |
 | Second Android phone (Receiver) | `app.sbridge.android.receiver` | Android 10+, Bluetooth LE |
+| Windows PC (Receiver) | `SBridge.exe` (see [desktop](desktop/README.md)) | Windows 10 build 19041+, Bluetooth LE; BLE-only, one Sender at a time |
 
 SBridge installs alongside EZcall (different IDs and BLE UUIDs) but does not
 pair with it: uninstall EZcall, install SBridge, re-pair, and redo the

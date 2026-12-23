@@ -1,6 +1,7 @@
 package app.sbridge.android
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONObject
 import java.util.UUID
 
@@ -24,17 +25,34 @@ internal enum class ReceiverPlatform(val diagnosticRole: String, val label: Stri
 }
 
 internal data class ReceiverDevice(
-    val id: String, val name: String?, val connected: Boolean, val paused: Boolean, val platform: ReceiverPlatform? = null
+    val id: String, val name: String?, val connected: Boolean, val paused: Boolean, val platform: ReceiverPlatform? = null,
+    val needsRepair: Boolean = false,
 )
+
+/** Decrypts credentials for unpaused records and reports every record whose key could not be opened. */
+internal fun <T> loadPairedCredentials(
+    snapshot: List<T>,
+    paused: (T) -> Boolean,
+    decrypt: (T) -> ByteArray,
+    failed: (T, Throwable) -> Unit,
+): List<Pair<T, ByteArray>> = snapshot.filterNot(paused).mapNotNull { record ->
+    try {
+        record to decrypt(record)
+    } catch (error: Exception) {
+        failed(record, error)
+        null
+    }
+}
 
 internal class PairedReceivers(context: Context) {
     private val preferences = context.getSharedPreferences("pair", Context.MODE_PRIVATE)
     private val keys = PairKey(context)
 
     data class Record(val id: String, val name: String?, val legacy: Boolean, val paused: Boolean, val encrypted: String,
-                      val platform: ReceiverPlatform? = null) {
+                      val platform: ReceiverPlatform? = null, val needsRepair: Boolean = false) {
         fun device(connected: Boolean = false) =
-            ReceiverDevice(id, name, connected, paused, ReceiverPlatform.detect(platform?.diagnosticRole, name))
+            ReceiverDevice(id, name, connected, paused, ReceiverPlatform.detect(platform?.diagnosticRole, name),
+                needsRepair)
     }
 
     fun records(): List<Record> {
@@ -49,13 +67,19 @@ internal class PairedReceivers(context: Context) {
             val stored = JSONObject(value as String)
             Record(key.removePrefix(PREFIX), stored.optString("name").takeIf(String::isNotBlank),
                 stored.getBoolean("legacy"), stored.optBoolean("paused"), stored.getString("key"),
-                ReceiverPlatform.fromRole(stored.optString("platform")))
+                ReceiverPlatform.fromRole(stored.optString("platform")), stored.optBoolean("needsRepair"))
         }.sortedBy { it.id }
     }
 
     fun credentials(snapshot: List<Record>): List<Pair<Record, ByteArray>> =
-        snapshot.filterNot { it.paused }.mapNotNull { record ->
-            runCatching { keys.decrypt(record.encrypted) }.getOrNull()?.let { record to it }
+        loadPairedCredentials(snapshot, paused = { it.paused }, decrypt = { keys.decrypt(it.encrypted) },
+            failed = { record, error ->
+                if (!record.needsRepair) {
+                    Log.w(TAG, "Could not decrypt paired receiver credential: ${error.javaClass.simpleName}")
+                    runCatching { markRepair(record, true) }
+                }
+            }).onEach { (record, _) ->
+            if (record.needsRepair) runCatching { markRepair(record, false) }
         }
 
     fun save(record: Record?, id: String, name: String?, legacy: Boolean, secret: ByteArray?, platform: ReceiverPlatform? = null) {
@@ -64,24 +88,51 @@ internal class PairedReceivers(context: Context) {
             platform ?: record?.platform))
     }
 
-    fun pause(id: String, paused: Boolean) {
+    fun pause(id: String, paused: Boolean) = synchronized(WRITE_LOCK) {
         records().firstOrNull { it.id == id }?.let { update(it.copy(paused = paused)) }
     }
 
-    fun forget(id: String) {
-        check(preferences.edit().remove(PREFIX + id).commit())
+    fun forget(id: String) = synchronized(WRITE_LOCK) {
+        val edit = preferences.edit().remove(PREFIX + id)
+        if (vpnReceiver == id) edit.remove(VPN_RECEIVER)
+        edit.remove("recordings.$id")
+        check(edit.commit())
     }
 
-    private fun update(record: Record) {
+    fun sharesRecordings(id: String) = preferences.getBoolean("recordings.$id", false) &&
+        records().any { it.id == id && !it.paused }
+
+    fun shareRecordings(id: String, allowed: Boolean) {
+        if (allowed && records().none { it.id == id && !it.paused }) return
+        val edit = preferences.edit()
+        if (allowed) edit.putBoolean("recordings.$id", true) else edit.remove("recordings.$id")
+        edit.apply()
+    }
+
+    var vpnReceiver: String?
+        get() = preferences.getString(VPN_RECEIVER, null)
+        set(value) { preferences.edit().putString(VPN_RECEIVER, value).apply() }
+
+    // A worker can finish after a pause, key rotation or forget.
+    private fun markRepair(snapshot: Record, value: Boolean) = synchronized(WRITE_LOCK) {
+        records().firstOrNull { it.id == snapshot.id && it.encrypted == snapshot.encrypted }
+            ?.let { update(it.copy(needsRepair = value)) }
+    }
+
+    private fun update(record: Record) = synchronized(WRITE_LOCK) {
         check(preferences.edit().putString(PREFIX + record.id, encode(record)).commit())
     }
 
     private fun encode(record: Record) = JSONObject().put("name", record.name).put("legacy", record.legacy)
-        .put("paused", record.paused).put("key", record.encrypted).put("platform", record.platform?.diagnosticRole).toString()
+        .put("paused", record.paused).put("key", record.encrypted).put("platform", record.platform?.diagnosticRole)
+        .put("needsRepair", record.needsRepair).toString()
 
     companion object {
+        private val WRITE_LOCK = Any()
         const val LIMIT = 8
         private const val PREFIX = "receiver."
+        private const val TAG = "SBridgePair"
+        private const val VPN_RECEIVER = "vpn_receiver"
         fun exists(context: Context): Boolean {
             val preferences = context.getSharedPreferences("pair", Context.MODE_PRIVATE)
             return preferences.contains("secret") || preferences.all.keys.any { it.startsWith(PREFIX) }

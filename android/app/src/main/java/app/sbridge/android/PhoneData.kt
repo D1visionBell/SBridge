@@ -59,7 +59,8 @@ internal class PhoneData(private val context: Context, private val batchBytes: I
     fun snapshot(id: String, since: SmsCursor?, contactsVersion: String?, smsWorkflow: Boolean,
                  sharing: Pair<Boolean, Boolean>, callHistory: Boolean = false,
                  callHistoryVersion: String? = null, callHistoryLimit: Int = LEGACY_CALL_HISTORY_LIMIT,
-                 smsTombstones: Boolean = false, photos: Boolean = false): List<JSONObject> {
+                 smsTombstones: Boolean = false, photos: Boolean = false,
+                 history: SmsRowHistory? = null): List<JSONObject> {
         val begin = packet("sync_begin", id)
         val end = packet("sync_end", id)
         val country = context.getSystemService(TelephonyManager::class.java)?.simCountryIso
@@ -79,10 +80,13 @@ internal class PhoneData(private val context: Context, private val batchBytes: I
             check(Feature.SMS.active(context) && context.hasPermission(permission.READ_SMS))
             val inbox = SenderSmsInbox(context)
             val window = if (smsWorkflow && since != null) inbox.window(since) else null
-            batch("sms_batch", id, inbox.page(since, end, window?.floor), result)
+            val messages = inbox.page(since, end, window?.floor)
+            batch("sms_batch", id, messages, result)
+            if (smsTombstones && window != null) history?.remember(messages)
             if (window != null && !end.optBoolean("moreSMS")) {
                 // Rows may have been removed between the boundary probe and the page query.
                 val complete = if (window.unread == null) inbox.window() else window
+                if (smsTombstones) history?.checkMissing(complete.rows, complete.ceiling.row)
                 end.put("smsReadFloor", complete.floor.encode())
                 end.put("smsReadCeiling", complete.ceiling.encode())
                 checkNotNull(complete.unread).chunked(250).forEach {

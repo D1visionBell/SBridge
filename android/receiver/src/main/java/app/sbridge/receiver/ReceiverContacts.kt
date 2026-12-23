@@ -65,7 +65,7 @@ internal fun Context.contactField(label: String, type: Int) =
         addView(TextInputEditText(context).apply { inputType = type })
     }
 
-internal fun ReceiverActivity.editReceiverContact(contact: ReceivedContact?): ModalSheetDialog {
+internal fun ReceiverActivity.editReceiverContact(contact: ReceivedContact?, initialNumber: String = ""): ModalSheetDialog {
     val name = contactField(getString(R.string.r_contact_name), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
     name.editText?.setText(contact?.name.orEmpty())
     val phones = contactField(getString(R.string.r_contact_numbers), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
@@ -73,7 +73,7 @@ internal fun ReceiverActivity.editReceiverContact(contact: ReceivedContact?): Mo
     phones.editText?.apply {
         textDirection = View.TEXT_DIRECTION_LTR
         minLines = 2
-        setText(contact?.numbers?.joinToString("\n").orEmpty())
+        setText(contact?.numbers?.joinToString("\n") ?: initialNumber)
     }
     var change: String? = null
     val form = LinearLayout(this).apply {

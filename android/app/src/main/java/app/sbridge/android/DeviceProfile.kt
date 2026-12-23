@@ -44,7 +44,8 @@ internal object DeviceProfile {
 
     fun callAudioSupport(sdk: Int, telephony: Boolean, method: String?, interceptable: Boolean?) = when {
         !telephony -> Verdict(Support.UNSUPPORTED, "no telephony")
-        sdk < Build.VERSION_CODES.TIRAMISU -> Verdict(Support.UNSUPPORTED, "SIM call audio needs Android 13 or later")
+        !supportsPstnCallAudio(sdk) -> Verdict(Support.UNSUPPORTED, "SIM call audio needs Android 13 or later")
+        sdk == 27 && method != "ROOT" -> Verdict(Support.NEEDS_SETUP, "Hanofer 5300 call audio requires root")
         method == null -> Verdict(Support.NEEDS_SETUP, "no call audio setup method")
         interceptable == null -> Verdict(Support.NEEDS_SETUP, "start call audio to check the firmware")
         interceptable == false -> Verdict(Support.UNKNOWN, "telephony audio unavailable at sample time, check during a SIM call")

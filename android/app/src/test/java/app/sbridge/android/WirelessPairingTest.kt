@@ -7,6 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WirelessPairingTest {
+    @Test fun manualEntryAcceptsLocalizedDigitsAndOnlyAPairingPort() {
+        assertEquals("012345" to 37811, WirelessPairing.manualEntry("۰۱۲۳۴۵", "۳۷۸۱۱"))
+        assertEquals("012345" to null, WirelessPairing.manualEntry("٠١٢٣٤٥", ""))
+        assertNull(WirelessPairing.manualEntry("123456", "1023"))
+        assertNull(WirelessPairing.manualEntry("123456", "65536"))
+        assertNull(WirelessPairing.manualEntry("123456:1234", ""))
+    }
+
     @Test fun timingOutFinishesTheBroadcastAndDiscardsALatePairingResult() {
         val events = mutableListOf<String>()
         val attempt = WirelessPairing.PairingAttempt(8_000) { events.add("finished") }

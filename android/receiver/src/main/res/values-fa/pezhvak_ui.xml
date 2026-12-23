@@ -1,0 +1,16 @@
+<resources>
+    <string name="sb_health_mic">میکروفون</string>
+    <string name="sb_health_blocked">عبور ترافیک متوقف است</string>
+    <string name="sb_health_retry">تلاش دوباره برای VPN</string>
+    <string name="sb_health_repair">در حال بازیابی VPN…</string>
+    <string name="sb_health_blocked_detail">تا اتصال دوبارهٔ VPN یا توقف اشتراک، عبور ترافیک متوقف می‌ماند.</string>
+    <string name="r_pezhvak">بررسی و رفع مشکل</string>
+    <string name="r_pezhvak_accept">شروع آزمایش میکروفون</string>
+    <string name="r_pezhvak_explain">تبادل عدد موفق بود. با شروع آزمایش، صدای زندهٔ شما ارسال می‌شود. از تماس‌گیرنده بخواهید دو رقم بعدی را برعکس تکرار کند.</string>
+    <string name="r_pezhvak_say">به فارسی بگویید %1$s سپس %2$s. از تماس‌گیرنده بخواهید آن‌ها را برعکس تکرار کند.</string>
+    <string name="r_pezhvak_unmute">برای ادامه، میکروفون را از حالت بی‌صدا خارج کنید.</string>
+    <string name="r_pezhvak_pass">صدای زنده تأیید شد. می‌توانید تماس را پایان دهید.</string>
+    <string name="r_pezhvak_ready">در انتظار نمایش اعداد…</string>
+    <string name="r_pezhvak_legacy">تبادل عدد تأیید شد. میکروفون بررسی نشده است.</string>
+    <string name="r_pezhvak_permission">فعال کردن میکروفون</string>
+</resources>

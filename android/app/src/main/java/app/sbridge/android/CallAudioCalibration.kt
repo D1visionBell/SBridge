@@ -49,10 +49,11 @@ internal class CallAudioCalibration {
             if (normal == isNormal && media == path) method else HandsetMethod.DEFAULT
     }
 
-    enum class Outcome { VERIFIED, INTERNAL, NO_PLAYBACK, INCONCLUSIVE }
+    enum class Outcome { VERIFIED, INTERNAL, NO_PLAYBACK, INCONCLUSIVE, MIC_INACTIVE, MIC_SILENT, MIC_REPLY, MEDIA_GAP }
     data class Step(val route: Route, val outcome: Outcome)
     data class Progress(val current: Route?, val total: Int, val finished: List<Step>, val played: Boolean,
-                        val checkingSpeech: Boolean = false) {
+                        val checkingSpeech: Boolean = false, val micRequested: Boolean = false,
+                        val micAccepted: Boolean = false) {
         val number get() = finished.size + if (current != null) 1 else 0
     }
 
@@ -61,14 +62,20 @@ internal class CallAudioCalibration {
     fun progress(): Progress? {
         val current = route.takeIf { running }
         if (current == null && finished.isEmpty()) return null
-        return Progress(current, total, finished.toList(), digital && playedPilot, number?.checkingSpeech == true)
+        return Progress(current, total, finished.toList(), digital && playedPilot, number?.checkingSpeech == true,
+            number?.microphone != null, number?.microphone?.accepted == true)
     }
 
     private fun finishStep() {
         val current = route ?: return
         if (!running) return
+        val mic = number?.microphone
         finished.add(Step(current, when {
             directionsVerified -> Outcome.VERIFIED
+            mic?.gap != null -> Outcome.MEDIA_GAP
+            mic != null && !mic.accepted -> Outcome.MIC_INACTIVE
+            mic != null && !mic.hasSpeech -> Outcome.MIC_SILENT
+            mic != null -> Outcome.MIC_REPLY
             internalOnly -> Outcome.INTERNAL
             digital && phase == Phase.LISTENING && !playedPilot -> Outcome.NO_PLAYBACK
             else -> Outcome.INCONCLUSIVE
@@ -151,6 +158,10 @@ internal class CallAudioCalibration {
     var number: GuidedNumber? = null
         private set
     private var numberPassed = false
+    var requireMic = false
+        private set
+    var micPassed = false
+        private set
     var guidedCall: GuidedCall? = null
         private set
     private var retryNumber = false
@@ -164,7 +175,7 @@ internal class CallAudioCalibration {
     fun spokenNumber(id: String, current: GuidedNumber, pair: Int?, available: Boolean, now: Long): GuidedNumber.Answer {
         if (callId != id || !guidedNumber || number !== current ||
             (phase != Phase.LISTENING && phase != Phase.SPEAKING)) return GuidedNumber.Answer.IGNORED
-        val answer = current.spoken(pair, available, now)
+        val answer = current.microphone?.resolve(pair, available, now) ?: current.spoken(pair, available, now)
         if (answer == GuidedNumber.Answer.CORRECT) numberPassed = true
         return answer
     }
@@ -186,6 +197,7 @@ internal class CallAudioCalibration {
     private val internalOnly get() = digital && playedPilot && digitalResult == AudioBridge.CHECK_DIGITAL_LOCAL
 
     private fun resetDigitalEvidence() {
+        number?.microphone?.discard()
         number = null
         numberPassed = false
         pilotAt = Long.MIN_VALUE
@@ -212,7 +224,7 @@ internal class CallAudioCalibration {
     val downlinkPlayed get() = number?.playback == true || playedPilot || acousticConfirmed || downlink || lateDownlink
     val uplinkReached get() = numberPassed || digitalResult != null || acousticConfirmed || uplink
     val directionsVerified get() = when {
-        guidedNumber -> numberPassed && number?.playback == true
+        guidedNumber -> numberPassed && number?.playback == true && (!requireMic || number?.microphone?.verified == true)
         digital -> playedPilot && digitalResult == AudioBridge.CHECK_DIGITAL_REMOTE
         acoustic -> acousticConfirmed
         else -> downlink && lateDownlink && uplink
@@ -233,7 +245,7 @@ internal class CallAudioCalibration {
 
     fun arm(receiver: String? = null, micTrial: Boolean = false, compare: Boolean = false,
             acoustic: Boolean = false, digital: Boolean = false, endAfterTest: Boolean = false,
-            guidedNumber: Boolean = false, minimumVolume: Boolean = false) {
+            guidedNumber: Boolean = false, minimumVolume: Boolean = false, requireMic: Boolean = false) {
         val pending = retry?.takeIf { it.first == receiver }
         reset(Phase.WAITING)
         retry = pending
@@ -243,6 +255,7 @@ internal class CallAudioCalibration {
         this.digital = digital && receiver != null && !this.micTrial && !this.acoustic
         this.guidedNumber = guidedNumber && receiver != null && !this.micTrial && !tonesOnly && !compare
         this.minimumVolume = minimumVolume && this.guidedNumber
+        this.requireMic = requireMic && this.guidedNumber
         this.endAfterTest = endAfterTest && this.digital
         comparing = (compare || tonesOnly) && receiver != null && !this.micTrial
     }
@@ -361,8 +374,10 @@ internal class CallAudioCalibration {
             best?.route ?: return null
         } else route?.takeIf { phase == Phase.SPEAKING && directionsVerified } ?: return null
         val trial = micTrial
+        val microphone = number?.microphone?.verified == true
         finishStep()
         reset(if (best?.local == true) Phase.INTERNAL else Phase.PASSED)
+        micPassed = microphone
         passedMicTrial = trial
         route = verified
         return verified
@@ -381,11 +396,13 @@ internal class CallAudioCalibration {
             phase = Phase.CONNECTING
             return
         }
+        val gap = number?.microphone?.gap != null
         finishStep()
         resetDigitalEvidence()
         acousticConfirmed = false
         verified = false
-        alternate()?.let { remaining.remove(it); remaining.addFirst(it) }
+        val next = if (gap) remaining.firstOrNull { it.media != route?.media } else alternate()
+        next?.let { remaining.remove(it); remaining.addFirst(it) }
         route = remaining.removeFirstOrNull()
         if (route == null && guidedNumber) {
             reset(Phase.FAILED)
@@ -417,6 +434,8 @@ internal class CallAudioCalibration {
     }
 
     private fun reset(next: Phase) {
+        requireMic = false
+        micPassed = false
         guidedCall = null
         retryNumber = false
         retried.clear()

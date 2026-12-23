@@ -1,6 +1,61 @@
 plugins {
     id("com.android.application")
 }
+
+// Only Sender needs the userspace IP stack. Receiver uses Android's VpnService.
+val gatewayDir = layout.buildDirectory.dir("generated/gatewayJni")
+val ndkHost = when {
+    System.getProperty("os.name").startsWith("Windows") -> "windows-x86_64"
+    System.getProperty("os.name").startsWith("Mac") -> "darwin-x86_64"
+    else -> "linux-x86_64"
+}
+val ndkClang = androidComponents.sdkComponents.sdkDirectory.get().asFile.resolve(
+    "ndk/28.2.13676358/toolchains/llvm/prebuilt/$ndkHost/bin/" +
+        if (ndkHost.startsWith("windows")) "clang.exe" else "clang")
+val gatewayTargets = mapOf(
+    "armeabi-v7a" to ("arm" to "armv7a-linux-androideabi"),
+    "arm64-v8a" to ("arm64" to "aarch64-linux-android"),
+    "x86" to ("386" to "i686-linux-android"),
+    "x86_64" to ("amd64" to "x86_64-linux-android")
+)
+val gatewayTasks = gatewayTargets.mapValues { (abi, target) ->
+    val binary = gatewayDir.get().file("$abi/libsbridgevpn.so").asFile
+    tasks.register<Exec>("buildVpnGateway${target.first}") {
+        workingDir("../vpngateway")
+        inputs.files(fileTree("../vpngateway") { exclude("*_test.go") }, ndkClang)
+        outputs.file(binary)
+        environment("CC", "\"${ndkClang.absolutePath}\" --target=${target.second}26")
+        environment("GOOS", "android")
+        environment("GOARCH", target.first)
+        environment("CGO_ENABLED", "1")
+        commandLine("go", "build", "-mod=readonly", "-buildmode=c-shared", "-trimpath",
+            "-ldflags=-s -w -extldflags=-Wl,-z,max-page-size=16384", "-o", binary, ".")
+    }
+}
+android.sourceSets["main"].jniLibs.directories.add(gatewayDir.get().asFile.absolutePath)
+tasks.configureEach {
+    if (name == "mergeDebugJniLibFolders" || name == "mergeReleaseJniLibFolders") {
+        val abis = if (name == "mergeDebugJniLibFolders") "universal" else providers.gradleProperty("senderAbi").getOrElse("arm")
+        dependsOn(gatewayTasks.filterKeys { abis == "universal" || it == "arm64-v8a" ||
+            (abis == "arm" && it == "armeabi-v7a") }.values)
+    }
+}
+
+// Only the tested 64-bit Hanofer ROM uses this root-side mixer helper.
+run {
+    val nativeDir = layout.buildDirectory.dir("generated/hanoferJni")
+    val binary = nativeDir.get().file("arm64-v8a/libsbridge_gain.so").asFile
+    val source = file("src/main/cpp/hanofer_gain.c")
+    val buildGain = tasks.register<Exec>("buildHanoferGain") {
+        inputs.files(source, ndkClang)
+        outputs.file(binary)
+        doFirst { binary.parentFile.mkdirs() }
+        commandLine(ndkClang, "--target=aarch64-linux-android27", "-Os", "-Wall", "-Werror",
+            "-fPIE", "-pie", "-Wl,-z,max-page-size=16384", source, "-llog", "-o", binary)
+    }
+    android.sourceSets["main"].jniLibs.directories.add(nativeDir.get().asFile.absolutePath)
+    tasks.named("preBuild").configure { dependsOn(buildGain) }
+}
 android {
     namespace = "app.sbridge.android"
     compileSdk = 36
@@ -10,7 +65,7 @@ android {
     sourceSets["main"].jniLibs.directories.add("../shared/src/main/jniLibs")
     sourceSets["androidTest"].kotlin.directories.add("../shared/src/androidTest/java")
 
-    buildFeatures { aidl = true }
+    buildFeatures { aidl = true; buildConfig = true }
 
     // Compress native libraries in standalone APKs. Keep emulator support in debug builds.
     packaging.jniLibs.useLegacyPackaging = true
@@ -63,8 +118,8 @@ android {
         applicationId = "app.sbridge.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 90
-        versionName = "0.1.87"
+        versionCode = 94
+        versionName = "0.1.91"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -83,6 +138,7 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
     androidTestImplementation("androidx.test:core:1.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")

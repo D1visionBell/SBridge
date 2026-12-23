@@ -6,6 +6,7 @@
 # Offline guided number tests access libvosk by name through JNA.
 -keep class org.vosk.** { *; }
 -keep class com.sun.jna.** { *; }
+-keep interface app.sbridge.android.VpnGatewayLib { *; }
 # JNA's optional desktop window handles are never requested on Android.
 -dontwarn java.awt.Component
 -dontwarn java.awt.GraphicsEnvironment

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_link_check_testing">در حال آزمایش: %1$s</string>
-    <string name="sb_link_check_attempt">تلاش %1$d · %2$s: %3$s (%4$d میلی‌ثانیه)</string>
+    <string name="sb_link_check_testing">در حال بررسی %1$s…</string>
+    <string name="sb_link_check_retrying">تلاش دوباره · %1$s</string>
+    <string name="sb_link_check_no_reply">گوشی دیگر پاسخ نداد</string>
     <string name="sb_link_check_ready">تنظیمات گوشی</string>
     <string name="sb_link_check_discovery">جست‌وجوی بلوتوث</string>
     <string name="sb_link_check_gatt">برقراری اتصال بلوتوث</string>
@@ -21,11 +22,11 @@
     <string name="sb_link_check_link_lost">اتصال بلوتوث قطع شد</string>
     <string name="sb_link_check_timeout">مهلت انتظار تمام شد</string>
     <string name="sb_link_check_send_failed">پیام آزمایشی ارسال نشد</string>
-    <string name="sb_link_check_rtt">رفت‌وبرگشت پیام آزمایشی · %1$d میلی‌ثانیه</string>
-    <string name="sb_link_check_resent">پاسخ پس از تلاش مجدد · %1$d میلی‌ثانیه از اولین ارسال</string>
+    <string name="sb_link_check_rtt">آزمایش موفق · رفت‌وبرگشت %1$d میلی‌ثانیه</string>
+    <string name="sb_link_check_resent">تلاش مجدد موفق · %1$d میلی‌ثانیه از اولین ارسال</string>
     <string name="sb_link_check_allow">مجوزهای بلوتوث را در تنظیمات اندروید بررسی کنید. در گوشی‌های قدیمی‌تر دسترسی مکان را هم بررسی کنید.</string>
     <string name="sb_link_check_pair">در هر دو برنامه بررسی کنید که گوشی درست جفت شده باشد.</string>
     <string name="sb_link_check_restricted">اندروید فعالیت پس‌زمینه را محدود کرده است. هر دو برنامه را باز نگه دارید و دوباره امتحان کنید.</string>
-    <string name="sb_link_check_reply">برنامه را روی گوشی مقابل باز کنید و تست پیام را تکرار کنید.</string>
+    <string name="sb_link_check_reply">ایزی‌کال را روی گوشی دیگر باز کنید و دوباره امتحان کنید.</string>
     <string name="sb_link_check_near">گوشی‌ها را نزدیک هم بگذارید و با هر دو برنامه باز دوباره امتحان کنید.</string>
 </resources>

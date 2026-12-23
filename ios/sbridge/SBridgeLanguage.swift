@@ -75,6 +75,10 @@ func sbText(_ key: String, _ arguments: CVarArg...) -> String {
     return arguments.isEmpty ? format : String(format: format, locale: language.locale, arguments: arguments)
 }
 
+func receiverText(_ key: String) -> String {
+    SBridgeLanguage.current.bundle?.localizedString(forKey: key, value: key, table: "ReceiverFeatures") ?? key
+}
+
 func senderHealthText(_ key: String, _ arguments: CVarArg...) -> String {
     let language = SBridgeLanguage.current
     let format = language.bundle?.localizedString(forKey: key, value: key, table: "SenderHealth") ?? key

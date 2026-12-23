@@ -1,6 +1,11 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Turn On App Icon Badges in Settings": {
+      "localizations": {
+        "fa": {"stringUnit": {"state": "translated", "value": "فعال کردن نشان روی آیکون برنامه در تنظیمات"}}
+      }
+    },
     "Preview Sound": {
       "localizations": {
         "fa": {"stringUnit": {"state": "translated", "value": "پخش نمونهٔ صدا"}}

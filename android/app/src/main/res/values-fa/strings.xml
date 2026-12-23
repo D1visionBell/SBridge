@@ -12,10 +12,10 @@
     <string name="s_toggle_off">خاموش</string>
     <string name="s_relay_resume_notice">برای ادامهٔ انتقال، برنامه را باز کنید.</string>
     <string name="s_relay_resume_channel">توقف انتقال</string>
-    <string name="s_pause_device">توقف موقت</string>
+    <string name="s_pause_device">مکث</string>
     <string name="s_resume_device">ادامه</string>
-    <string name="s_pause_device_detail">توقف موقت این دستگاه را جفت‌شده نگه می‌دارد، اما تا وقتی ادامه ندهید انتقال به آن و اتصال دوباره متوقف می‌شود.</string>
-    <string name="s_resume_device_detail">متوقف شده است. تا وقتی ادامه ندهید، تماس‌ها و پیامک‌ها به این دستگاه منتقل نمی‌شوند.</string>
+    <string name="s_pause_device_detail">با مکث، انتقال و اتصال خودکار متوقف می‌شود. جفت‌سازی باقی می‌ماند.</string>
+    <string name="s_resume_device_detail">برای دریافت تماس و پیامک، «ادامه» را بزنید.</string>
     <string name="s_permission_tap_to_allow">نیاز به دسترسی – برای اجازه ضربه بزنید</string>
     <string name="s_audio_recommended">پیشنهادی</string>
     <string name="s_expanded">باز</string>

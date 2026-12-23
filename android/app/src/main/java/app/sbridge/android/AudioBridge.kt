@@ -14,7 +14,7 @@ import kotlin.math.sin
 // Loopback protocol between the relay and the call audio component that runs as the shell user.
 // Both sides prove the shared token before any audio flows. Messages are type, 16-bit length, payload.
 internal object AudioBridge {
-    const val VERSION = 62
+    val VERSION = if (HanoferAudio.matchesDevice()) 68 else 62
     const val HANDSET_ISOLATION_FAILED = "Android couldn't keep audio off the sending phone."
     const val TELEPHONY_AUDIO_UNAVAILABLE = "Android doesn't expose the call audio route on this phone."
     const val SAMPLE_RATE = Opus.SAMPLE_RATE
@@ -52,6 +52,10 @@ internal object AudioBridge {
     const val NETWORK = 0x52
     const val CALL_PROGRESS = 0x53
     const val RADIO = 0x54
+    const val END_FOREGROUND = 0x55
+
+    fun validEndRequest(expected: Int, actual: Int, ageMs: Long) =
+        expected in 1..2 && expected == actual && ageMs in 0L..750L
 
     // SERVER_HELLO capability bits.
     const val CAN_INJECT = 1
@@ -207,7 +211,12 @@ internal object AudioBridge {
     fun uplinkQueueFrames(wifi: Boolean, extraBluetoothFrames: Int) =
         if (wifi) WIFI_UPLINK_QUEUE_FRAMES else LIVE_QUEUE_FRAMES + extraBluetoothFrames
 
-    class UplinkPcm(private val extraBufferFrames: Int = 0) {
+    class UplinkPcm(private val extraBufferFrames: Int = 0, private val hanofer: Boolean = false) {
+        var queueMs = 0L
+            private set
+        var playedFrames = 0
+            private set
+        val awaitingSpeech get() = buffering
         private val gap = ByteArray(FRAME_BYTES)
         private val fade = SAMPLE_RATE / 250
         private var lastSample = 0
@@ -237,7 +246,11 @@ internal object AudioBridge {
                 if (queue.remove(head)) expiredFrames++
             }
             // Refill before playing so brief uneven arrivals do not immediately become silence.
-            val reserveFrames = BUFFER_FRAMES + if (queue.peek()?.wifi == true) 2 else extraBufferFrames
+            val reserveFrames = when {
+                queue.peek()?.wifi == true -> BUFFER_FRAMES + 2
+                hanofer -> 2
+                else -> BUFFER_FRAMES + extraBufferFrames
+            }
             if (buffering && queue.size < reserveFrames) return null
             // Recover at most one frame of accumulated delay without shrinking the jitter reserve.
             // A fresh Wi-Fi burst alone is not backlog. Never trim voiced or partial frames.
@@ -248,6 +261,10 @@ internal object AudioBridge {
             }
             val pcm = queue.poll()
             if (pcm != null) {
+                if (hanofer) {
+                    queueMs += (now - pcm.queuedAt).coerceAtLeast(0)
+                    playedFrames++
+                }
                 consecutiveMissing = 0
                 buffering = false
             } else if (++consecutiveMissing == BUFFER_FRAMES) {

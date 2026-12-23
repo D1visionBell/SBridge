@@ -4,12 +4,30 @@ internal class ReceiverCredential(val id: String, val key: ByteArray, val legacy
 
 internal enum class LinkTransport { BLE, LAN }
 
+// With a modern (non-legacy) pairing the LAN Wi-Fi route can carry the link while
+// Bluetooth is off, so Bluetooth is only strictly needed for enrollment or legacy pairings.
+internal fun needsBluetoothForLink(enrolling: Boolean, credentials: List<ReceiverCredential>) =
+    enrolling || credentials.none { !it.legacy }
+
 internal class ReceiverLink(val id: String, val supportsPingReply: Boolean = false, val supportsSmsTombstones: Boolean = false,
                             val supportsSmsLan: Boolean = false, val supportsCalibration: Boolean = false,
                             val supportsEndReceipt: Boolean = false, val diagnosticRole: String? = null,
-                            val persistentCall: Boolean = false,
+                            val persistentCall: Boolean = false, val supportsLanHotspot: Boolean = false,
                             val transport: LinkTransport = LinkTransport.BLE) {
     var supportsAudioRetry = false
+    var supportsPezhvak = false
+    // Repeated requests on this exact authenticated link must not restart audio again.
+    private var resumed: String? = null
+    private var resumedAt = 0L
+    private var retainedAudio = false
+    fun acknowledgedResume(id: String, audio: Boolean, now: Long) {
+        resumed = id
+        retainedAudio = audio
+        resumedAt = now
+    }
+
+    fun resumeReply(id: String, now: Long): Boolean? =
+        retainedAudio.takeIf { resumed == id && now - resumedAt in 0L..12_000L }
     var cocRetryAfter = 0L
     // Effective ready-message capabilities, set by whichever transport authenticated
     // this link so RelayService gates behave the same on BLE and LAN routes.

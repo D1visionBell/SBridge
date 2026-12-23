@@ -66,7 +66,8 @@ class SenderDataSyncTest {
                 } else {
                     for (id in 1..101) {
                         val type = if (id <= 2) Sms.MESSAGE_TYPE_INBOX else Sms.MESSAGE_TYPE_SENT
-                        addRow(arrayOf<Any>("1234567", "Text", id * 1_000L, 1, type, id, 1, if (id == 2) 2 else 1))
+                        addRow(arrayOf<Any>("1234567", "Text", id * 1_000L, 1, type, id, 1, if (id == 2) 2 else 1,
+                            when (id) { 3 -> Sms.STATUS_COMPLETE; 4 -> Sms.STATUS_FAILED; else -> Sms.STATUS_NONE }))
                     }
                 }
             }
@@ -96,9 +97,13 @@ class SenderDataSyncTest {
             val expanded = sync(CALL_HISTORY_LIMIT)
             val synced = expanded.filter { it.getString("type") == "sms_batch" }.flatMap { batch ->
                 val items = batch.getJSONArray("items")
-                (0 until items.length()).map { items.getJSONObject(it).getString("id") }
+                (0 until items.length()).map(items::getJSONObject)
             }
-            assertEquals(live, synced.take(2))
+            assertEquals(live, synced.take(2).map { it.getString("id") })
+            assertFalse(synced[0].has("delivered"))
+            assertTrue(synced[2].getBoolean("delivered"))
+            assertFalse(synced[3].getBoolean("delivered"))
+            assertFalse(synced[4].has("delivered"))
             assertTrue(expanded.last().getBoolean("moreSMS"))
             assertEquals("calls_batch", expanded[1].getString("type"))
             assertEquals(500, rows(expanded).size)

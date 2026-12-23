@@ -2,6 +2,7 @@ package app.sbridge.receiver
 
 import app.sbridge.android.Opus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -38,6 +39,34 @@ class AdaptiveSpeechPlaybackTest {
         assertTrue(buffer.offer(payload, 2))
         assertEquals(4L, number(buffer.next()))
         assertEquals(5L, number(buffer.next()))
+    }
+
+    @Test fun missingFrameExposesTheFollowingPacketForInBandFec() {
+        val single = AdaptiveSpeechPlayback(paired = false)
+        val first = byteArrayOf(1)
+        val third = byteArrayOf(3)
+        single.offer(first, 0)
+        single.offer(first, 1)
+        single.offer(third, 3)
+        assertEquals(0L, number(single.next()))
+        assertEquals(1L, number(single.next()))
+        assertSame(SpeechTick.Missing, single.next())
+        assertSame(third, single.fecPacket())
+        assertEquals(3L, number(single.next()))
+        assertNull(single.fecPacket())
+
+        val gap = AdaptiveSpeechPlayback(paired = false)
+        val fourth = byteArrayOf(4)
+        gap.offer(first, 0)
+        gap.offer(first, 1)
+        gap.offer(fourth, 4)
+        assertEquals(0L, number(gap.next()))
+        assertEquals(1L, number(gap.next()))
+        assertSame(SpeechTick.Missing, gap.next())
+        assertNull(gap.fecPacket())
+        assertSame(SpeechTick.Missing, gap.next())
+        assertSame(fourth, gap.fecPacket())
+        assertEquals(4L, number(gap.next()))
     }
 
     @Test fun emptyBluetoothQueueCanWaitUntilThePlaybackDeadline() {
@@ -106,6 +135,57 @@ class AdaptiveSpeechPlaybackTest {
         repeat(3) { buffer.offer(payload, callFrames + 3 + it, receivedAt = recoveredAt) }
         assertEquals(callFrames + 3, number(buffer.next(now = recoveredAt)))
         assertTrue(buffer.report().contains("expired=2"))
+    }
+
+    // Raw 10 ms playout is retained for future negotiation. The Android Receiver currently
+    // negotiates Opus downlink only (BleReceiver.ready omits lan_pcm_10), so these checks keep
+    // the dormant buffer honest without claiming it is active in Android diagnostics.
+    @Test fun retainedUnnegotiatedRawQueueFitsPowerSaveBursts() {
+        val buffer = AdaptiveSpeechPlayback(paired = false)
+        repeat(16) { number ->
+            assertFalse(buffer.offer(payload, number.toLong(), receivedAt = 0, raw = true))
+        }
+        assertTrue(buffer.offer(payload, 16, receivedAt = 0, raw = true))
+        assertTrue(buffer.report().contains("trimmed=1"))
+        assertEquals(1L, number(buffer.next(now = 0)))
+        repeat(15) { index -> assertEquals(2L + index, number(buffer.next(now = 0))) }
+    }
+
+    @Test fun retainedUnnegotiatedRawBurstsRetainMoreThanOneHundredMillisecondsWithoutTrimming() {
+        val buffer = AdaptiveSpeechPlayback(paired = false)
+        repeat(12) { number ->
+            assertFalse(buffer.offer(payload, number.toLong(), receivedAt = 0, raw = true))
+        }
+        assertTrue(buffer.report().contains("trimmed=0"))
+        repeat(12) { index -> assertEquals(index.toLong(), number(buffer.next(now = 0))) }
+        assertTrue(buffer.report().contains("target=20ms"))
+    }
+
+    @Test fun retainedUnnegotiatedRawJitterBufferUsesRawAgeAndGrowsToABoundedTarget() {
+        val stale = AdaptiveSpeechPlayback(paired = false)
+        stale.offer(payload, 0, receivedAt = 0, raw = true)
+        stale.offer(payload, 1, receivedAt = 0, raw = true)
+        assertNull(stale.next(now = 180))
+        assertTrue(stale.report().contains("expired=2"))
+
+        val buffer = AdaptiveSpeechPlayback(paired = false)
+        var expectedTarget = 2
+        var frame = 0L
+        repeat(12) {
+            repeat(expectedTarget) {
+                assertFalse(buffer.offer(payload, frame++, receivedAt = 0, raw = true))
+            }
+            val first = frame - expectedTarget
+            repeat(expectedTarget) { index ->
+                assertEquals(first + index, number(buffer.next(now = 0)))
+            }
+            assertSame(SpeechTick.Missing, buffer.next(now = 0))
+            assertSame(SpeechTick.Missing, buffer.next(now = 0))
+            assertNull(buffer.next(now = 0))
+            expectedTarget = minOf(12, expectedTarget + 1)
+            assertTrue(buffer.report().contains("target=${expectedTarget * 10}ms"))
+        }
+        assertTrue(buffer.report().contains("target=120ms"))
     }
 
     @Test fun concealmentCrossfadesAndEndsAfterTwoFrames() {

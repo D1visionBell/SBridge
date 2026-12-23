@@ -3,6 +3,9 @@ package app.sbridge.receiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import app.sbridge.android.SmsGuardPolicyStore
+import app.sbridge.android.SmsGuardText
+import app.sbridge.android.SnapshotSmsGuardPolicyStore
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
@@ -20,11 +23,22 @@ internal data class SmsLocal(
     val archived: Set<String> = emptySet(),
     val deletedRows: Map<String, Set<Long>> = emptyMap(),
     val readGeneration: String? = null,
+    val guardBlacklist: Set<String> = emptySet(),
+    val guardWhitelist: Set<String> = emptySet(),
+    val guardAllowed: Set<String> = emptySet(),
+    val quarantineSpam: Boolean = false,
 ) {
+    private val guardPolicySnapshot by lazy {
+        SnapshotSmsGuardPolicyStore(guardBlacklist, guardWhitelist)
+    }
+
     fun withReadAccess(enabled: Boolean, generation: String?) = copy(
         mirrorRead = enabled, readGeneration = generation,
         pending = if (enabled && generation == readGeneration) pending else emptySet()
     )
+
+    /** Builds the normalized policy snapshot at most once per local state instance. */
+    internal fun guardPolicy(): SmsGuardPolicyStore = guardPolicySnapshot
 
     fun normalizedThreads(country: String): SmsLocal {
         fun key(value: String) = iranianThreadKey(value, country) ?: value
@@ -32,14 +46,36 @@ internal data class SmsLocal(
         for ((address, folder) in folders) if (key(address) == address) mergedFolders[address] = folder
         return copy(muted = muted.mapTo(mutableSetOf(), ::key), blocked = blocked.mapTo(mutableSetOf(), ::key),
             pinned = pinned.mapTo(mutableSetOf(), ::key), archived = archived.mapTo(mutableSetOf(), ::key),
-            folders = mergedFolders)
+            folders = mergedFolders,
+            guardBlacklist = normalizeGuardSenders(guardBlacklist),
+            guardWhitelist = normalizeGuardSenders(guardWhitelist))
+    }
+
+    fun allowGuardSender(address: String): SmsLocal {
+        val key = SmsGuardText.normalizeSender(address)
+        if (key.isEmpty()) return this
+        fun matches(value: String) = SmsGuardText.normalizeSender(value) == key
+        return copy(
+            guardWhitelist = guardWhitelist.filterNot(::matches).toSet() + key,
+            guardBlacklist = guardBlacklist.filterNot(::matches).toSet(),
+        )
+    }
+
+    fun blockGuardSender(address: String): SmsLocal {
+        val key = SmsGuardText.normalizeSender(address)
+        if (key.isEmpty()) return this
+        fun matches(value: String) = SmsGuardText.normalizeSender(value) == key
+        return copy(
+            guardWhitelist = guardWhitelist.filterNot(::matches).toSet(),
+            guardBlacklist = guardBlacklist.filterNot(::matches).toSet() + key,
+        )
     }
 
     fun unread(sms: ReceivedSms) = sms.direction == "in" && !(read[sms.id] ?: sms.read ?: true)
     fun isDeleted(sms: ReceivedSms) = sms.id in deleted || sms.row?.let { deletedRows[sms.id]?.contains(it) } == true
 
     fun deleting(ids: Set<String>) = copy(read = read - ids, pending = pending - ids,
-        deleted = deleted + ids, starred = starred - ids)
+        deleted = deleted + ids, starred = starred - ids, guardAllowed = guardAllowed - ids)
 
     fun encode() = JSONObject().put("read", JSONObject(read)).put("pending", JSONArray(pending))
         .put("deleted", JSONArray(deleted)).put("starred", JSONArray(starred))
@@ -47,6 +83,8 @@ internal data class SmsLocal(
         .put("folders", JSONObject(folders)).put("mirrorRead", mirrorRead).put("readGeneration", readGeneration)
         .put("pinned", JSONArray(pinned)).put("archived", JSONArray(archived))
         .put("deletedRows", JSONObject(deletedRows.mapValues { JSONArray(it.value) }))
+        .put("guardBlacklist", JSONArray(guardBlacklist)).put("guardWhitelist", JSONArray(guardWhitelist))
+        .put("guardAllowed", JSONArray(guardAllowed)).put("quarantineSpam", quarantineSpam)
 
     companion object {
         fun decode(json: JSONObject?): SmsLocal {
@@ -64,10 +102,18 @@ internal data class SmsLocal(
                     (value as? JSONArray)?.let { rows ->
                         (0 until rows.length()).mapNotNull { rows.optLong(it, -1).takeIf { row -> row > 0 } }.toSet()
                     }
-                }, json.opt("readGeneration") as? String)
+                }, json.opt("readGeneration") as? String,
+                normalizeGuardSenders(set("guardBlacklist")),
+                normalizeGuardSenders(set("guardWhitelist")),
+                set("guardAllowed"), json.optBoolean("quarantineSpam"))
         }
     }
 }
+
+private fun normalizeGuardSenders(values: Iterable<String>): Set<String> =
+    values.mapNotNullTo(mutableSetOf()) { value ->
+        SmsGuardText.normalizeSender(value).takeIf(String::isNotEmpty)
+    }
 
 internal fun matchingSms(messages: List<ReceivedSms>, name: String, query: String): ReceivedSms? =
     messages.firstOrNull { it.body.contains(query, ignoreCase = true) }
@@ -256,7 +302,7 @@ internal class SmsNotificationAction : android.content.BroadcastReceiver() {
                         val changed = app.saveSmsLocal { it.copy(read = it.read + (id to true),
                             pending = if (it.mirrorRead) it.pending + id else it.pending) }
                         if (changed != null) {
-                            app.getSystemService(android.app.NotificationManager::class.java).cancel("sms:$id", 22)
+                            app.cancelSmsAlerts(setOf(id))
                             ReceiverDiskIo.onMain { publishOffline(changed) }
                         }
                     }
@@ -306,12 +352,17 @@ private fun publishOffline(data: ReceiverData) {
 internal fun Context.saveSmsLocal(transform: (SmsLocal) -> SmsLocal): ReceiverData? {
     val vault = ReceiverVault(this)
     return vault.locked {
+        // Re-check under the vault lock: a queued offline write must not recreate files after unpair.
+        if (!app.sbridge.android.PairKey(this).exists()) return@locked null
         val data = vault.load(removeScratch = false)
         if (!vault.writable) return@locked null
         val updated = transform(data.smsLocal)
+        val suppressed = updated.suppressedSmsAlertIds(data.smsLocal, data.messages, data.country)
         val deleted = updated.deleted - data.smsLocal.deleted
         val changed = data.copy(smsLocal = updated, messages = data.messages.filterNot { it.id in deleted })
-        changed.takeIf { runCatching { vault.save(changed) }.isSuccess }
+        val saved = runCatching { vault.save(changed) }.isSuccess
+        if (saved) cancelSmsAlerts(suppressed + deleted)
+        changed.takeIf { saved }
     }
 }
 

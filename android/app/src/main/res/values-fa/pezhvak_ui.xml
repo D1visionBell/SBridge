@@ -1,0 +1,19 @@
+<resources>
+    <string name="sb_health_paused">متوقف</string>
+    <string name="s_pezhvak_gap">انتقال بسته‌های صدا متوقف شد</string>
+    <string name="s_pezhvak_unconfirmed">تست میکروفون شروع نشد</string>
+    <string name="s_pezhvak_silent">گفتار واضحی از میکروفون نرسید</string>
+    <string name="s_pezhvak_reply">پاسخ معکوس تأیید نشد</string>
+    <string name="s_pezhvak_check">بررسی و رفع مشکل</string>
+    <string name="s_pezhvak_mic">در نسخهٔ جدید پس از وارد کردن اعداد، روی گیرنده «شروع آزمایش میکروفون» را بزنید. دو رقم تازه را جداگانه به فارسی بگویید. از تماس‌گیرنده بخواهید فقط همین دو رقم را برعکس تکرار کند. سه گوشی را در اتاق‌های جدا بگذارید.</string>
+    <string name="s_pezhvak_wait">تبادل عدد تأیید شد. آزمایش میکروفون را روی گیرنده شروع کنید. این گوشی را از هر دو نفر دور نگه دارید.</string>
+    <string name="s_pezhvak_live">در انتظار تکرار معکوس دو رقم تازه از سوی تماس‌گیرنده.</string>
+    <string name="s_pezhvak_done">تبادل عدد و صدای زندهٔ میکروفون گیرنده روی این مسیر تأیید شد. می‌توانید تماس را پایان دهید.</string>
+    <string name="s_pezhvak_legacy">تبادل عدد موفق بود. میکروفون گیرنده بررسی نشده است. برای آزمایش آن هر دو برنامه را به‌روز کنید.</string>
+    <string name="s_pezhvak_inconclusive">صدای میکروفون گیرنده تأیید نشد. تنظیم پیشین صدا حفظ شد.</string>
+    <string name="s_pezhvak_basic">گیرنده فقط از آزمون عدد پشتیبانی می‌کند. این آزمون میکروفون گیرنده را تأیید نمی‌کند.</string>
+    <string name="s_pezhvak_complete">شروع آزمایش تماس پژواک</string>
+    <string name="s_pezhvak_background">بررسی تنظیمات باتری</string>
+    <string name="s_pezhvak_no_input">گفتار واضحی از گیرنده نرسید. بی‌صدا بودن و مجوز میکروفون را بررسی کنید. تنظیمات قبلی حفظ شد.</string>
+    <string name="s_pezhvak_none">برای بررسی هر دو گوشی، در بخش اتصال یک گیرنده را جفت کنید.</string>
+</resources>

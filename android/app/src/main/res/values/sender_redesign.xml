@@ -1,7 +1,7 @@
 <resources>
     <string name="s_ui_welcome_title">One SIM.\nTwo phones.</string>
-    <string name="s_ui_welcome_detail">Get calls and texts from this Android phone on a second phone.</string>
-    <string name="s_ui_start_guide">Start setup guide</string>
+    <string name="s_ui_welcome_detail">Receive calls and texts from this SIM on another phone.</string>
+    <string name="s_ui_start_guide">Start setup</string>
     <string name="s_ui_skip_setup">Skip setup</string>
     <string name="s_ui_connection_intro">Scan with SBridge on the other phone.</string>
     <string name="s_ui_guide_progress">Step %1$d of %2$d</string>

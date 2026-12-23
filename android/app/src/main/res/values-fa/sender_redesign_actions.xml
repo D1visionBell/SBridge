@@ -13,8 +13,8 @@
     <string name="s_device_paused">متوقف</string>
     <string name="s_device_offline">آفلاین</string>
     <string name="s_disconnect_device">قطع اتصال</string>
-    <string name="s_receiver_test">تست</string>
-    <string name="s_add_receiver">افزودن دستگاه گیرنده</string>
+    <string name="s_receiver_test">آزمایش</string>
+    <string name="s_add_receiver">افزودن گیرنده</string>
     <string name="s_receivers_connected">%1$d دستگاه متصل</string>
     <string name="s_forget_device_title">‏%1$s فراموش شود؟</string>
     <string name="s_forget_device_detail">این دستگاه برای اتصال دوباره به کد جفت‌سازی تازه نیاز دارد.</string>

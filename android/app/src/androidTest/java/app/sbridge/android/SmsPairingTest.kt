@@ -15,6 +15,32 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SmsPairingTest {
+    @Test fun recordingAccessIsPerDeviceAndClearedOnForget() {
+        val pairs = PairedReceivers(InstrumentationRegistry.getInstrumentation().targetContext)
+        val first = UUID.randomUUID().toString()
+        val second = UUID.randomUUID().toString()
+        try {
+            for (id in listOf(first, second)) pairs.save(null, id, null, false, PairKey.random())
+            assertFalse(pairs.sharesRecordings(first))
+            pairs.shareRecordings(first, true)
+            assertTrue(pairs.sharesRecordings(first))
+            assertFalse(pairs.sharesRecordings(second))
+            pairs.pause(first, true)
+            assertFalse(pairs.sharesRecordings(first))
+            pairs.pause(first, false)
+            pairs.shareRecordings(first, false)
+            assertFalse(pairs.sharesRecordings(first))
+            pairs.shareRecordings(first, true)
+            pairs.forget(first)
+            pairs.shareRecordings(first, true)
+            pairs.save(null, first, null, false, PairKey.random())
+            assertFalse(pairs.sharesRecordings(first))
+        } finally {
+            pairs.forget(first)
+            pairs.forget(second)
+        }
+    }
+
     @Test fun expiredInFlightScheduleBecomesUnconfirmedWithoutReplaying() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val pairings = PairedReceivers(context)

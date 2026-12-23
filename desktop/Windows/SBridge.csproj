@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- 0.1.2: SBridge port of the upstream windows-0.1.1-preview receiver
+         (renamed, SBridge BLE UUID family, SBridge icon/storage). -->
+    <Version>0.1.2</Version>
+    <AssemblyName>SBridge</AssemblyName>
+    <Product>SBridge</Product>
+    <ApplicationIcon>SBridge.ico</ApplicationIcon>
+    <RootNamespace>SBridge</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Logo.png is a copy of the SBridge app icon
+         (ios/sbridge/Assets.xcassets/SBridgeAppIcon.appiconset/AppIcon.png);
+         SBridge.ico was generated from the same image. -->
+    <Resource Remove="Logo.png"/>
+    <Resource Include="Logo.png"/>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <InternalsVisibleTo Include="Checks"/>
+  </ItemGroup>
+</Project>

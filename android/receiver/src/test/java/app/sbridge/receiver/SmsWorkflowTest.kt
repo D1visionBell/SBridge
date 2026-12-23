@@ -7,6 +7,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SmsWorkflowTest {
+    @Test fun deliverySurvivesOlderSnapshotsAndProviderRowEnrichment() {
+        val sent = ReceivedSms("abc", "+123", "hello", 123L, "out")
+        for (result in listOf(true, false)) {
+            val receipt = sent.copy(delivered = result)
+            val merged = mergeSms(listOf(sent.copy(row = 2L)), listOf(receipt)).single()
+            assertEquals(2L, merged.row)
+            assertEquals(result, merged.delivered)
+        }
+        assertNull(mergeSms(listOf(sent), emptyList()).single().delivered)
+    }
+
     @Test fun inboxReusesGroupingUntilHistoryCountryOrSendAttemptsChange() {
         var normalized = 0
         val groups = InboxThreads { address, country -> normalized++; "$country:$address" }
@@ -171,11 +182,32 @@ class SmsWorkflowTest {
         val bound = old.copy(id = "bound", body = "@example.com #232323", date = now)
         val other = old.copy(id = "other", address = "1414", body = "Code 123456")
         val initial = ReceiverData(messages = listOf(old))
-        val source = initial.recentOtpSuggestions(now).single().source
+        val unbound = initial.recentOtpSuggestions(now).toList()
         val updated = initial.copy(messages = listOf(bound, old, other, new)).recentOtpSuggestions(now).toList()
 
-        assertEquals(listOf("bound", "new", "other"), updated.map { it.message.id })
-        assertEquals("937518", updated.single { it.source == source }.otp.code)
+        assertTrue(unbound.isEmpty())
+        assertEquals(listOf("bound"), updated.map { it.message.id })
+        assertEquals("232323", updated.single().otp.code)
+        assertEquals("domain:example.com", updated.single().source)
+    }
+
+    @Test fun domainlessAutofillCodesStayOutOfRecentSuggestions() {
+        val now = 1_000_000L
+        val plain = ReceivedSms("plain", "1313", "Your verification code is 482013", now, "in")
+        val bound = ReceivedSms("bound", "1313", "Your code is 937518\n@example.com #937518", now, "in")
+        val suggestions = ReceiverData(messages = listOf(plain, bound)).recentOtpSuggestions(now).toList()
+        assertEquals(listOf("bound"), suggestions.map { it.message.id })
+        assertEquals("example.com", suggestions.single().otp.domain)
+    }
+
+    @Test fun autofillRequiresVerifiedDomainAndRejectsMismatches() {
+        val bound = RelayOtp("482013", "example.com")
+        val plain = RelayOtp("482013", null)
+        assertFalse(otpDomainBinding(plain, null, verified = true))
+        assertFalse(otpDomainBinding(bound, "example.com", verified = false))
+        assertFalse(otpDomainBinding(bound, "bank.example", verified = true))
+        assertTrue(otpDomainBinding(bound, "example.com", verified = true))
+        assertTrue(otpDomainBinding(bound, null, verified = true))
     }
 
     @Test fun autofillRecognizesExplicitOtpFieldsWithoutGuessingGenericInputs() {

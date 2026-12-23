@@ -56,7 +56,7 @@
         <string>_sbridge._tcp</string>
     </array>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Find your paired Android on the local Wi-Fi network and connect to it for calls, messages, sync, and call audio.</string>
+    <string>Find your paired Android on the local Wi-Fi network and connect to it for calls, messages, sync, call audio, and downloading call recordings.</string>
     <key>NSSiriUsageDescription</key>
     <string>Let Siri place calls through the SIM in your paired Android phone.</string>
     <key>NSSupportsLiveActivities</key>

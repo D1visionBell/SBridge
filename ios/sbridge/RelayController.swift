@@ -323,6 +323,10 @@ final class RelayController: NSObject, ObservableObject {
     typealias SimRoutes = RelaySIMRoutes
 
     struct SenderStatus: Decodable {
+        let vpn_allowed: Bool?
+        let vpn_tunnel: Bool?
+        let vpn_host: String?
+        let vpn_port: Int?
         let battery: Int?
         let network_allowed: Bool
         let network_ready: Bool?
@@ -401,6 +405,7 @@ final class RelayController: NSObject, ObservableObject {
         let dial: Bool
         let end_call: Bool?
         let end_status: Bool?
+        let decline_ringing: Bool?
         let compact_ready: Bool?
         let sim_phone_accounts: Bool?
         let audio: String
@@ -411,6 +416,8 @@ final class RelayController: NSObject, ObservableObject {
         let audio_route: Bool?
         let audio_route_v2: Bool?
         let audio_retry: Bool?
+        let pezhvak: Bool?
+        let audio_path: Bool?
         let active_call_id: String?
         let texts: Bool?
         let contacts: Bool?
@@ -428,6 +435,7 @@ final class RelayController: NSObject, ObservableObject {
         let call_decline_sms: Bool?
         let sms_status: Bool?
         let sms_message_id: Bool?
+        let recordings: Bool?
         let lan_promote_v1: Bool?
     }
 
@@ -454,6 +462,7 @@ final class RelayController: NSObject, ObservableObject {
         let audio_calibration: Bool?
         let audio_digital: Bool?
         let audio_number: Bool?
+        let pezhvak_mic: Bool?
         let audio_health: Bool?
         let diagnostic_id: String?
         let libopus_downlink: Bool?
@@ -512,6 +521,12 @@ final class RelayController: NSObject, ObservableObject {
         let audio_session: Int?
     }
 
+    private struct SMSDelivery: Decodable {
+        let id: String
+        let message_id: String?
+        let delivered: Bool
+    }
+
     private struct SMSResult: Decodable {
         let id: String
         let sent: Bool
@@ -521,6 +536,7 @@ final class RelayController: NSObject, ObservableObject {
 
     private struct Header: Decodable {
         let type: String
+        let sms_changed: Bool?
         let id: String?
         let diagnostic: String?
         let country: String?
@@ -612,13 +628,14 @@ final class RelayController: NSObject, ObservableObject {
                 if blockedChanged || data.messages.count < oldValue.messages.count { smsInbox = nil }
                 refreshSMSInbox()
             }
-            widgetActivity = WidgetConnection.ActivityCounts(
-                unreadMessages: data.unreadIncomingMessageCount,
-                newCalls: data.newIncomingCalls.count
-            )
-            if messagesChanged || oldValue.smsLocal?.overrides != data.smsLocal?.overrides ||
-                oldValue.calls != data.calls || oldValue.importedCalls != data.importedCalls ||
-                oldValue.keptCalls != data.keptCalls || oldValue.callsViewedAt != data.callsViewedAt {
+            let smsActivityChanged = messagesChanged || oldValue.smsLocal?.overrides != data.smsLocal?.overrides
+            let callActivityChanged = countryChanged || oldValue.calls != data.calls ||
+                oldValue.importedCalls != data.importedCalls || oldValue.keptCalls != data.keptCalls ||
+                oldValue.callsViewedAt != data.callsViewedAt
+            if smsActivityChanged || callActivityChanged {
+                activityCounts.update(from: data, sms: smsActivityChanged, calls: callActivityChanged)
+                widgetActivity = WidgetConnection.ActivityCounts(unreadMessages: activityCounts.unreadMessages,
+                                                                  newCalls: activityCounts.newCalls)
                 updateNotificationBadge()
             }
             publishWidgetStatus()
@@ -649,12 +666,11 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func searchSMSInbox(_ inbox: SMSInbox, query: String) async -> Set<String> {
-        let names = namedContacts
-        let country = data.smsLocal?.senderCountry
+        let contacts = contactIndex
         let unknown = sbText("Unknown")
         let worker = Task.detached(priority: .userInitiated) {
             inbox.matching(query) { address in
-                address.isEmpty ? unknown : names[DialLink.addressKey(address, country: country)] ?? address
+                address.isEmpty ? unknown : contacts.contact(for: address)?.name ?? address
             }
         }
         return await withTaskCancellationHandler(operation: { await worker.value }, onCancel: { worker.cancel() })
@@ -708,6 +724,7 @@ final class RelayController: NSObject, ObservableObject {
     @Published private(set) var networkPending = false
     @Published private(set) var networkFailed = false
     @Published private(set) var alerts = UNAuthorizationStatus.notDetermined
+    @Published private(set) var badgesDisabled = false
     @Published private(set) var openedSMSNotifications: [String] = []
     @Published private(set) var copiedSMSCodeMessageID: String?
     private var copiedSMSCodeTimer: Timer?
@@ -746,6 +763,7 @@ final class RelayController: NSObject, ObservableObject {
     @Published private(set) var canDial = false
     @Published private var senderCanEndCall: Bool?
     private var supportsEndStatus = false
+    private var supportsRingingDecline = false
     @Published private var senderProvidesSIMStatus = false
     @Published private(set) var handsetDial: (number: String, sim: Int?, prefersSystemUI: Bool, sceneID: String?)?
     @Published private(set) var dialSIMChoice: DialSIMChoice?
@@ -772,6 +790,7 @@ final class RelayController: NSObject, ObservableObject {
         submitDial(request.number, sim: request.sim, prefersSystemUI: request.prefersSystemUI, sceneID: request.sceneID)
     }
     @Published private(set) var audioMode = AudioMode.off
+    @Published private(set) var audioPath: Bool?
     @Published private(set) var callAudioActive = false
     @Published private var receivedCallTransport: RelayLiveState.CallTransport?
     private var lastWiFiAudioAt: ContinuousClock.Instant?
@@ -808,7 +827,7 @@ final class RelayController: NSObject, ObservableObject {
                      direction: "out", sim: $0.sim, reactionTargetID: $0.reactionTargetID)
         }
         let snapshot = SMSConversation(data: data, key: key, messageID: showing, outgoing: outgoing,
-                                       canStore: outgoingSMS?.canStoreInHistory == true)
+                                       canStore: outgoingSMS?.canStoreInHistory == true, inbox: smsInbox)
         cachedConversation = (key, showing, snapshot)
         return snapshot
     }
@@ -828,10 +847,7 @@ final class RelayController: NSObject, ObservableObject {
 
     private var pairing: PairingRecord?
     private var pendingSecret: Data?
-    private var contactPhotosByNumber = [String: String]()
-    private var contactPhotosAcrossFormats = [String: String]()
-    private var namedContacts = [String: String]()
-    private var namedAcrossFormats = [String: String]()
+    private var contactIndex = RelayContactIndex(RelayData())
     private var manager: CBCentralManager?
     private var peripheral: CBPeripheral?
     private var restoredPeripheral: CBPeripheral?
@@ -956,11 +972,28 @@ final class RelayController: NSObject, ObservableObject {
     private var lanPromotionTimer: Timer?
     private var lanPromotionPending: Bool { lanPromotionTimer != nil }
     private var smsLANProgress: SmsLanProgress?
+    @Published private(set) var recordingSupported = false
+    @Published private(set) var recordings: [RecordingMeta] = []
+    @Published private(set) var recordingsLoading = false
+    @Published private(set) var recordingsError: String?
+    @Published private(set) var recordingDownloadID: String?
+    @Published private(set) var recordingDownloadProgress: Double?
+    @Published private(set) var recordingDownloadError: String?
+    @Published private(set) var recordingDownloadErrorID: String?
+    private var recordingsRequestID: String?
+    private var recordingsDeadline: Timer?
+    private var pendingRecordingDownload: (requestID: String, meta: RecordingMeta)?
+    private var recordingDownloadDeadline: Timer?
+    private var recordingClient: RecordingLanClient?
+    private var recordingImport: RecordingStore.Import?
     private var smsImportStartedAt: Double?
     private var needsSync = false
     private var unsavedSMSPages = 0
     private var refreshingInBackground = false
     private var initialized = false
+    @Published private(set) var vaultLoading = true
+    private var vaultRestoreInProgress = false
+    private var vaultLoadTask: Task<Void, Never>?
     private var vaultRead = false
     private lazy var calls = CallBridge()
     private let persistQueue = DispatchQueue(label: "app.sbridge.ios.persist", qos: .utility)
@@ -991,6 +1024,101 @@ final class RelayController: NSObject, ObservableObject {
     private var audioStreamID = UUID()
     private var digitalAudioTest = false
     @Published private(set) var numberTest = false
+    @Published private(set) var pezhvakTurn: PezhvakWire.Turn? {
+        didSet {
+            if case .speak = pezhvakTurn { pezhvakSpeechStart = .now }
+            else { pezhvakSpeechStart = nil }
+        }
+    }
+    private var pezhvakSpeechStart: ContinuousClock.Instant?
+
+    // Keep capture local for engine readiness. Only fresh speech after the accepted prompt may leave.
+    private func permitsTestAudio(_ capturedAt: ContinuousClock.Instant) -> Bool {
+        guard microphoneTest && numberTest else { return true }
+        guard let start = pezhvakSpeechStart else { return false }
+        return capturedAt >= start && capturedAt < start.advanced(by: .seconds(18))
+    }
+    @Published private(set) var pezhvakResult: [String] = []
+    private var pezhvakSupported = false
+    private var microphoneTest = false
+    private var doctorRequest: String?
+    private var doctorReply: String?
+    private var doctorTimeout: Timer?
+
+    var checkingPezhvak: Bool { doctorRequest != nil || doctorReply != nil }
+    var pezhvakSummary: String {
+        pezhvakResult.compactMap { code -> String? in
+            switch code {
+            case "CHECKING": return senderHealthText("Checking both phones…")
+            case "REPAIRING": return senderHealthText("Restoring the connection and checking again…")
+            case "READY": return senderHealthText("Both phones are ready for a Pezhvak test call on Sender. Speech has not been tested yet.")
+            case "REPAIRED": return senderHealthText("Recovery confirmed. Start a Pezhvak call on Sender to check speech.")
+            case "BUSY": return senderHealthText("A call or another test is in progress. Try again when it ends.")
+            case "OFFLINE": return senderHealthText("No reply from the other phone. Check the connection on both phones.")
+            case "PAUSED": return senderHealthText("This pairing is paused. Resume it in Connection.")
+            case "UPDATE": return senderHealthText("Update both apps for the microphone test. The older test checks only the number exchange.")
+            case "CONTROL": return senderHealthText("Enable call alerts, call control and permission to answer on Sender.")
+            case "SETUP": return senderHealthText("Set up two-way call audio on Sender. Check the selected setup method.")
+            case "SHIZUKU": return senderHealthText("Start Shizuku on Sender and allow SBridge to use it.")
+            case "MIC": return senderHealthText("Allow microphone access on the receiving phone and check again.")
+            case "MEDIA": return senderHealthText("The control link works but the audio channel is unavailable. Check the selected audio route on Sender.")
+            case "UNSUPPORTED": return senderHealthText("This Sender does not support SIM call audio with this setup.")
+            case "POWER": return senderHealthText("Background activity is restricted on Sender. Check its battery settings.")
+            case "RECEIVER_POWER": return senderHealthText("Background activity is restricted on the receiving phone.")
+            case "ALERTS": return senderHealthText("Notifications are off on the receiving phone.")
+            case "SENDER_ALERTS": return senderHealthText("Notifications are off on Sender.")
+            case "BT": return senderHealthText("Allow nearby devices and check Bluetooth on Sender.")
+            case "WIRELESS": return senderHealthText("Check wireless debugging and pairing on Sender.")
+            case "CONNECTING": return senderHealthText("Waiting for the other phone…")
+            case "ENGINE": return senderHealthText("Reconnecting the call audio component…")
+            default: return nil
+            }
+        }.joined(separator: "\n")
+    }
+
+    private func finishPezhvak(_ codes: [String]) {
+        doctorTimeout?.invalidate()
+        doctorTimeout = nil
+        doctorRequest = nil
+        doctorReply = nil
+        pezhvakResult = codes
+    }
+
+    func checkPezhvak() {
+        guard !checkingPezhvak else { return }
+        guard !callTrafficHasPriority, !calls.audioActive else { finishPezhvak(["BUSY"]); return }
+        guard !connectionPaused else { finishPezhvak(["PAUSED"]); return }
+        SenderTunnel.shared.recover(resetAttempts: true)
+        refreshAlerts()
+        microphone = RelayMicrophonePermission.current
+        doctorRequest = UUID().uuidString.lowercased()
+        doctorTimeout = after(22) { $0.finishPezhvak(["OFFLINE"]) }
+        if status != .connected || !receivedCapabilities {
+            pezhvakResult = ["CONNECTING"]
+            if !testing { testConnection() }
+            promoteLanForUserAction()
+            updateLanControl(nudge: true)
+        } else {
+            sendPezhvakRequest()
+        }
+    }
+
+    private func sendPezhvakRequest() {
+        guard let id = doctorRequest else { return }
+        guard pezhvakSupported else { finishPezhvak(["UPDATE"]); return }
+        guard !callTrafficHasPriority else { finishPezhvak(["BUSY"]); return }
+        pezhvakResult = ["CHECKING"]
+        if !send(["type": "pezhvak_request", "id": id]) { finishPezhvak(["OFFLINE"]) }
+    }
+
+    func acceptPezhvak(_ id: UUID) {
+        guard case .invite = pezhvakTurn, id == audioCallID, phoneCall?.id == id,
+              callAudioActive, numberTest, microphoneTest, !callReconnecting, !muted,
+              microphone == .granted, let session = audioSession, let ready = pendingReadyID, ready > 0 else { return }
+        if send(PezhvakWire.Accept(id: id.uuidString.lowercased(), audio_session: session, ready_id: ready)) {
+            pezhvakTurn = .pending
+        }
+    }
     private var reportAudioHealth = false
     private var healthReceived = false
     private var healthSent = 0
@@ -1026,6 +1154,8 @@ final class RelayController: NSObject, ObservableObject {
     private var supportsAudioRouteV2 = false
     private var queuedAnswer: UUID?
     private var resumeRequested = false
+    private var resumeRetry: Timer?
+    private var resumeAttempts = 0
     private var recoveryDeadline: ContinuousClock.Instant?
     private var recoveryTimer: Timer?
     private var recoveryTask = UIBackgroundTaskIdentifier.invalid
@@ -1061,6 +1191,7 @@ final class RelayController: NSObject, ObservableObject {
         guard !initialized else { return }
         initialized = true
         calls.relay = self
+        RecordingStore.shared.scheduleStartupCleanup()
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("--ui-testing-seed-keep-data") {
             seedRetainedHistoryForUITests()
@@ -1088,6 +1219,8 @@ final class RelayController: NSObject, ObservableObject {
                      UIApplication.willTerminateNotification] {
             center.addObserver(self, selector: #selector(flushPendingSave), name: name, object: nil)
         }
+        center.addObserver(self, selector: #selector(recordingLeftForeground),
+                           name: UIApplication.willResignActiveNotification, object: nil)
         center.addObserver(self, selector: #selector(preferencesChanged),
                            name: UserDefaults.didChangeNotification, object: nil)
         // Locking mid-ring turns the CallKit UI into slide-to-answer with no
@@ -1103,6 +1236,17 @@ final class RelayController: NSObject, ObservableObject {
 
     @objc private func flushPendingSave() {
         flushPersist()
+    }
+
+    @objc private func recordingLeftForeground() {
+        interruptRecordingDownloadForBackground()
+    }
+
+    /// A foreground-only LAN transfer cannot continue in the background; stop it cleanly and report why.
+    func interruptRecordingDownloadForBackground() {
+        guard recordingDownloadID != nil || pendingRecordingDownload != nil ||
+                recordingImport != nil || recordingClient != nil else { return }
+        resetRecordingRequests(reason: .background)
     }
 
     @objc nonisolated private func preferencesChanged() {
@@ -1492,7 +1636,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func refreshPasscodes() {
-        guard #available(iOS 18.0, *) else { return }
+        guard #available(iOS 18.0, *), vaultRead else { return }
         passcodeRefresh?.cancel()
         if !isPaired || sharing?.texts == false { try? RelayPasscodeStore.write([]) }
         passcodeRefresh = Task { @MainActor [weak self] in
@@ -1512,7 +1656,9 @@ final class RelayController: NSObject, ObservableObject {
                           let code = RelayPasscode(id: message.id, sender: self.name(for: message.address),
                                senderAddress: self.data.threadKey(message.address),
                               body: message.body, plainCode: SMSCode.extract(message.body),
-                              receivedAt: message.timestamp, now: now)
+                              receivedAt: message.timestamp, now: now),
+                          // Never cache unbound codes: AutoFill only offers verified domain-bound codes.
+                          code.domain != nil
                     else { continue }
                     codes.append(code)
                 }
@@ -1546,12 +1692,14 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func forgetPhone(keepingData: Bool = false, acknowledging id: String? = nil) {
+        SenderTunnel.shared.stop()
         guard vaultRead else { return }
         if id == nil {
             stopBluetooth()
             stopLanControl(reconnectBluetooth: false)
         }
         drainPersistWrites()
+        resetRecordingRequests(reason: .silent)
         do {
             let keepInbox = keepingData || data.hasDeviceContacts || (id != nil && hasLocalInbox)
             let next: RelayData
@@ -1572,6 +1720,14 @@ final class RelayController: NSObject, ObservableObject {
                 inboxKey = nil
             }
             try LocalVault.removePairing(keepingInbox: keepInbox)
+            if !keepingData {
+                RecordingStore.shared.clearAllAndForgetVault()
+            }
+            recordings = []
+            recordingsError = nil
+            recordingDownloadError = nil
+            recordingDownloadErrorID = nil
+            recordingSupported = false
             pairing = nil
             compactReadyPeer = nil
             isPaired = false
@@ -1992,7 +2148,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func refreshInBackground() async {
-        start()
+        await waitUntilVaultReady()
         refreshAlerts()
         await removeExpiredSMSCodeNotifications()
         guard isPaired, lastSyncedAt != nil else { return }
@@ -2048,18 +2204,20 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
+    private var activityCounts = RelayData.Activity()
     private var updatingNotificationBadge = false
     private var pendingNotificationBadge: Int?
 
     private func updateNotificationBadge() {
         guard vaultRead else { return }
-        pendingNotificationBadge = data.notificationBadgeCount
+        pendingNotificationBadge = activityCounts.badge
         guard !updatingNotificationBadge else { return }
         updatingNotificationBadge = true
         Task {
             while let count = pendingNotificationBadge {
                 pendingNotificationBadge = nil
-                try? await UNUserNotificationCenter.current().setBadgeCount(count)
+                do { try await UNUserNotificationCenter.current().setBadgeCount(count) }
+                catch { logger.warning("iOS could not update the app badge") }
             }
             updatingNotificationBadge = false
         }
@@ -2467,7 +2625,36 @@ final class RelayController: NSObject, ObservableObject {
 
     func deleteCalls(_ ids: Set<String>) {
         var next = data
-        if next.deleteCalls(ids) { _ = saveLocalData(next) }
+        if next.deleteCalls(ids), saveLocalData(next) {
+            removeNotifications(ids.map { reminderID($0) })
+        }
+    }
+
+    func reminderID(_ callID: String) -> String {
+        notificationID("call-reminder", callID)
+    }
+
+    func cancelReminder(_ callID: String) {
+        removeNotifications([reminderID(callID)])
+    }
+
+    func scheduleReminder(_ call: RelayCall, at date: Date) async throws {
+        let center = UNUserNotificationCenter.current()
+        guard try await center.requestAuthorization(options: [.alert, .sound, .badge]) else {
+            throw CocoaError(.userCancelled)
+        }
+        guard date > .now, data.missedCalls.contains(where: { $0.id == call.id }) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        let content = UNMutableNotificationContent()
+        content.title = receiverText("Call Back Reminder")
+        content.body = name(for: call.address)
+        content.sound = .default
+        let trigger = UNCalendarNotificationTrigger(dateMatching:
+            Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date), repeats: false)
+        let id = reminderID(call.id)
+        try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        if !data.missedCalls.contains(where: { $0.id == call.id }) { cancelReminder(call.id) }
     }
 
     func markCallsViewed() {
@@ -2499,6 +2686,7 @@ final class RelayController: NSObject, ObservableObject {
     /// Saves read state in the small journal: rewriting the whole encrypted inbox froze opening a conversation.
     private func saveLocalState(_ next: RelayData) -> Bool {
         guard vaultRead, let key = dataKey else { return false }
+        drainPersistWrites()
         do {
             try LocalVault.saveLiveCalls(next, using: key)
             data = next
@@ -2531,7 +2719,7 @@ final class RelayController: NSObject, ObservableObject {
 
     private func flushSMSRead(retry: Bool = false) {
         guard status == .connected, smsWorkflow, smsReadRequest == nil, !syncing, !callTrafficHasPriority,
-              let local = data.smsLocal, local.mirrorRead else { return }
+              let local = data.smsLocal, local.mirrorRead, !local.pending.isEmpty else { return }
         let eligible = data.messages.filter { $0.row != nil && local.pending.contains($0.id) }
         guard let first = eligible.first, let read = local.overrides[first.id] else { return }
         let items = eligible.filter { local.overrides[$0.id] == read }.prefix(50).compactMap { sms in
@@ -2554,14 +2742,15 @@ final class RelayController: NSObject, ObservableObject {
         smsReadRequest = nil
         let acknowledged = Set(request.items.map(\.id).filter { local.overrides[$0] == request.read })
         let accepted = acknowledged.intersection(result.applied.prefix(50))
+        // Keep the effective state in the small encrypted journal until the next provider
+        // window confirms it. Avoid rewriting the entire inbox for every 50 acknowledgements.
         var next = data
-        for index in next.messages.indices where accepted.contains(next.messages[index].id) {
-            next.messages[index].read = request.read
-        }
         local.pending.subtract(acknowledged)
-        for id in accepted { local.overrides.removeValue(forKey: id) }
         next.smsLocal = local
-        if saveLocalData(next) { flushSMSRead() }
+        if saveLocalState(next) {
+            needsSync = true
+            flushSMSRead()
+        }
         if !acknowledged.subtracting(accepted).isEmpty {
             feedback = "Android couldn’t update the read status of every message."
         }
@@ -2903,10 +3092,19 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func sendHangUp(_ id: UUID) {
-        // Always attempt call_end on the active transport (BLE or LAN);
-        // Android is the authority and replies call_error when it cannot
-        // end the call, instead of iOS silently keeping it ringing there.
-        let sent = send(type: "call_end", id: id.uuidString.lowercased())
+        // Always attempt the targeted decline/end on the active transport
+        // (BLE or LAN); Android is the authority and replies call_error when
+        // it cannot end the call, instead of iOS silently keeping it ringing
+        // there. A still-ringing call uses call_decline when Android supports
+        // it, so a decline can never end a call that was just answered.
+        let current = managedCalls[id] ?? activeCall
+        let sent: Bool
+        if supportsRingingDecline, current?.id == id.uuidString.lowercased(),
+           current?.state == .ringing, !calls.isAnswering(id) {
+            sent = send(type: "call_decline", id: id.uuidString.lowercased())
+        } else {
+            sent = send(type: "call_end", id: id.uuidString.lowercased())
+        }
         // Android can cancel a dial before it has a final Telecom call to report.
         guard sent, sentOutgoingCall?.id == id, phoneCall?.connectedAt == nil else { return }
         if callReconnecting { finishCallRecovery() }
@@ -3210,6 +3408,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func pauseAudioEngine(keepingConnection: Bool = false) {
+        if !keepingConnection { pezhvakTurn = nil }
         routeRestart?.invalidate()
         routeRestart = nil
         mutedCoCAudioTimer?.cancel()
@@ -3238,7 +3437,7 @@ final class RelayController: NSObject, ObservableObject {
     private func notifyPhoneAudio(ready: Bool) {
         let type = ready ? "audio_ready" : "audio_paused"
         let previous = pendingReadyID
-        if !ready { pendingReadyID = nil }
+        if !ready { pendingReadyID = nil; pezhvakTurn = nil }
         guard supportsAudioRedirect, controlAuthenticated, let id = audioCallID else { return }
         if let session = audioSession {
             let revision: Int
@@ -3302,8 +3501,8 @@ final class RelayController: NSObject, ObservableObject {
 
     /// The synced contact name for a phone number, or nil when the number isn't a contact.
     func contactName(for address: String) -> String? {
-        namedContacts[DialLink.addressKey(address, country: data.smsLocal?.senderCountry)] ??
-            DialLink.crossFormKeys(address).other.lazy.compactMap { self.namedAcrossFormats[$0] }.first
+        guard let name = contact(for: address)?.name, !name.isEmpty else { return nil }
+        return name
     }
 
     /// The address of an existing SMS thread with this number, so contacts open the right conversation.
@@ -3313,47 +3512,101 @@ final class RelayController: NSObject, ObservableObject {
 
     /// The synced contact that owns a phone number.
     func photo(for address: String) -> String? {
-        let key = DialLink.addressKey(address, country: data.smsLocal?.senderCountry)
-        if namedContacts[key] != nil { return contactPhotosByNumber[key] }
-        for other in DialLink.crossFormKeys(address).other where namedAcrossFormats[other] != nil {
-            return contactPhotosAcrossFormats[other]
-        }
-        return nil
+        contact(for: address)?.photo
     }
 
     func contact(for address: String) -> RelayContact? {
-        guard !address.isEmpty else { return nil }
-        let key = DialLink.addressKey(address, country: data.smsLocal?.senderCountry)
-        let other = Set(DialLink.crossFormKeys(address).other)
-        return data.visibleContacts.first { contact in contact.numbers.contains { DialLink.addressKey($0, country: data.smsLocal?.senderCountry) == key } } ??
-            data.visibleContacts.first { contact in
-                contact.numbers.contains { !other.isDisjoint(with: DialLink.crossFormKeys($0).own) }
-            }
+        contactIndex.contact(for: address)
+    }
+
+    private struct VaultLoadResult: Sendable {
+        let pairing: PairingRecord?
+        let inboxKey: Data?
+        let data: RelayData
+        let generation: UUID?
+        let pendingSMS: PendingSMSRequest?
+        let contacts: RelayContactIndex
     }
 
     private func restoreVault() {
+        guard !vaultRestoreInProgress else { return }
+        vaultRestoreInProgress = true
+        vaultLoading = true
         let unlocked = UIApplication.shared.isProtectedDataAvailable
+        let record: PairingRecord?
+        let storedKey: Data?
         do {
-            let record = try LocalVault.loadPairing(canInitialize: unlocked)
-            var storedInboxKey = try LocalVault.inboxKey()
-            let key = storedInboxKey ?? record?.cacheKey
-            var restored = try LocalVault.loadData(using: key)
+            record = try LocalVault.loadPairing(canInitialize: unlocked)
+            storedKey = try LocalVault.inboxKey()
+        } catch {
+            vaultRestoreInProgress = false
+            vaultLoading = false
+            LocalVault.currentGeneration = nil
+            status = .unavailable
+            feedback = unlocked ? "Couldn’t open the saved inbox. Your data was kept."
+                : "Unlock this iPhone to read the saved link."
+            return
+        }
+        let key = storedKey ?? record?.cacheKey
+        let worker = Task.detached(priority: .userInitiated) { () throws -> VaultLoadResult in
+            let snapshot = try LocalVault.loadSnapshot(using: key)
+            var restored = snapshot.data
+            var loadedGeneration = snapshot.generation
+            var inboxKey = storedKey
             if let archive = try LocalVault.loadArchive() {
                 let archiveKey = key ?? SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
                 restored.keepHistory(from: archive)
                 try LocalVault.keepInboxKey(archiveKey)
-                try LocalVault.saveData(restored, using: archiveKey)
-                storedInboxKey = archiveKey
+                let generation = UUID()
+                try LocalVault.writeRestoredSnapshot(restored, using: archiveKey, generation: generation)
+                loadedGeneration = generation
+                inboxKey = archiveKey
                 try LocalVault.removeArchive()
             }
-            inboxKey = storedInboxKey
-            pairing = record
-            data = restored
-            if record != nil {
+            let pending = record.flatMap { LocalVault.pendingSMS(using: $0.cacheKey) }
+            return VaultLoadResult(pairing: record, inboxKey: inboxKey, data: restored,
+                                   generation: loadedGeneration, pendingSMS: pending,
+                                   contacts: RelayContactIndex(restored))
+        }
+        vaultLoadTask = Task { [weak self] in
+            let result: Result<VaultLoadResult, Error>
+            do { result = .success(try await worker.value) }
+            catch { result = .failure(error) }
+            guard let self else { return }
+            self.vaultRestoreInProgress = false
+            self.applyRestoredVault(result, unlocked: unlocked)
+            self.vaultLoadTask = nil
+            self.vaultLoading = false
+        }
+    }
+
+    /// Waits for the cold-start vault restore so callers that can suspend never act on a half-open inbox.
+    func waitUntilVaultReady() async {
+        start()
+        while !vaultRead {
+            guard let task = vaultLoadTask else { return }
+            await task.value
+            if vaultRead || !vaultRestoreInProgress { return }
+        }
+    }
+
+    private func applyRestoredVault(_ result: Result<VaultLoadResult, Error>, unlocked: Bool) {
+        switch result {
+        case .failure:
+            LocalVault.currentGeneration = nil
+            status = .unavailable
+            feedback = unlocked ? "Couldn’t open the saved inbox. Your data was kept."
+                : "Unlock this iPhone to read the saved link."
+        case .success(let loaded):
+            LocalVault.currentGeneration = loaded.generation
+            inboxKey = loaded.inboxKey
+            pairing = loaded.pairing
+            data = loaded.data
+            if loaded.pairing != nil {
                 lastSyncedAt = UserDefaults.standard.object(forKey: lastSyncPreference) as? Date
             }
             if status == .unavailable { feedback = nil }
-            if let record, let pending = LocalVault.pendingSMS(using: record.cacheKey) {
+            if let pending = loaded.pendingSMS {
                 smsRequest = pending.id
                 if let reaction = pending.reaction {
                     outgoingSMS = OutgoingSMS(id: pending.id, address: reaction.address, body: reaction.body,
@@ -3364,10 +3617,12 @@ final class RelayController: NSObject, ObservableObject {
                 sendingSMS = true
             }
             vaultRead = true
-            isPaired = record != nil
+            isPaired = loaded.pairing != nil
             updateNotificationBadge()
-            indexContacts()
-            guard record != nil else { return }
+            indexContacts(loaded.contacts)
+            finishSMSNotificationCodeCopy()
+            refreshPasscodes()
+            guard loaded.pairing != nil else { return }
             let endedCalls = data.endCalls()
             let reconciledSMS = data.reconcileSentSMS()
             let needsCallBaseline = data.callsViewedAt == nil
@@ -3384,10 +3639,6 @@ final class RelayController: NSObject, ObservableObject {
             }) {
                 trackLiveStatus(activity)
             }
-        } catch {
-            status = .unavailable
-            feedback = unlocked ? "Couldn’t open the saved inbox. Your data was kept."
-                : "Unlock this iPhone to read the saved link."
         }
     }
 
@@ -3396,6 +3647,7 @@ final class RelayController: NSObject, ObservableObject {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.alerts = settings.authorizationStatus
+                self.badgesDisabled = settings.badgeSetting == .disabled
                 self.allowsWidgetPreviews = WidgetConnection.allowsPreviews(settings)
                 self.updateNotificationBadge()
                 self.publishWidgetHistory()
@@ -3703,6 +3955,9 @@ final class RelayController: NSObject, ObservableObject {
         // A network-path change (for example joining the LAN) is a reason to retry the
         // Bluetooth link promptly instead of waiting out a previous retry delay.
         guard lastPath != kind else { return }
+        if (kind == 1 || kind == 5) && lastPath != 1 && lastPath != 5 {
+            SenderTunnel.shared.recover(resetAttempts: true)
+        }
         lastPath = kind
         if shouldConnect && handshake == .idle { tryConnect() }
         updateLanControl(nudge: true)
@@ -3899,7 +4154,7 @@ final class RelayController: NSObject, ObservableObject {
         clearPreparedLanAudio()
         incomingAudioOffer = nil
         acknowledgingUnpair = false
-        resumeRequested = false
+        resetResumeRequests()
         supportsAudioRedirect = false
         supportsAudioRouteV2 = false
         latestAudioSession = 0
@@ -3944,6 +4199,7 @@ final class RelayController: NSObject, ObservableObject {
         ContactCopies.shared.pause()
         if let pending = contactWrite { finishContactWrite(pending.id, status: .unconfirmed) }
         senderStatus = nil
+        SenderTunnel.shared.linkLost()
         let keepAirplaneRequest = allowCallRecovery && shouldConnect &&
             phoneToolCommand?.action == "airplane" && phoneToolCommand?.enabled == true
         if phoneToolPending && !keepAirplaneRequest { finishPhoneTool(PhoneToolsResult(outcome: "unknown")) }
@@ -3951,7 +4207,13 @@ final class RelayController: NSObject, ObservableObject {
         carrierSession = nil
         if networkPending { finishNetwork(false) }
         receivedCapabilities = false
+        pezhvakSupported = false
+        recordingSupported = false
+        resetRecordingRequests(reason: .linkLost)
+        if doctorReply != nil || doctorRequest == nil || !shouldConnect { finishPezhvak([]) }
         supportsEndStatus = false
+        supportsRingingDecline = false
+        senderCanEndCall = nil
         supportsSmsLAN = false
         supportsLanPromote = false
         cancelLanPromotion()
@@ -3972,6 +4234,7 @@ final class RelayController: NSObject, ObservableObject {
             }
         }
         audioMode = .off
+        audioPath = nil
         if ping != nil && testFailure == nil { recordConnectionTest(.roundTrip, issue: .linkLost) }
         if syncing { finishSync("Sync was interrupted. Previous items were kept.") }
     }
@@ -4069,7 +4332,15 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
+    private func resetResumeRequests() {
+        resumeRetry?.invalidate()
+        resumeRetry = nil
+        resumeAttempts = 0
+        resumeRequested = false
+    }
+
     private func finishCallRecovery() {
+        resetResumeRequests()
         recoveryTimer?.invalidate()
         recoveryTimer = nil
         recoveryDeadline = nil
@@ -4105,7 +4376,8 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func requestCallRecovery() {
-        guard !resumeRequested, let recoveryDeadline, let id = recoveryCallID,
+        guard handshake == .authenticated, !resumeRequested, let recoveryDeadline, let id = recoveryCallID,
+              pendingHangUp?.id != id, hangUpConfirmations[id] == nil,
               let call = managedCalls[id] ?? activeCall, UUID(uuidString: call.id) == id,
               call.state == .active || call.state == .dialing || (recoveringPersistentCall && call.state == .held && call.owned),
               sentOutgoingCall.map({ $0.id == id }) ?? true else { return }
@@ -4120,17 +4392,27 @@ final class RelayController: NSObject, ObservableObject {
         }
         resumeRequested = true
         let hasAudio = keepsWiFiAudio ? canKeepWiFiAudio(for: id) : audioCallID == id
-        send(["type": "call_resume", "id": id.uuidString.lowercased(), "audio": hasAudio ? "1" : "0"])
+        guard send(["type": "call_resume", "id": id.uuidString.lowercased(), "audio": hasAudio ? "1" : "0"]) else { return }
+        resumeAttempts += 1
+        guard resumeAttempts < 3 else { return }
+        resumeRetry = after(1.5 * Double(resumeAttempts)) { relay in
+            guard relay.recoveryCallID == id, relay.resumeRequested, relay.callReconnecting else { return }
+            relay.resumeRequested = false
+            relay.requestCallRecovery()
+        }
     }
 
     private func resumeCall(_ result: CallResumed) {
         guard resumeRequested, let recoveryDeadline, recoveryCallID == result.id,
+              pendingHangUp?.id != result.id, hangUpConfirmations[result.id] == nil,
               let call = managedCalls[result.id] ?? activeCall, UUID(uuidString: call.id) == result.id else { return }
         guard (recoveringPersistentCall && supportsPersistentCall) || ContinuousClock.now < recoveryDeadline else {
             expireCallRecovery()
             return
         }
         calls.setReconnecting(result.id, name: name(for: call.address), reconnecting: false)
+        let deferred = incomingAudioOffer.flatMap { UUID(uuidString: $0.id) == result.id ? $0 : nil }
+        incomingAudioOffer = nil
         finishCallRecovery()
         if result.audio && audioCallID == result.id {
             if keepsWiFiAudio && !canKeepWiFiAudio(for: result.id) {
@@ -4141,6 +4423,7 @@ final class RelayController: NSObject, ObservableObject {
         } else {
             stopAudio()
         }
+        if let deferred { startAudio(deferred) }
         logger.info("Active call resumed, audio active=\(self.callAudioActive)")
         if UIApplication.shared.applicationState == .active, needsSync { checkForUpdates() }
     }
@@ -4256,6 +4539,38 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
+    var canRepairVPN: Bool {
+        status == .connected && controlAuthenticated && !connectionPaused &&
+            !callTrafficHasPriority && !calls.audioActive && senderStatus?.vpn_allowed == true &&
+            senderStatus?.vpn_tunnel == true
+    }
+
+    func requestVPNShare(tunnelID: String? = nil) {
+        var list: UnsafeMutablePointer<ifaddrs>?
+        if status == .connected, senderStatus?.vpn_allowed == true,
+           getifaddrs(&list) == 0, let list {
+            defer { freeifaddrs(list) }
+            var entry: UnsafeMutablePointer<ifaddrs>? = list
+            while let current = entry {
+                let item = current.pointee
+                entry = item.ifa_next
+                guard String(cString: item.ifa_name) == "en0",
+                      let local = item.ifa_addr, local.pointee.sa_family == UInt8(AF_INET) else { continue }
+                var address = UnsafeRawPointer(local).load(as: sockaddr_in.self).sin_addr
+                var buffer = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
+                guard inet_ntop(AF_INET, &address, &buffer, socklen_t(INET_ADDRSTRLEN)) != nil else { continue }
+                let host = String(cString: buffer)
+                if LanAudio.isLocalAddress(host),
+                   send(["type": tunnelID == nil ? "vpn_join" : "vpn_tunnel",
+                         "id": tunnelID ?? UUID().uuidString, "address": host]) { return }
+            }
+        }
+        if tunnelID != nil { SenderTunnel.shared.fail() }
+        feedback = receiverText("Join the sender’s hotspot and try again.")
+    }
+
+    func stopVPNShare() { send(type: "vpn_stop", id: UUID().uuidString) }
+
     @discardableResult
     private func send(type: String, id: String? = nil, via transport: ControlTransport? = nil) -> Bool {
         var envelope = ["type": type]
@@ -4302,6 +4617,7 @@ final class RelayController: NSObject, ObservableObject {
     private func prepareSenderControl(waitingForStatus: () -> Bool) async throws {
         start()
         protectedDataBecameAvailable()
+        await waitUntilVaultReady()
         guard isPaired, let pairingID = widgetPairingID else {
             throw SenderControlError(localizedStringResource: "Link your Android to SBridge first.")
         }
@@ -4605,13 +4921,46 @@ final class RelayController: NSObject, ObservableObject {
             appendConnectionStep("pong_decoded")
             appendConnectionStep("pong_received")
             finishConnectionTestAttempt(stage: .roundTrip)
+        case "pezhvak_check":
+            guard pezhvakSupported, let id = header.id, UUID(uuidString: id) != nil,
+                  doctorRequest == nil || doctorRequest == id else { return }
+            doctorReply = id
+            if doctorRequest == nil { SenderTunnel.shared.recover(resetAttempts: true) }
+            microphone = RelayMicrophonePermission.current
+            doctorTimeout?.invalidate()
+            doctorTimeout = after(16) { $0.finishPezhvak(["OFFLINE"]) }
+            pezhvakResult = ["CHECKING"]
+            if !send(PezhvakWire.Status(id: id, mic: microphone == .granted, alerts: alerts == .authorized ||
+                alerts == .provisional || alerts == .ephemeral)) { finishPezhvak(["OFFLINE"]) }
+        case "pezhvak_result":
+            guard let id = header.id, id == doctorReply || id == doctorRequest,
+                  let report = try? decoder.decode(PezhvakWire.Report.self, from: payload) else { return }
+            guard let codes = report.codes else { return }
+            finishPezhvak(codes)
         case "diagnostic_request":
             if let id = header.id { sendConnectionTestReport(id) }
         case "audio_probe":
             recordAudioProbe(header.id)
+        case "vpn_offer":
+            if let offer = try? decoder.decode(SenderTunnel.Offer.self, from: payload) {
+                SenderTunnel.shared.accept(offer)
+            }
+        case "vpn_unavailable":
+            guard SenderTunnel.shared.unavailable(header.id) || senderStatus?.vpn_tunnel != true else { return }
+            feedback = receiverText("Join the sender’s hotspot and try again.")
         case "sender_status":
             if let update = try? decoder.decode(SenderStatus.self, from: payload) {
+                let previousLines = senderStatus?.sim_routes?.lines
+                let vpnReturned = senderStatus?.vpn_allowed != true && update.vpn_allowed == true
                 senderStatus = update
+                SenderTunnel.shared.recover(resetAttempts: vpnReturned)
+                if previousLines != update.sim_routes?.lines {
+                    var ringing = managedCalls.filter { $0.value.state == .ringing }
+                    if let call = activeCall, call.state == .ringing, let id = UUID(uuidString: call.id) { ringing[id] = call }
+                    for (id, call) in ringing where calls.has(id) {
+                        calls.updateManaged(id, address: call.address, name: callerDisplay(call), hold: call.hold == true)
+                    }
+                }
                 if let level = update.batteryPercent {
                     let tier = level <= 10 ? 2 : (level <= 20 ? 1 : 0)
                     if tier > batteryTier {
@@ -4639,6 +4988,7 @@ final class RelayController: NSObject, ObservableObject {
         case "sms":
             var message = try decoder.decode(RelaySMS.self, from: payload)
             message.confirmedSend = nil
+            message.deliveryRequest = nil
             message.alerted = nil
             message.reactionTargetID = nil
             if message.direction == "in", message.read == nil { message.read = false }
@@ -4668,7 +5018,10 @@ final class RelayController: NSObject, ObservableObject {
             }
         case "sync_changed":
             needsSync = true
-            if UIApplication.shared.applicationState == .active { checkForUpdates() }
+            if UIApplication.shared.applicationState == .active ||
+                (header.sms_changed == true && sharing?.texts == true && data.smsImportComplete == true && !importingSMS) {
+                checkForUpdates()
+            }
         case "call":
             let call = try decoder.decode(RelayCall.self, from: payload)
             guard validID(call.id), call.address.utf8.count <= 256, validDate(call.date) else {
@@ -4777,6 +5130,7 @@ final class RelayController: NSObject, ObservableObject {
             callControl = capabilities.control
             senderCanEndCall = capabilities.end_call
             supportsEndStatus = capabilities.end_status == true
+            supportsRingingDecline = capabilities.decline_ringing == true
             senderProvidesSIMStatus = capabilities.sim_phone_accounts == true
             if let pendingHangUp {
                 self.pendingHangUp = nil
@@ -4819,11 +5173,20 @@ final class RelayController: NSObject, ObservableObject {
                 send(type: "audio_retry_support", id: UUID().uuidString.lowercased())
             }
             audioMode = AudioMode(rawValue: capabilities.audio) ?? .off
+            audioPath = capabilities.audio_path
             canSendSMS = capabilities.send_sms ?? false
             canDeleteSMS = capabilities.texts == true && capabilities.sms_delete == true
             canDeclineWithSMS = capabilities.call_decline_sms == true
             incrementalSync = capabilities.incremental_sync == true
             supportsSmsLAN = capabilities.sms_lan_v1 == true
+            recordingSupported = capabilities.recordings == true
+            if !recordingSupported {
+                resetRecordingRequests(reason: .silent)
+                recordings = []
+                recordingsError = nil
+                recordingDownloadError = nil
+                recordingDownloadErrorID = nil
+            }
             supportsLanPromote = capabilities.lan_promote_v1 == true
             smsWorkflow = capabilities.sms_workflow == 1
             let scheduleWasAllowed = canScheduleSMS
@@ -4857,6 +5220,11 @@ final class RelayController: NSObject, ObservableObject {
             }
             if capabilities.contacts == false { ContactCopies.shared.stop() }
             receivedCapabilities = true
+            if firstCapabilities {
+                pezhvakSupported = capabilities.pezhvak == true &&
+                    send(["type": "pezhvak_support", "id": UUID().uuidString.lowercased()])
+                if doctorRequest != nil { sendPezhvakRequest() }
+            }
             var restartSync = false
             if let texts = capabilities.texts {
                 let contacts = capabilities.contacts ?? sharing?.contacts ?? false
@@ -4899,6 +5267,15 @@ final class RelayController: NSObject, ObservableObject {
             // transport state is settled, not only a notification.
             presentRingingCallsIfNeeded()
             if needsSync, UIApplication.shared.applicationState == .active { checkForUpdates() }
+        case "sms_delivery":
+            let receipt = try decoder.decode(SMSDelivery.self, from: payload)
+            let target = receipt.message_id ?? "sent:" + receipt.id
+            if sharing?.texts != false,
+               let index = data.messages.firstIndex(where: { $0.direction == "out" && ($0.id == target || $0.deliveryRequest == receipt.id) }) {
+                var next = data
+                next.messages[index].delivered = receipt.delivered
+                _ = saveLocalData(next)
+            }
         case "sms_result":
             let result = try decoder.decode(SMSResult.self, from: payload)
             let message = result.message ?? (result.sent ? "Sent from Android" : "Android couldn’t send the SMS.")
@@ -4915,7 +5292,12 @@ final class RelayController: NSObject, ObservableObject {
             }
         case "audio_start":
             let offer = try decoder.decode(AudioStart.self, from: payload)
-            if !callReconnecting, let id = UUID(uuidString: offer.id), calls.isAnswering(id), !acceptsCallAudio(id) {
+            if callReconnecting, resumeRequested, let id = UUID(uuidString: offer.id), id == recoveryCallID,
+               (offer.audio_session ?? 0) > latestAudioSession {
+                if (offer.audio_session ?? 0) > (incomingAudioOffer?.audio_session ?? 0) {
+                    incomingAudioOffer = offer
+                }
+            } else if !callReconnecting, let id = UUID(uuidString: offer.id), calls.isAnswering(id), !acceptsCallAudio(id) {
                 incomingAudioOffer = offer
             } else {
                 startAudio(offer)
@@ -4953,11 +5335,26 @@ final class RelayController: NSObject, ObservableObject {
             }
             audioReport?.add(.senderAudioActive, details: ["mode": route.mode])
             recordAudioProbe(audioDiagnosticID, "active")
+        case "pezhvak_mic", "pezhvak_say":
+            guard microphoneTest, numberTest, callAudio?.calibrating == true, callAudioActive, !callReconnecting,
+                  let prompt = try? decoder.decode(PezhvakWire.Prompt.self, from: payload),
+                  prompt.matches(audioCallID, audioSession, pendingReadyID) else { return }
+            if header.type == "pezhvak_mic", pezhvakTurn == nil { pezhvakTurn = .invite }
+            if header.type == "pezhvak_say", pezhvakTurn == .pending,
+               let turn = PezhvakWire.Turn.speech(prompt.digits) { pezhvakTurn = turn }
         case "audio_calibration_speak", "audio_calibration_done":
             let progress = try decoder.decode(CalibrationProgress.self, from: payload)
             guard callAudio?.calibrating == true, callAudioActive, progress.id == audioCallID,
                   progress.audio_session == audioSession, progress.ready_id == pendingReadyID else { return }
-            if header.type == "audio_calibration_done" { numberTest = false }
+            if header.type == "audio_calibration_done", numberTest {
+                guard !microphoneTest || pezhvakSpeechStart != nil else { return }
+                feedback = microphoneTest
+                    ? senderHealthText("Live speech passed. You can hang up.")
+                    : senderHealthText("The number test passed. Microphone not verified.")
+                numberTest = false
+                pezhvakTurn = nil
+                return
+            }
             feedback = header.type == "audio_calibration_speak" ? String(localized: "Speak into this phone now. Pause between sentences, then ask the other person to reply.")
                 : String(localized: "Call audio setup passed. You can hang up.")
         case "audio_retry", "audio_stop":
@@ -4997,8 +5394,9 @@ final class RelayController: NSObject, ObservableObject {
                   !outgoingCallIDs.contains(id) || sentOutgoingCall?.id == id,
                   sentOutgoingCall?.id == id || queuedAnswer == id || calls.has(id) else { return }
             if sentOutgoingCall?.id == id, callReconnecting {
+                let wasResuming = resumeRequested
                 finishCallRecovery()
-                if resumeRequested, activeCall.flatMap({ UUID(uuidString: $0.id) }) == id {
+                if wasResuming, activeCall.flatMap({ UUID(uuidString: $0.id) }) == id {
                     // Android may have gone off-hook while BLE was down. End still works by SIM call UUID.
                     calls.setReconnecting(id, name: name(for: phoneCall?.address ?? ""), reconnecting: false)
                     stopAudio()
@@ -5016,6 +5414,8 @@ final class RelayController: NSObject, ObservableObject {
             calls.ended(id, reason: .failed)
             if data.endCalls(matching: notice.id) { persistLiveCalls() }
             report(String((notice.message ?? "Android couldn’t complete the call action.").prefix(200)))
+        case "recordings_batch", "recording_lan", "recording_error":
+            handleRecordingMessage(header, payload: payload)
         case "sync_lan", "sync_begin", "sms_batch", "sms_unread_batch", "sms_deleted_batch",
              "contacts_batch", "calls_batch", "sync_end", "error":
             try handleSyncControl(header, payload: payload)
@@ -5132,7 +5532,7 @@ final class RelayController: NSObject, ObservableObject {
                     notifyPhoneAudio(ready: false)
                     stopAudio()
                 }
-                calls.updateManaged(id, address: call.address, name: name(for: call.address), hold: call.hold == true)
+                calls.updateManaged(id, address: call.address, name: callerDisplay(call), hold: call.hold == true)
                 calls.finishHold(id, with: call.state == .held)
                 calls.reconcileHold(id, held: call.state == .held)
             } else if previous?.owned == true || previous?.state == .ringing {
@@ -5210,6 +5610,21 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
+    func incomingLine(_ call: RelayCall) -> String? {
+        senderStatus?.sim_routes?.incomingLabel(sim: call.sim, incoming: call.direction == "in" || call.state == .ringing)
+    }
+
+    func incomingLine(id: UUID) -> String? {
+        guard let call = managedCalls[id] ?? activeCall, UUID(uuidString: call.id) == id else { return nil }
+        return incomingLine(call)
+    }
+
+    private func callerDisplay(_ call: RelayCall) -> String {
+        let caller = name(for: call.address)
+        guard let line = incomingLine(call) else { return caller }
+        return caller + " · " + line
+    }
+
     private func route(_ call: RelayCall, isNew: Bool) {
         let id = UUID(uuidString: call.id)
         switch call.state {
@@ -5243,7 +5658,7 @@ final class RelayController: NSObject, ObservableObject {
             // the report (see CallBridge.reportIncoming).
             if let id, call.call_control != false {
                 let hadEntry = calls.has(id)
-                calls.reportIncoming(id, address: call.address, name: name(for: call.address),
+                calls.reportIncoming(id, address: call.address, name: callerDisplay(call),
                                      hold: call.hold == true) { [weak self] in
                     // Managed calls may not be activeCall (call waiting), so
                     // the fallback must look there first, not only at
@@ -5310,7 +5725,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func applyIncomingAudioOffer(for call: RelayCall) {
-        guard let offer = incomingAudioOffer, offer.id == call.id, call.state != .ringing else { return }
+        guard !callReconnecting, let offer = incomingAudioOffer, offer.id == call.id, call.state != .ringing else { return }
         incomingAudioOffer = nil
         if call.state == .active { startAudio(offer) }
     }
@@ -5348,7 +5763,7 @@ final class RelayController: NSObject, ObservableObject {
                 _ = self.send(AudioHealth(id: route.id.uuidString.lowercased(), audio_session: route.audio_session,
                                           ready_id: route.ready_id, window: window, received: self.healthReceived,
                                           sending: !self.muted && self.healthSent >= 20,
-                                          mic_expected: self.callAudio?.uplink == true && !self.muted,
+                                          mic_expected: self.callAudio?.uplink == true && !self.muted && self.permitsTestAudio(.now),
                                           played: self.healthPlayed))
             }
             self.scheduleAudioHealth(route, streamID: streamID, window: window + 1)
@@ -5403,7 +5818,8 @@ final class RelayController: NSObject, ObservableObject {
         audioDiagnosticID = diagnosticID
         if requestedSmsLAN { retrySyncOverBluetooth(backoff: false) }
         audioSession = session
-        reportAudioHealth = start.audio_health == true && start.audio_calibration != true && session != nil
+        reportAudioHealth = session != nil && ((start.audio_health == true && start.audio_calibration != true) ||
+            (start.audio_calibration == true && start.audio_number == true && start.pezhvak_mic == true))
         let streamID = audioStreamID
         armSyncDeadline()
         let lanPCM = session != nil && start.lan_pcm_10 == true
@@ -5436,7 +5852,7 @@ final class RelayController: NSObject, ObservableObject {
                               self.audioSession == session, let ready = self.pendingReadyID else { return }
                         if self.reportAudioHealth {
                             self.healthPlayed = true
-                            return
+                            if !self.microphoneTest { return }
                         }
                         self.recordAudioProbe(diagnosticID, "downlink_played")
                         _ = self.send(CalibrationPlayback(id: id.uuidString.lowercased(), audio_session: session, ready_id: ready))
@@ -5461,7 +5877,7 @@ final class RelayController: NSObject, ObservableObject {
                 DispatchQueue.main.async {
                     guard let self, self.audioStreamID == streamID, self.audioActivation == activation,
                           self.callAudio?.uplink == true, self.callAudioActive, !self.muted,
-                          capturedAt >= self.microphoneMuteChangedAt else { return }
+                          capturedAt >= self.microphoneMuteChangedAt, self.permitsTestAudio(capturedAt) else { return }
                     self.audioReport?.encoded += 1
                     guard ContinuousClock.now < deadline else {
                         self.audioReport?.expired += 1
@@ -5482,6 +5898,8 @@ final class RelayController: NSObject, ObservableObject {
             audio.muted = muted
             digitalAudioTest = start.audio_digital == true && start.audio_calibration == true && session != nil
             numberTest = start.audio_number == true && start.audio_calibration == true && !digitalAudioTest && session != nil
+            microphoneTest = numberTest && start.pezhvak_mic == true
+            pezhvakTurn = nil
             callAudio = audio
             let receiveWifi: (Data) -> Void = { [weak self] packet in
                 guard let self, self.audioStreamID == streamID else { return }
@@ -5527,6 +5945,8 @@ final class RelayController: NSObject, ObservableObject {
         callAudio = nil
         digitalAudioTest = false
         numberTest = false
+        microphoneTest = false
+        pezhvakTurn = nil
         callMedia = nil
         audioCallID = nil
         audioStreamID = UUID()
@@ -5820,7 +6240,7 @@ final class RelayController: NSObject, ObservableObject {
             let unsavedPages = unsavedSMSPages
             let workflow = smsWorkflow
             let importStartedAt = smsImportStartedAt
-            let work = Task.detached(priority: .utility) { () throws -> (RelayData?, LocalVault.PreparedSync?, [RelaySMS], [RelaySMS], Set<String>) in
+            let work = Task.detached(priority: .utility) { () throws -> (RelayData?, LocalVault.PreparedSync?, [RelaySMS], [RelaySMS], Set<String>, RelayContactIndex?) in
                 var newAlerts: [RelaySMS] = []
                 var removed: Set<String> = []
                 if updateSMS || updateContacts || updateCalls {
@@ -5840,25 +6260,15 @@ final class RelayController: NSObject, ObservableObject {
                         let now = Date().timeIntervalSince1970 * 1_000
                         let catchingUp = before.smsImportComplete == true && (!workflow || before.smsWorkflow == true) &&
                             snapshot.smsCursor.map { $0 != "0:0" } == true
-                        var local = newData.smsLocal ?? SMSLocal()
-                        for sms in snapshot.messages where sms.direction == "in" && !known.contains(sms.id) &&
-                            !local.isDeleted(sms) && local.overrides[sms.id] == nil {
-                            let arrivedDuringImport = sms.date >= (importStartedAt ?? .infinity) && sms.read != true
-                            if catchingUp || arrivedDuringImport {
-                                local.overrides[sms.id] = false
-                            }
+                        var page = snapshot.messages
+                        for index in page.indices where page[index].direction == "in" && page[index].read == nil &&
+                            !known.contains(page[index].id) && (catchingUp || page[index].date >= (importStartedAt ?? .infinity)) {
+                            page[index].read = false
                         }
-                        newData.smsLocal = local
-                        removed.formUnion(newData.mergeSMS(snapshot.messages, cursor: end.smsCursor, more: more))
+                        removed.formUnion(newData.mergeSMS(page, cursor: end.smsCursor, more: more))
                         if workflow && end.smsCursor != nil { newData.smsWorkflow = true }
                         if let floor, let ceiling {
-                            for index in newData.messages.indices {
-                                let sms = newData.messages[index]
-                                if sms.direction == "in", let row = sms.row,
-                                   (floor...ceiling).contains(SMSPosition(date: Int64(sms.date), row: row)) {
-                                    newData.messages[index].read = !snapshot.unreadRows.contains(row)
-                                }
-                            }
+                            newData.applySMSReadWindow(floor...ceiling, unreadRows: snapshot.unreadRows)
                         }
                         for sms in snapshot.messages where !known.contains(sms.id) && sms.read != true &&
                             (catchingUp || sms.date >= (importStartedAt ?? .infinity)) &&
@@ -5887,17 +6297,19 @@ final class RelayController: NSObject, ObservableObject {
                             !before.messages.contains { $0.id.hasPrefix("sent:") }
                         // The saved cursor stays behind any deferred pages, so a restart can fetch them again.
                         if SMSImportCheckpoint.canDefer(historicalPage: historicalPage, unsavedPages: unsavedPages) {
-                            return (newData, nil, [], [], [])
+                            return (newData, nil, [], [], [], nil)
                         }
                         let prepared = try LocalVault.prepareSyncSave(newData, using: key)
-                        return (newData, prepared, cleared, newAlerts, removed)
+                        let index = (updateContacts || before.smsLocal?.senderCountry != newData.smsLocal?.senderCountry)
+                            ? RelayContactIndex(newData) : nil
+                        return (newData, prepared, cleared, newAlerts, removed, index)
                     }
                 }
-                return (nil, nil, [], newAlerts, removed)
+                return (nil, nil, [], newAlerts, removed, nil)
             }
             Task { [weak self] in
                 do {
-                    let (next, prepared, cleared, newAlerts, removed) = try await work.value
+                    let (next, prepared, cleared, newAlerts, removed, index) = try await work.value
                     defer { prepared?.discard() }
                     guard let self, self.sync?.id == snapshot.id else { return }
                     guard self.dataRevision == revision, self.dataKey == key,
@@ -5919,7 +6331,7 @@ final class RelayController: NSObject, ObservableObject {
                         self.data = next
                         if UIApplication.shared.applicationState != .active { self.flushSMSImportCheckpoint() }
                         if !cleared.isEmpty { self.removeSMSNotifications(for: cleared) }
-                        if updateContacts || before.smsLocal?.senderCountry != self.data.smsLocal?.senderCountry { self.indexContacts() }
+                        if let index { self.indexContacts(index) }
                     }
                     self.removeSMSNotifications(ids: removed)
                     self.removeDeletedPasscodes(removed)
@@ -6068,27 +6480,10 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
-    private func indexContacts() {
-        let previous = (namedContacts, namedAcrossFormats)
-        contactPhotosByNumber.removeAll(keepingCapacity: true)
-        contactPhotosAcrossFormats.removeAll(keepingCapacity: true)
-        namedContacts.removeAll(keepingCapacity: true)
-        namedAcrossFormats.removeAll(keepingCapacity: true)
-        for contact in data.visibleContacts where !contact.name.isEmpty {
-            let kept = contact.id.hasPrefix(RelayData.keptIDPrefix)
-            for phone in contact.numbers where !phone.isEmpty {
-                let key = DialLink.addressKey(phone, country: data.smsLocal?.senderCountry)
-                if !kept || namedContacts[key] == nil {
-                    namedContacts[key] = contact.name
-                    contactPhotosByNumber[key] = contact.photo
-                }
-                for key in DialLink.crossFormKeys(phone).own where !kept || namedAcrossFormats[key] == nil {
-                    namedAcrossFormats[key] = contact.name
-                    contactPhotosAcrossFormats[key] = contact.photo
-                }
-            }
-        }
-        if namedContacts != previous.0 || namedAcrossFormats != previous.1 { smsContactRevision &+= 1 }
+    private func indexContacts(_ prepared: RelayContactIndex? = nil) {
+        clearContactThumbnails()
+        contactIndex = prepared ?? RelayContactIndex(data)
+        smsContactRevision &+= 1
         SBridgeSiriShortcuts.updateAppShortcutParameters()
         publishWidgetHistory()
     }
@@ -6139,7 +6534,9 @@ final class RelayController: NSObject, ObservableObject {
             content.sound = (messageID == nil ? SMSAlertTone.system : SMSAlertTone.selected()).notificationSound
         }
         content.threadIdentifier = "android-relay"
+        let badgeAtEnqueue = activityCounts.badge
         if let messageID {
+            content.badge = NSNumber(value: badgeAtEnqueue)
             let category = codeExpiry != nil ? "relay-sms-code" : "relay-sms"
             content.categoryIdentifier = canReply ? category : category + "-read-only"
             content.userInfo["messageID"] = messageID
@@ -6155,13 +6552,17 @@ final class RelayController: NSObject, ObservableObject {
         }
         let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
         let logger = self.logger
-        notificationQueue.async {
+        notificationQueue.async { [weak self] in
             if let codeExpiry, codeExpiry <= Date() { return }
-            UNUserNotificationCenter.current().add(request) { @Sendable error in
+            UNUserNotificationCenter.current().add(request) { @Sendable [weak self] error in
                 if error != nil {
                     logger.warning("Could not schedule SBridge notification sms=\(messageID != nil, privacy: .public)")
                 } else if messageID != nil {
                     logger.info("SMS notification accepted by iOS")
+                    Task { @MainActor [weak self] in
+                        // A read or another arrival may have overtaken the notification request.
+                        if let self, self.activityCounts.badge != badgeAtEnqueue { self.updateNotificationBadge() }
+                    }
                 } else if id.hasPrefix("call-") {
                     logger.info("Call notification accepted by iOS")
                 }
@@ -6353,6 +6754,251 @@ final class RelayController: NSObject, ObservableObject {
         persistNow()
     }
 
+    func refreshRecordings() {
+        guard status == .connected, handshake == .authenticated, link != nil else {
+            recordingsError = sbText("Connect to the Sending phone to load its recordings.")
+            recordingsLoading = false
+            return
+        }
+        guard recordingSupported else {
+            recordingsError = sbText("Update SBridge on the Sending phone to see its call recordings.")
+            recordingsLoading = false
+            return
+        }
+        guard recordingsRequestID == nil, !recordingsLoading else { return }
+        let id = UUID().uuidString.lowercased()
+        recordingsRequestID = id
+        recordingsLoading = true
+        recordingsError = nil
+        recordingsDeadline?.invalidate()
+        recordingsDeadline = nil
+        if !send(["type": "recordings", "id": id]) {
+            recordingsRequestID = nil
+            recordingsLoading = false
+            recordingsError = sbText("Could not load recordings. Try again.")
+            return
+        }
+        recordingsDeadline = after(20) { relay in
+            guard relay.recordingsRequestID == id else { return }
+            relay.recordingsRequestID = nil
+            relay.recordingsDeadline = nil
+            relay.recordingsLoading = false
+            relay.recordingsError = sbText("Could not load recordings. Try again.")
+        }
+    }
+
+    func downloadRecording(_ meta: RecordingMeta) {
+        guard recordingDownloadID == nil, pendingRecordingDownload == nil else { return }
+        guard status == .connected, handshake == .authenticated, link != nil else {
+            recordingDownloadError = sbText("Connect to the Sending phone to load its recordings.")
+            recordingDownloadErrorID = meta.id
+            return
+        }
+        guard recordingSupported else {
+            recordingDownloadError = sbText("Update SBridge on the Sending phone to see its call recordings.")
+            recordingDownloadErrorID = meta.id
+            return
+        }
+        guard RecordingMeta.validID(meta.id) else { return }
+        let requestID = UUID().uuidString.lowercased()
+        pendingRecordingDownload = (requestID, meta)
+        recordingDownloadID = meta.id
+        recordingDownloadProgress = 0
+        recordingDownloadError = nil
+        recordingDownloadErrorID = nil
+        recordingDownloadDeadline?.invalidate()
+        recordingDownloadDeadline = nil
+        if !send(["type": "recording_fetch", "id": requestID, "recording": meta.id]) {
+            failRecordingDownload(requestID: requestID,
+                                  message: sbText("Transfer failed. Keep both phones on the same Wi-Fi and try again."))
+            return
+        }
+        recordingDownloadDeadline = after(50) { relay in
+            guard relay.pendingRecordingDownload?.requestID == requestID else { return }
+            relay.failRecordingDownload(requestID: requestID,
+                                        message: sbText("Transfer failed. Keep both phones on the same Wi-Fi and try again."))
+        }
+    }
+
+    private func resetRecordingRequests(reason: RecordingInterruption = .silent) {
+        let activeDownloadID = pendingRecordingDownload?.meta.id ?? recordingDownloadID
+        let outcome = RecordingRequestReset.outcome(
+            activeRefresh: recordingsRequestID != nil || recordingsLoading,
+            activeDownloadID: activeDownloadID,
+            reason: reason
+        )
+        recordingClient?.cancel()
+        recordingClient = nil
+        if let active = recordingImport {
+            RecordingStore.shared.abortImport(active)
+            recordingImport = nil
+        }
+        recordingsDeadline?.invalidate()
+        recordingsDeadline = nil
+        recordingDownloadDeadline?.invalidate()
+        recordingDownloadDeadline = nil
+        recordingsRequestID = nil
+        pendingRecordingDownload = nil
+        recordingDownloadID = nil
+        recordingDownloadProgress = nil
+        recordingsLoading = false
+        if outcome.reportRefreshError {
+            recordingsError = sbText("Could not load recordings. Try again.")
+        }
+        if outcome.reportDownloadError {
+            recordingDownloadError = reason == .background
+                ? sbText("Download stopped because SBridge left the foreground. Keep the app open and try again.")
+                : sbText("Transfer failed. Keep both phones on the same Wi-Fi and try again.")
+            recordingDownloadErrorID = outcome.failedDownloadID
+        }
+    }
+
+    private func failRecordingDownload(requestID: String? = nil, message: String) {
+        if let requestID, pendingRecordingDownload?.requestID != requestID { return }
+        let failedID = pendingRecordingDownload?.meta.id ?? recordingDownloadID
+        recordingDownloadDeadline?.invalidate()
+        recordingDownloadDeadline = nil
+        recordingClient?.cancel()
+        recordingClient = nil
+        if let active = recordingImport {
+            RecordingStore.shared.abortImport(active)
+            recordingImport = nil
+        }
+        pendingRecordingDownload = nil
+        recordingDownloadID = nil
+        recordingDownloadProgress = nil
+        recordingDownloadError = message
+        recordingDownloadErrorID = failedID
+    }
+
+    private func senderRecordingNotice(_ raw: String?, fallback: String) -> String {
+        let trimmed = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleaned = String(trimmed.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) })
+        let bounded = RecordingMeta.truncate(cleaned, 250)
+        return bounded.isEmpty ? sbText(fallback) : bounded
+    }
+
+    private func handleRecordingMessage(_ header: Header, payload: Data) {
+        let object: [String: Any]?
+        if let json = try? JSONSerialization.jsonObject(with: payload) {
+            object = json as? [String: Any]
+        } else {
+            object = nil
+        }
+        switch header.type {
+        case "recordings_batch":
+            guard let id = header.id, id == recordingsRequestID else { return }
+            recordingsDeadline?.invalidate()
+            recordingsDeadline = nil
+            recordingsRequestID = nil
+            recordingsLoading = false
+            guard let object, let rawItems = object["items"] as? [Any], rawItems.count <= 100 else {
+                recordingsError = sbText("Could not load recordings. Try again.")
+                return
+            }
+            var parsed: [RecordingMeta] = []
+            parsed.reserveCapacity(rawItems.count)
+            for raw in rawItems {
+                guard let item = raw as? [String: Any], let meta = RecordingMeta.fromWire(item) else { continue }
+                parsed.append(meta)
+            }
+            recordings = parsed
+            recordingsError = nil
+            recordingDownloadError = nil
+            recordingDownloadErrorID = nil
+        case "recording_error":
+            guard let id = header.id else { return }
+            if id == recordingsRequestID {
+                recordingsDeadline?.invalidate()
+                recordingsDeadline = nil
+                recordingsRequestID = nil
+                recordingsLoading = false
+                recordingsError = senderRecordingNotice(object?["message"] as? String,
+                                                       fallback: "Could not load recordings. Try again.")
+                return
+            }
+            guard id == pendingRecordingDownload?.requestID else { return }
+            failRecordingDownload(requestID: id,
+                                  message: senderRecordingNotice(object?["message"] as? String,
+                                                                 fallback: "Transfer failed. Keep both phones on the same Wi-Fi and try again."))
+        case "recording_lan":
+            guard let id = header.id, let pending = pendingRecordingDownload, id == pending.requestID else {
+                return
+            }
+            let meta = pending.meta
+            let transferFailure = sbText("Transfer failed. Keep both phones on the same Wi-Fi and try again.")
+            guard let object, let offer = RecordingLanOffer.parse(object), offer.recordingId == meta.id else {
+                failRecordingDownload(requestID: id, message: transferFailure)
+                return
+            }
+            guard recordingImport == nil else {
+                failRecordingDownload(requestID: id, message: transferFailure)
+                return
+            }
+            let store = RecordingStore.shared
+            Task { @MainActor [weak self] in
+                let imported: RecordingStore.Import
+                do {
+                    imported = try await store.beginImport(meta)
+                } catch {
+                    self?.failRecordingDownload(requestID: id, message: transferFailure)
+                    return
+                }
+                guard let self, self.pendingRecordingDownload?.requestID == id,
+                      self.recordingImport == nil else {
+                    store.abortImport(imported)
+                    return
+                }
+                self.recordingImport = imported
+                self.recordingDownloadDeadline?.invalidate()
+                self.recordingDownloadDeadline = nil
+                let client = RecordingLanClient(
+                    offer: offer,
+                    onChunk: { chunk in
+                        try store.appendImport(imported, plaintext: chunk)
+                    },
+                    onProgress: { [weak self] received in
+                        let progress = min(1, Double(received) / Double(offer.bytes))
+                        Task { @MainActor [weak self] in
+                            guard let self, self.pendingRecordingDownload?.requestID == id else { return }
+                            self.recordingDownloadProgress = progress
+                        }
+                    },
+                    onFinished: { [weak self] ok in
+                        var finished = false
+                        if ok {
+                            do {
+                                _ = try store.finishImport(imported)
+                                finished = true
+                            } catch {
+                                store.abortImport(imported)
+                            }
+                        } else {
+                            store.abortImport(imported)
+                        }
+                        Task { @MainActor [weak self] in
+                            guard let self, self.pendingRecordingDownload?.requestID == id,
+                                  self.recordingImport === imported else { return }
+                            self.recordingImport = nil
+                            self.recordingClient = nil
+                            self.recordingDownloadDeadline?.invalidate()
+                            self.recordingDownloadDeadline = nil
+                            self.pendingRecordingDownload = nil
+                            self.recordingDownloadID = nil
+                            self.recordingDownloadProgress = nil
+                            self.recordingDownloadError = finished ? nil : transferFailure
+                            self.recordingDownloadErrorID = finished ? nil : meta.id
+                        }
+                    }
+                )
+                self.recordingClient = client
+                client.start()
+            }
+        default:
+            break
+        }
+    }
+
     private func after(_ delay: TimeInterval, _ run: @escaping @MainActor (RelayController) -> Void) -> Timer {
         let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -6381,6 +7027,7 @@ final class RelayController: NSObject, ObservableObject {
 
     private func resumeSyncAfterCall() {
         guard !callTrafficHasPriority else { return }
+        SenderTunnel.shared.recover()
         armSyncDeadline()
         flushSMSRead()
         if needsSync, UIApplication.shared.applicationState == .active { checkForUpdates() }

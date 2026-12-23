@@ -145,6 +145,7 @@ internal class SenderDialerActivity : AppCompatActivity() {
             append("calls:").append(RelayState.handsetAudioCallId).append(':').append(service != null)
             append(':').append(route?.let { it.supportedRouteMask and CallAudioState.ROUTE_SPEAKER != 0 })
             append(':').append(anyActive)
+            append(":${RelayState.recordingCallId}:${RelayState.recordingAvailableCallId}:${RelayState.recordingMessage}")
             live.entries.sortedBy { it.key.stateCompat != Call.STATE_RINGING }.forEach { (call, id) ->
                 append('|').append(id).append(':').append(call.stateCompat)
                 append(':').append(call.details.can(Call.Details.CAPABILITY_HOLD))
@@ -398,6 +399,9 @@ internal class SenderDialerActivity : AppCompatActivity() {
                 start()
             })
         }
+        RelayState.recordingMessage?.takeIf { it.isNotBlank() }?.let { message ->
+            text(message)
+        }
         when (call.stateCompat) {
             Call.STATE_RINGING -> {
                 button(R.string.s_native_answer, primary = true, tag = "answer:$id") { call.answerAudio() }
@@ -441,6 +445,16 @@ internal class SenderDialerActivity : AppCompatActivity() {
                     }
                 }
                 if (call.stateCompat == Call.STATE_ACTIVE) button(R.string.s_native_keypad, tag = "keypad:$id") { openKeypad(call) }
+                if (call.stateCompat == Call.STATE_ACTIVE &&
+                    (RelayState.recordingCallId == id || RelayState.recordingAvailableCallId == id)) {
+                    val address = call.details.handle?.takeIf { it.scheme == "tel" }?.schemeSpecificPart.orEmpty()
+                    val name = SenderInCallService.callerName(this, call)
+                    val active = RelayState.recordingCallId == id
+                    val record = toggle(if (active) R.string.s_recording_finish else R.string.s_native_record, "record:$id") {
+                        changeRecording(this@SenderDialerActivity, id, active, address, name)
+                    }
+                    setToggle(record, RelayState.recordingCallId == id)
+                }
                 button(R.string.s_native_end, tag = "end:$id") { call.disconnect() }
             }
         }
@@ -502,4 +516,17 @@ internal class SenderDialerActivity : AppCompatActivity() {
         const val SHOW_RELAY_CALL = "app.sbridge.android.SHOW_RELAY_CALL"
         private const val PROXIMITY_TIMEOUT_MS = 4 * 60 * 60 * 1_000L
     }
+}
+
+internal fun changeRecording(activity: android.app.Activity, id: String, active: Boolean, address: String = "", name: String? = null) {
+    if (active) {
+        RelayService.setCallRecording(id, false)
+        return
+    }
+    ModalSheetBuilder(activity).setTitle(R.string.s_native_record)
+        .setMessage(R.string.s_recording_consent)
+        .setNegativeButton(android.R.string.cancel, null)
+        .setPositiveButton(R.string.s_native_record) { _, _ ->
+            RelayService.setCallRecording(id, true, address, name)
+        }.show()
 }

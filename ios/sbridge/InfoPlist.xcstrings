@@ -4,8 +4,8 @@
     "NSLocalNetworkUsageDescription": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Find your paired Android on the local Wi-Fi network and connect to it for calls, messages, sync, and call audio." } },
-        "fa": { "stringUnit": { "state": "translated", "value": "گوشی اندرویدی جفت‌شده را در شبکهٔ وای‌فای محلی پیدا کنید و برای تماس، پیام، همگام‌سازی و صدای تماس به آن متصل شوید." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Find your paired Android on the local Wi-Fi network and connect to it for calls, messages, sync, call audio, and downloading call recordings." } },
+        "fa": { "stringUnit": { "state": "translated", "value": "گوشی اندرویدی جفت‌شده را در شبکهٔ وای‌فای محلی پیدا کنید و برای تماس، پیام، همگام‌سازی، صدای تماس و دانلود ضبط تماس‌ها به آن متصل شوید." } }
       }
     },
     "NSContactsUsageDescription": {
