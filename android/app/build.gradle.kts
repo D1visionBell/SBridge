@@ -118,8 +118,8 @@ android {
         applicationId = "app.sbridge.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 97
-        versionName = "0.1.94"
+        versionCode = 98
+        versionName = "0.1.95"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

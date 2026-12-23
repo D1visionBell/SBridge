@@ -89,7 +89,7 @@ jobs:
 
       - name: Build, test and lint Android apps
         run: |
-          bash ./gradlew --no-daemon \
+          bash ./gradlew --no-daemon --stacktrace \
             :app:assembleDebug :app:testDebugUnitTest :app:lintDebug \
             :receiver:assembleDebug :receiver:testDebugUnitTest :receiver:lintDebug
 
@@ -221,12 +221,12 @@ jobs:
             tasks="$tasks :receiver:assembleRelease"
           fi
           # General ARM build (armeabi-v7a + arm64-v8a), then arm64-only.
-          bash ./gradlew --no-daemon $tasks
+          bash ./gradlew --no-daemon --stacktrace $tasks
           cp app/build/outputs/apk/release/app-release.apk "$out/sbridge-sender-$sender_version.apk"
           if [ "$build_receiver" = true ]; then
             cp receiver/build/outputs/apk/release/receiver-release.apk "$out/sbridge-receiver-$receiver_version.apk"
           fi
-          bash ./gradlew --no-daemon $tasks -PsenderAbi=arm64 -PreceiverAbi=arm64
+          bash ./gradlew --no-daemon --stacktrace $tasks -PsenderAbi=arm64 -PreceiverAbi=arm64
           cp app/build/outputs/apk/release/app-release.apk "$out/sbridge-sender-$sender_version-arm64.apk"
           if [ "$build_receiver" = true ]; then
             cp receiver/build/outputs/apk/release/receiver-release.apk "$out/sbridge-receiver-$receiver_version-arm64.apk"
