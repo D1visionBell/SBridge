@@ -10,7 +10,8 @@ class SenderGuideTest {
     @Test fun sendingAndInboxPermissionsAreIndependent() {
         val both = setOf(Feature.SMS, Feature.SEND_SMS)
         assertEquals(setOf(Feature.SEND_SMS), SharingPermissions.granted(both, false) { it == permission.SEND_SMS })
-        assertEquals(setOf(Feature.SMS), SharingPermissions.granted(both, false) { it == permission.READ_SMS })
+        assertEquals(setOf(Feature.SMS), SharingPermissions.granted(both, false) {
+            it == permission.READ_SMS || it == permission.RECEIVE_SMS })
         assertEquals(setOf(permission.SEND_SMS), SharingPermissions.missing(setOf(Feature.SEND_SMS),
             false, false, 35) { it == permission.READ_SMS }.toSet())
     }

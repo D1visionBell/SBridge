@@ -66,7 +66,11 @@ final class SettingsPreviewTests: XCTestCase {
         app.buttons["settings.android"].tap()
         XCTAssertTrue(app.navigationBars["Android"].waitForExistence(timeout: 5))
         capture("Android-settings", in: app)
-        app.buttons["Forget Android"].tap()
+        let forget = app.buttons["Forget Android"]
+        for _ in 0..<6 where !forget.isHittable { app.swipeUp() }
+        XCTAssertTrue(forget.waitForExistence(timeout: 5))
+        XCTAssertTrue(forget.isHittable)
+        forget.tap()
         XCTAssertTrue(app.buttons["Forget and Keep Data"].waitForExistence(timeout: 5))
         app.buttons["Forget and Keep Data"].tap()
 
