@@ -19,7 +19,6 @@
     <string name="s_local_hotspot_reason_restricted">This phone blocks the local connection</string>
     <string name="s_local_hotspot_transport_bluetooth">Bluetooth</string>
     <string name="s_local_hotspot_transport_wifi">Local Wi-Fi</string>
-    <string name="s_local_hotspot_transport_internet">Internet relay</string>
     <string name="s_local_hotspot_normal_preparing">Preparing local audio…</string>
     <string name="s_local_hotspot_normal_ready">Local connection ready</string>
     <string name="s_local_hotspot_normal_bluetooth">Using Bluetooth · local audio recovers automatically</string>

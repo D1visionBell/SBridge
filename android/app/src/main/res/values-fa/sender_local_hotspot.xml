@@ -19,7 +19,6 @@
     <string name="s_local_hotspot_reason_restricted">این گوشی اتصال محلی را مسدود می‌کند</string>
     <string name="s_local_hotspot_transport_bluetooth">بلوتوث</string>
     <string name="s_local_hotspot_transport_wifi">وای‌فای محلی</string>
-    <string name="s_local_hotspot_transport_internet">رلهٔ اینترنت</string>
     <string name="s_local_hotspot_normal_preparing">در حال آماده‌سازی صدای محلی…</string>
     <string name="s_local_hotspot_normal_ready">اتصال محلی آماده است</string>
     <string name="s_local_hotspot_normal_bluetooth">استفاده از بلوتوث · صدای محلی خودکار برمی‌گردد</string>

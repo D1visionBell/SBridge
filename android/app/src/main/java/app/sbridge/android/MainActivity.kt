@@ -2635,7 +2635,6 @@ class MainActivity : AppCompatActivity() {
         val state = RelayState.current
         return when {
             RelayService.localWifiAudioActive() -> getString(R.string.s_local_hotspot_transport_wifi)
-            RelayService.internetAudioActive() -> getString(R.string.s_local_hotspot_transport_internet)
             state.connected -> getString(R.string.s_local_hotspot_transport_bluetooth)
             else -> getString(R.string.s_local_hotspot_status_off)
         }
@@ -3951,8 +3950,9 @@ class MainActivity : AppCompatActivity() {
         }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.END or Gravity.BOTTOM))
     }
 
-    private fun headerButton(icon: Int, label: String, action: () -> Unit) =
-        MaterialButton(this, null, MaterialR.attr.materialIconButtonStyle).apply {
+    private fun headerButton(icon: Int, label: String, filled: Boolean = false, action: () -> Unit) =
+        MaterialButton(this, null, if (filled) MaterialR.attr.materialIconButtonFilledTonalStyle
+            else MaterialR.attr.materialIconButtonStyle).apply {
             setIconResource(icon)
             contentDescription = label
             tooltipText = label
