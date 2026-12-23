@@ -59,8 +59,8 @@ run {
 android {
     namespace = "app.sbridge.android"
     compileSdk = 36
-    sourceSets["main"].kotlin.srcDir("../shared/src/main/java")
-    sourceSets["main"].res.srcDir("../shared/src/main/res")
+    sourceSets["main"].kotlin.directories.add("../shared/src/main/java")
+    sourceSets["main"].res.directories.add("../shared/src/main/res")
     sourceSets["main"].assets.directories.add("../shared/src/main/assets")
     sourceSets["main"].jniLibs.directories.add("../shared/src/main/jniLibs")
     sourceSets["androidTest"].kotlin.directories.add("../shared/src/androidTest/java")
@@ -118,8 +118,8 @@ android {
         applicationId = "app.sbridge.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 94
-        versionName = "0.1.91"
+        versionCode = 95
+        versionName = "0.1.92"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

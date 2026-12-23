@@ -5,8 +5,12 @@ plugins {
 android {
     namespace = "app.sbridge.receiver"
     compileSdk = 36
-    sourceSets["main"].kotlin.srcDir("../shared/src/main/java")
-    sourceSets["main"].res.srcDir("../shared/src/main/res")
+    sourceSets["main"].kotlin.directories.add("../shared/src/main/java")
+    sourceSets["main"].res.directories.add("../shared/src/main/res")
+
+    // Required for the custom HANOFER_TEST BuildConfig field below
+    // (AGP disables BuildConfig generation by default).
+    buildFeatures { buildConfig = true }
     sourceSets["main"].assets.directories.add("../shared/src/main/assets")
     sourceSets["main"].jniLibs.directories.add("../shared/src/main/jniLibs")
     sourceSets["test"].resources.directories.add("../../tests")
@@ -24,8 +28,8 @@ android {
         applicationId = "app.sbridge.android.receiver"
         minSdk = 29
         targetSdk = 36
-        versionCode = 65
-        versionName = "0.1.64"
+        versionCode = 66
+        versionName = "0.1.65"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "HANOFER_TEST", (providers.gradleProperty("hanoferTest").orNull == "true").toString())
     }
